@@ -5,4 +5,9 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   base: "./",
   plugins: [react()],
+  // Testes unitários (vitest) só em src/: as pastas de projetos de aula têm
+  // suítes próprias (Playwright, Cypress…) que não rodam aqui.
+  test: {
+    include: ["src/**/*.test.js"],
+  },
 });

@@ -15,9 +15,10 @@
  *                       e o leitor acompanha o foco, como o NVDA acompanha.
  *
  * As frases originais (em inglês) ficam em `falasOriginais()` para as
- * asserções. A tradução para o português, no estilo do NVDA, é o que aparece
- * na legenda e é falado pela voz do macOS. É uma aproximação didática, não o
- * texto exato do NVDA.
+ * asserções. A versão no idioma do cenário (português por padrão; também
+ * inglês, espanhol, chinês e hindi — veja suporte/vozes.js), no estilo do NVDA,
+ * é o que aparece na legenda e é falado pela voz do macOS. É uma aproximação
+ * didática, não o texto exato do NVDA.
  */
 const fs = require('node:fs');
 
@@ -27,48 +28,20 @@ const BUNDLE = fs.readFileSync(
 );
 const URL_BUNDLE = '/__leitor-virtual.js';
 
-const PAPEIS = {
-  document: 'documento',
-  main: 'principal, ponto de referência',
-  region: 'região',
-  navigation: 'navegação, ponto de referência',
-  contentinfo: 'informações de conteúdo, ponto de referência',
-  banner: 'banner, ponto de referência',
-  status: 'status',
-  button: 'botão',
-  link: 'link',
-  image: 'gráfico',
-  img: 'gráfico',
-  list: 'lista',
-  tab: 'aba',
-  tablist: 'lista de abas',
-  tabpanel: 'painel de aba',
-  term: 'termo',
-  definition: 'definição',
-  iframe: 'quadro',
-};
+const { configDeVoz } = require('./vozes');
 
-const ATRIBUTOS = [
-  [/^selected$/, 'selecionado'],
-  [/^not selected$/, 'não selecionado'],
-  [/^expanded$/, 'expandido'],
-  [/^not expanded$/, 'recolhido'],
-  [/^current (\w+)$/, 'atual'],
-  [/^\d+ controls?$/, null],
-  [/^level (\d+)$/, 'nível $1'],
-];
-
-// Fala original do leitor virtual → frase no estilo do NVDA em português.
+// Fala original do leitor virtual → frase no estilo do NVDA no idioma pedido.
 // Devolve null para o que o NVDA não fala (fim de parágrafo, ênfase...).
-function traduzirFala(frase) {
+function traduzirFala(frase, idioma = 'pt') {
+  const { papeis: PAPEIS, atributos: ATRIBUTOS, titulo, item, fora } = configDeVoz(idioma);
   if (/^(paragraph|strong|emphasis|generic)$/.test(frase)) return null;
   if (/^end of (paragraph|heading|strong|emphasis|listitem|button|link|tab|term|definition|document)\b/.test(frase)) return null;
 
   let m;
-  if ((m = frase.match(/^heading, (.*), level (\d)$/))) return `título nível ${m[2]}, ${m[1]}`;
-  if ((m = frase.match(/^listitem, level \d+, position (\d+), set size (\d+)$/))) return `item ${m[1]} de ${m[2]}`;
-  if ((m = frase.match(/^end of (\w+)/))) return `fora de ${PAPEIS[m[1]] ?? m[1]}`;
-  if (frase === 'document') return 'documento';
+  if ((m = frase.match(/^heading, (.*), level (\d)$/))) return titulo(m[1], m[2]);
+  if ((m = frase.match(/^listitem, level \d+, position (\d+), set size (\d+)$/))) return item(m[1], m[2]);
+  if ((m = frase.match(/^end of (\w+)/))) return fora(PAPEIS[m[1]] ?? m[1]);
+  if (frase === 'document') return PAPEIS.document;
 
   const partes = frase.split(', ');
   const papel = PAPEIS[partes[0]];
@@ -89,14 +62,15 @@ function traduzirFala(frase) {
     resto.pop();
     if (regra[1]) atributos.unshift(ultimo.replace(regra[0], regra[1]));
   }
-  if (posicao?.atual && posicao?.total) atributos.push(`${posicao.atual} de ${posicao.total}`);
+  if (posicao?.atual && posicao?.total) atributos.push(item(posicao.atual, posicao.total));
   const nome = resto.join(', ');
   return [papel, nome, ...atributos].filter(Boolean).join(', ');
 }
 
 class LeitorNvda {
-  constructor(page, legenda, narrador) {
+  constructor(page, legenda, narrador, idioma = 'pt') {
     this.page = page;
+    this.idioma = idioma;
     this.legenda = legenda;
     this.narrador = narrador;
     this.lidas = 0;
@@ -134,10 +108,10 @@ class LeitorNvda {
     this.lidas = log.length;
     for (const frase of novas) {
       this.historico.push(frase);
-      const pt = traduzirFala(frase);
-      if (!pt) continue;
-      await this.legenda.fala(pt);
-      await this.narrador.falar(pt);
+      const fala = traduzirFala(frase, this.idioma);
+      if (!fala) continue;
+      await this.legenda.fala(fala);
+      await this.narrador.falar(fala);
     }
     return novas;
   }

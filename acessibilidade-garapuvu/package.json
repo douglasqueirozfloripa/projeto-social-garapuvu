@@ -13,7 +13,9 @@
     "test:layout": "playwright test testes/05-layout-responsivo.spec.js",
     "test:ao-vivo": "FALAR=1 PASSO_MS=1200 playwright test testes/03-nvda-simulado.spec.js --headed --workers=1",
     "test:ci": "AUDIO=0 PASSO_MS=0 playwright test",
-    "relatorio": "playwright show-report playwright-report"
+    "relatorio": "playwright show-report playwright-report",
+    "test:idiomas": "playwright test testes/08-idiomas.spec.js testes/09-nvda-idiomas.spec.js",
+    "test:ao-vivo:idiomas": "FALAR=1 PASSO_MS=1200 playwright test testes/09-nvda-idiomas.spec.js --headed --workers=1"
   },
   "keywords": [
     "qa",

@@ -71,8 +71,8 @@ function instalarNoNavegador() {
     }
     caixa.replaceChildren();
 
-    if (s.funcionalidade) caixa.appendChild(el('div', 'qa-func', 'Funcionalidade: ' + s.funcionalidade));
-    caixa.appendChild(el('div', 'qa-cen', 'Cenário: ' + s.cenario));
+    if (s.funcionalidade) caixa.appendChild(el('div', 'qa-func', s.rotulos.funcionalidade + ': ' + s.funcionalidade));
+    caixa.appendChild(el('div', 'qa-cen', s.rotulos.cenario + ': ' + s.cenario));
 
     const ICONES = { pendente: '○', executando: '▶', ok: '✓', falhou: '✗' };
     for (const p of s.passos) {
@@ -86,14 +86,14 @@ function instalarNoNavegador() {
 
     if (s.falas.length) {
       const fala = el('div', 'qa-fala');
-      fala.appendChild(el('div', 'qa-fala-titulo', '🔊 Visualizador de fala — NVDA simulado'));
+      fala.appendChild(el('div', 'qa-fala-titulo', '🔊 ' + s.rotulos.falas));
       for (const f of s.falas.slice(-4)) fala.appendChild(el('div', 'qa-frase', f));
       caixa.appendChild(fala);
     }
 
     if (s.focos && s.focos.length) {
       const painel = el('div', 'qa-fala');
-      painel.appendChild(el('div', 'qa-fala-titulo', '⌨ Foco do teclado'));
+      painel.appendChild(el('div', 'qa-fala-titulo', '⌨ ' + s.rotulos.foco));
       for (const f of s.focos.slice(-5)) painel.appendChild(el('div', 'qa-frase', f));
       caixa.appendChild(painel);
     }
@@ -113,11 +113,18 @@ function instalarNoNavegador() {
   }
 }
 
+const { configDeVoz } = require('./vozes');
+
 class Legenda {
-  constructor(page, narrador) {
+  constructor(page, narrador, idioma = 'pt') {
     this.page = page;
     this.narrador = narrador;
-    this.estado = { funcionalidade: '', cenario: '', passos: [], falas: [], focos: [], final: '' };
+    this.config = configDeVoz(idioma);
+    const { funcionalidade, cenario } = this.config.gherkin;
+    this.estado = {
+      funcionalidade: '', cenario: '', passos: [], falas: [], focos: [], final: '',
+      rotulos: { funcionalidade, cenario, ...this.config.paineis },
+    };
   }
 
   async instalar() {
@@ -138,7 +145,10 @@ class Legenda {
   async iniciar(funcionalidade, cenario, passos) {
     this.estado.funcionalidade = funcionalidade;
     this.estado.cenario = cenario;
-    this.estado.passos = passos.map((p) => ({ palavra: p.palavra, texto: p.texto, estado: 'pendente' }));
+    // A palavra do passo (Dado/Quando/Então…) aparece no idioma do cenário.
+    this.estado.passos = passos.map((p) => ({
+      palavra: this.config.gherkin[p.palavra] ?? p.palavra, texto: p.texto, estado: 'pendente',
+    }));
     await this.desenhar();
   }
 
@@ -157,21 +167,21 @@ class Legenda {
     this.estado.focos.push(descricao);
     await this.desenhar();
     // No modo ao vivo, anuncia a parada como o NVDA anuncia o foco.
-    await this.narrador?.narrar(falaDoFoco(descricao));
+    await this.narrador?.narrar(falaDoFoco(descricao, this.config.focoTag));
   }
 
   async concluir(sucesso) {
-    this.estado.final = sucesso ? '✓ Cenário aprovado' : '✗ Cenário reprovado';
+    const { aprovado, reprovado } = this.config.gherkin;
+    this.estado.final = sucesso ? `✓ ${aprovado}` : `✗ ${reprovado}`;
     await this.desenhar();
   }
 }
 
 // "⇧Tab ← button: Quero participar" → "botão, Quero participar"
-const PAPEL_DA_TAG = { button: 'botão', a: 'link', iframe: 'quadro', div: 'região', h2: 'título', h3: 'título' };
-function falaDoFoco(descricao) {
+function falaDoFoco(descricao, papelDaTag) {
   const m = descricao.match(/(\w+): (.*)$/);
   if (!m) return descricao.replace(/[⇧←→✓✗]/g, '');
-  return `${PAPEL_DA_TAG[m[1]] ?? m[1]}, ${m[2]}`;
+  return `${papelDaTag[m[1]] ?? m[1]}, ${m[2]}`;
 }
 
 module.exports = { Legenda };
