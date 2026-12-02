@@ -36,6 +36,7 @@ const PLAYLIST_URL = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
 
 const ENCONTROS = [
   {
+    numero: "01",
     id: "j0xPg0aR4Hg",
     title: "Guia de Estudos, Fundamentos de Testes e preparação do ambiente",
     aulas: "Aulas 00 · 0.1 · 01",
@@ -45,6 +46,7 @@ const ENCONTROS = [
     topics: ["Guia de estudos", "Preparação do ambiente", "Princípios de teste", "CTFL 4.0"],
   },
   {
+    numero: "02",
     id: "ka4T2ZY4Z4I",
     title: "Modelos ágeis, Teste Estático e análise de código",
     aulas: "Aulas 02 · 03",
@@ -54,6 +56,7 @@ const ENCONTROS = [
     topics: ["Modelos de desenvolvimento", "Ágil e DevOps", "CI/CD", "Teste estático", "Revisões"],
   },
   {
+    numero: "03",
     id: "4TVc45X4Bxg",
     title: "Meu primeiro app com IA — FreeLancer360 (backend + frontend)",
     aulas: "Prática · Módulos 2 e 3",
@@ -63,6 +66,7 @@ const ENCONTROS = [
     topics: ["Meu primeiro app", "Prompts com IA", "Backend", "Frontend", "FreeLancer360"],
   },
   {
+    numero: "04",
     id: "ozcOjpgV9uY",
     title: "Níveis e tipos de teste + técnicas de caixa preta e branca",
     aulas: "Aulas 04 · 05",
@@ -72,6 +76,7 @@ const ENCONTROS = [
     topics: ["Níveis de teste", "Tipos de teste", "Caixa preta", "Caixa branca", "Baseado em experiência"],
   },
   {
+    numero: "05",
     id: "AK0daIca7Rs",
     title: "Segurança e boas práticas — projeto Catch Request",
     aulas: "Prática · Módulo Bônus",
@@ -81,6 +86,7 @@ const ENCONTROS = [
     topics: ["Segurança", "ESLint", "SonarQube", "OWASP ZAP", "Lighthouse", "Catch Request"],
   },
   {
+    numero: "06",
     id: "9PoCda7gA5A",
     title: "Quality Gate no Sonar + testes de design (acessibilidade e UX/UI)",
     aulas: "Aula 06 · Prática",
@@ -90,6 +96,7 @@ const ENCONTROS = [
     topics: ["Quality Gate", "SonarQube", "Acessibilidade", "Usabilidade", "UX/UI"],
   },
   {
+    numero: "07",
     id: "NghZVfJEY28",
     title: "Gerenciamento e estimativa de testes + rastreabilidade",
     aulas: "Aulas 07 · 11",
@@ -97,6 +104,106 @@ const ENCONTROS = [
     resumo:
       "O encontro mais longo da trilha. Gerenciamento de teste: planejamento, estratégia, estimativas, riscos e monitoramento do progresso. Na parte prática, testes funcionais e a matriz de rastreabilidade, ligando requisito → caso de teste → defeito com os exemplos do próprio projeto.",
     topics: ["Planejamento", "Estimativas", "Riscos", "Testes funcionais", "Rastreabilidade"],
+  },
+  {
+    numero: "08",
+    id: "Qr9_Tk8GpDY",
+    title: "Ferramentas, performance e Planning Poker + abertura e documentação de bugs",
+    aulas: "Ferramentas de mercado · prática",
+    minutos: 113,
+    resumo:
+      "Apresentação de ferramentas e práticas de QA, avaliação de performance, estimativa colaborativa com Planning Poker e abertura e documentação de bugs.",
+    topics: ["Ferramentas de QA", "Performance", "Planning Poker", "Bug report"],
+  },
+  {
+    numero: "09",
+    id: "dEPaOIIlan8",
+    title: "KPIs de qualidade, testes de mutação, Scrum, Kanban e Dragon Dreaming",
+    aulas: "Métricas · exemplos de métodos ágeis",
+    minutos: 133,
+    resumo:
+      "Discussão sobre indicadores de qualidade e testes de mutação; Scrum e Kanban aparecem como exemplos e citações, junto de Dragon Dreaming, sem constituir uma aula isolada.",
+    topics: ["KPIs", "Testes de mutação", "Scrum como exemplo", "Kanban como exemplo", "Dragon Dreaming"],
+  },
+  {
+    numero: "10",
+    id: "0CR00ZmN4Ww",
+    title: "Testes mobile (Android e iOS) + primeiro aplicativo Flutter",
+    aulas: "Prática mobile",
+    minutos: 115,
+    resumo:
+      "Encontro sobre testes mobile em Android e iOS e apresentação de um primeiro aplicativo Flutter. No balanço do curso, os testes mobile do site ficam descritos somente como validação de responsividade.",
+    topics: ["Android", "iOS", "Flutter", "Responsividade"],
+  },
+  {
+    numero: "11",
+    id: "4my0yY0i8Jk",
+    title: "Testes de interface com Playwright + site da Comunidade QA Guardiões",
+    aulas: "Playwright · projeto da comunidade",
+    minutos: 104,
+    resumo:
+      "Construção e validação da landing page e do playground da comunidade. As anotações comparam Playwright, Cypress e Selenium e registram a execução de testes end-to-end.",
+    topics: ["Playwright", "Cypress", "Selenium", "Testes E2E", "Firebase"],
+  },
+  {
+    numero: "12",
+    id: "rwNbHUvoSp0",
+    title: "Acessibilidade com Abner — testes exploratórios com NVDA",
+    aulas: "Acessibilidade · prática",
+    minutos: 57,
+    resumo:
+      "Com Abner Matheus de Andrade, o grupo testou o site com teclado e leitor de tela, identificou barreiras de foco e navegação e avaliou uma ferramenta automatizada baseada em diretrizes WCAG.",
+    topics: ["Abner", "Acessibilidade", "NVDA", "Teste exploratório", "WCAG"],
+  },
+  {
+    numero: "13",
+    id: "6ANsxl2F4js",
+    title: "Playwright, legendas e voz simulando NVDA: melhorias de usabilidade",
+    aulas: "Playwright · leitor de tela",
+    minutos: 141,
+    resumo:
+      "Continuação do trabalho iniciado com Abner: testes Playwright simulam a navegação do NVDA e geram vídeos com áudio e legendas explicativas dos passos, apoiando a validação de acessibilidade e usabilidade.",
+    topics: ["Playwright", "NVDA simulado", "Legendas", "Usabilidade"],
+  },
+  {
+    numero: "14",
+    id: "92JMRRAFD10",
+    title: "MVP HelpUs: acessibilidade e testes com Playwright",
+    aulas: "Projeto Acessa Aí · Flutter",
+    minutos: 136,
+    resumo:
+      "Criação do protótipo do HelpUs/Acessa Aí com foco em acessibilidade, localização e navegação. O encontro registra testes funcionais e automatizados com Playwright.",
+    topics: ["HelpUs", "Flutter", "Playwright", "Acessibilidade"],
+  },
+  {
+    numero: "15",
+    id: "RWTdtFoKk30",
+    title: "Certificado da Comunidade QA Guardiões: acessibilidade, IA e testes que falam",
+    aulas: "Playground · certificado",
+    minutos: 66,
+    resumo:
+      "Revisão do playground de QA, dos desafios e das evidências necessárias para o certificado, com melhorias de acessibilidade e automação de testes.",
+    topics: ["Playground", "Certificado", "Acessibilidade", "IA", "Playwright"],
+  },
+  {
+    numero: "17",
+    id: "tNJ1pnhPU-A",
+    title: "Versão beta do jogo 2D Ervas do Brasil, feito com Unity",
+    aulas: "Game QA · playtest",
+    minutos: 102,
+    resumo:
+      "Apresentação e playtest de um jogo educativo sobre plantas medicinais e saúde. A exploração do protótipo levantou defeitos funcionais e melhorias de interface e mecânicas.",
+    topics: ["Unity", "Game QA", "Playtest", "Saúde", "Cursor"],
+  },
+  {
+    numero: "18",
+    id: "4v3jSs8f6mA",
+    title: "Salesforce na prática: arquitetura, QA, campos customizados e IA com Claude",
+    aulas: "Salesforce · QA com IA",
+    minutos: 143,
+    resumo:
+      "Introdução prática ao CRM, à arquitetura de dados, à validação de campos e ao planejamento de testes. O encontro também registra o uso de Claude para estruturar um exemplo de CRM e Apex.",
+    topics: ["Salesforce", "QA", "Claude", "Apex", "Testes funcionais"],
   },
 ];
 
@@ -263,8 +370,7 @@ const MODULES = [
       "Testes de design: acessibilidade, usabilidade e UX/UI",
       "Gerenciamento, planejamento e estimativas de teste",
       "Ferramentas, performance e Planning Poker",
-      "Pirâmide de testes, métricas e KPIs de qualidade",
-      "Scrum e Kanban",
+      "Pirâmide de testes, métricas e KPIs de qualidade (com exemplos de Scrum, Kanban e Dragon Dreaming)",
     ],
   },
   {
@@ -313,25 +419,256 @@ const MODULES = [
     ],
   },
   {
+    n: "05",
+    slug: "05",
+    title: "Produção Musical com IA e Visão de QA",
+    tag: "Garapuvu SoundLab · trilha anunciada para 2027",
+    lessons: [
+      "Projeto-piloto: composição original de reggae e planejamento da produção",
+      "Som, percepção e envelope ADSR",
+      "Notas, escalas, acordes e leitura de teclado",
+      "Ritmo, pulso, compasso, andamento e groove",
+      "Arranjo: instrumentos, estrutura e espaço para as vozes",
+      "Setup do GarageBand, gravação e organização dos takes",
+      "Mixagem, exportação, escuta crítica e critérios de aceite",
+      "IA responsável e POC de testes de interface web",
+    ],
+  },
+  {
+    n: "06",
+    slug: "06",
+    title: "Salesforce e QA",
+    tag: "Salesforce por dentro · trilha proposta para 2027",
+    lessons: [
+      "Ecossistema Salesforce: CRM, produtos, orgs, objetos e registros",
+      "Trailhead: Trails, badges, certificações, carreiras e ambientes de prática",
+      "Administração: modelo de dados, qualidade, Flow e permissões",
+      "Desenvolvimento: Apex, SOQL, LWC, integrações e limites da plataforma",
+      "Estratégia de QA: risco, rastreabilidade, segurança e pirâmide de testes",
+      "Testes Apex: dados isolados, assertivas, volume e cobertura",
+      "Testes de API REST: autorização, contrato, dados, erros e evidências",
+      "Testes de interface: Jest para LWC e Playwright em uma POC Lightning",
+      "Regressão, CI/CD, capstone e portfólio",
+    ],
+  },
+  {
     n: "Bônus",
     slug: "bonus",
-    title: "Mercado de Trabalho",
+    title: "Mercado",
     tag: "O que o mercado cobra no dia a dia de QA",
     lessons: [
-      "SQL e validação de dados",
+      "SQL e validação de dados — previsto para 2027",
       "Ferramentas de mercado",
       "Testes mobile",
       "Abertura e documentação de bugs",
       "Segurança de software",
+      "Introdução à ferramenta Salesforce",
     ],
   },
 ];
 
+const registroEncontro = (id, encontro, publicacao, videoId, documentoId, tab = "") => ({
+  id,
+  encontro,
+  publicacao,
+  videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+  anotacoesUrl: documentoId
+    ? `https://docs.google.com/document/d/${documentoId}/edit${tab}`
+    : null,
+});
+
+const MEETING_RECORDS = {
+  "01": registroEncontro("01", "2026-06-24", "2026-07-16", "j0xPg0aR4Hg", "13EFDQ8Kpl3xKbSnjJ5vJEj622qhxaJxUT9Xd2s9irqA", "?tab=t.jexvx887n29r"),
+  "02": registroEncontro("02", "2026-07-01", "2026-07-16", "ka4T2ZY4Z4I", "1lhOatY-BKWL54_8YUmaFbBNV-UZVxETfgdziEdejRJw", "?tab=t.pfzppllc12i8"),
+  "03": registroEncontro("03", "2026-07-08", "2026-07-16", "4TVc45X4Bxg", "1rdcRQGXluCgA4B-6CbrFqSp5ijEqByk4XRz9EwAqKTI", "?tab=t.yyqbvsz2aw1g"),
+  "04": registroEncontro("04", "2026-07-15", "2026-07-16", "ozcOjpgV9uY", "1v36-vESilel5LS7ilzn4n9XsjX3I-sJnM0ZrQiO-oiY", "?tab=t.x35k0dm9qztr"),
+  "05": registroEncontro("05", "2026-07-22", "2026-07-23", "AK0daIca7Rs", "13q6y2gH_uS7b7leriQf24Y8Rj7LDLw4EXSVy8eKa33k", "?tab=t.iaryg7wmw6n7"),
+  "06": registroEncontro("06", "2026-07-29", "2026-07-30", "9PoCda7gA5A", "1_hHixb7BjJKVN1cEX2SQF_FJgD-3zx3eurRuP_jWk-0", "?tab=t.9tdog1ejluhu"),
+  "07": registroEncontro("07", "2026-08-05", "2026-08-06", "NghZVfJEY28", "17VSYP8pfZIusA4f4ezxy15tMMATbIWiRVrX22lIofO8", "?tab=t.ykolu0yl262x"),
+  "08": registroEncontro("08", "2026-08-12", "2026-08-13", "Qr9_Tk8GpDY", "1StJcq5WjRlCQ9BTeKOl49NgMkjIviGCuCEU0jIKhL3g", "?tab=t.wjujj4n2srxa"),
+  "09": registroEncontro("09", "2026-08-19", "2026-08-20", "dEPaOIIlan8"),
+  "10": registroEncontro("10", "2026-08-26", "2026-08-27", "0CR00ZmN4Ww", "1OzyMOvJeRfix-jpYYHjhjG_WLHhtsaam5oPnPZ37dQg"),
+  "11": registroEncontro("11", "2026-09-09", "2026-09-10", "4my0yY0i8Jk", "1h1jKwPCNWgPr68_8Gbm7q_6_uUHTG9SvgQvsbtjJgGg"),
+  "12": registroEncontro("12", "2026-09-15", "2026-09-16", "rwNbHUvoSp0", "1fjoh5CCVyDgpUtmrJLHb2Hfj2YDagFA_lApWDqSZbRM"),
+  "13": registroEncontro("13", "2026-09-23", "2026-09-24", "6ANsxl2F4js", "1Ad9IoSfJMIdrB60FTotz_2X_0a8Px3oS_3mW0NYMMdo"),
+  "14": registroEncontro("14", "2026-09-30", "2026-10-03", "92JMRRAFD10", "1jbO4rqg1QkhVivqj9Pbyv1lxwcOlpr2Asi2AWELy5lo"),
+  "15": registroEncontro("15", "2026-10-14", "2026-10-15", "RWTdtFoKk30", "1DotydamHtd3bYGLYJec3pCzV73WiwxVi8j8breiWcN4"),
+  "17": registroEncontro("17", "2026-10-28", "2026-10-29", "tNJ1pnhPU-A", "1qiYHfPTj2uuJPyR6H5fJMu26m3G-NJW6Nj8hGitPM2c"),
+  "18": registroEncontro("18", "2026-11-18", "2026-11-19", "4v3jSs8f6mA", "11XbG7UqW_YQUYTvKw5EGXTNdWn78Uyqie10DzPE8niQ"),
+};
+
+const PRACTICE_CASES = [
+  {
+    id: "abner-acessibilidade",
+    featured: true,
+    title: "Acessibilidade com Abner — testes narrados e legendados",
+    project: "Suíte Playwright de testes de acessibilidade",
+    projectUrl: "https://github.com/douglasqueirozfloripa/projeto-social-garapuvu/tree/main/acessibilidade-garapuvu/testes",
+    meetingIds: ["12", "13"],
+    resources: [
+      {
+        label: "LinkedIn de Abner Matheus de Andrade",
+        url: "https://www.linkedin.com/in/abner-matheus-de-andrade/",
+      },
+    ],
+    summary: "A avaliação manual de Abner com teclado e leitor de tela revelou barreiras de foco e navegação. No encontro seguinte, os aprendizados viraram testes Playwright/BDD com vídeos de execução, áudio simulado e legendas explicando os passos do teste.",
+    topics: ["Acessibilidade", "NVDA", "Playwright", "Áudio e legendas", "WCAG"],
+  },
+  {
+    id: "copa-2026",
+    title: "Copa 2026 — simulação e testes funcionais",
+    project: "Copa 2026",
+    projectUrl: "https://github.com/douglasqueirozfloripa/copa-2026",
+    meetingIds: ["01"],
+    summary: "Na abertura, o simulador de placares foi usado para demonstrar entradas, resultados e depuração de valores inválidos.",
+    topics: ["Testes funcionais", "Entradas inválidas", "Depuração"],
+  },
+  {
+    id: "freelancer360",
+    title: "FreeLancer360 — técnicas e exploração em um app real",
+    project: "Pasta do FreeLancer360 no repositório do projeto",
+    projectUrl: "https://github.com/douglasqueirozfloripa/projeto-social-garapuvu/tree/main/meu-primeiro-app-freelancers-360",
+    demoUrl: "https://projeto-social-garapuvu-free360.vercel.app/",
+    resources: [
+      {
+        label: "Exemplos de plano de teste",
+        url: "https://docs.google.com/document/d/1I7QkdWdVyEXnICIKRAbY_OPcJN40NgJlkY80QUr6dvk/edit?tab=t.0",
+      },
+      {
+        label: "Matriz de rastreabilidade",
+        url: "https://docs.google.com/spreadsheets/d/1Kk3VftDfRDAakWgkgRYM5hBO_Z0oiaBp/edit?gid=1561088078#gid=1561088078",
+      },
+    ],
+    meetingIds: ["03", "04", "07"],
+    summary: "O app foi criado com apoio de IA e usado para testar fluxos funcionais, técnicas de caixa preta e branca, exploração manual, casos de teste e rastreabilidade.",
+    topics: ["Caixa preta", "Caixa branca", "Por experiência", "Exploratório", "Funcional"],
+  },
+  {
+    id: "app-awaken",
+    title: "App Awaken — testes mobile em gamificação de exercícios",
+    project: "Plano de testes do Awaken Mobile (iOS e Android)",
+    projectUrl: "https://docs.google.com/spreadsheets/d/1X1_N2xd08_yOtsGDEaa3YfPilRMlJo4qbiJRT3Q1Ouw/edit?gid=8834186#gid=8834186",
+    meetingIds: ["10"],
+    summary: "No encontro 10, o grupo explorou o app de treino gamificado de um colega e registrou achados para acompanhamento. A planilha estrutura 111 casos de teste para seis jornadas mobile; ela é um plano de cobertura, não uma afirmação de que todos os casos foram executados.",
+    topics: ["Testes exploratórios", "Mobile", "Gamificação fitness", "iOS", "Android"],
+  },
+  {
+    id: "catch-request",
+    title: "Catch Request — segurança e qualidade estática",
+    project: "Garapuvu Catch Request",
+    projectUrl: "https://github.com/douglasqueirozfloripa/garapuvu-catch-request",
+    meetingIds: ["05"],
+    summary: "Análise de requisições e verificação do projeto com ESLint, Sonar, Gitleaks e OWASP ZAP, discutindo qualidade de código e proteção de dados.",
+    topics: ["ESLint", "Sonar", "Gitleaks", "OWASP ZAP"],
+  },
+  {
+    id: "portfolio-github",
+    title: "Portfólio técnico e colaboração no GitHub",
+    project: "Portfólio GitHub",
+    projectUrl: "https://github.com/douglasqueirozfloripa/portifolio-github",
+    meetingIds: ["07"],
+    summary: "As anotações do encontro 07 registram discussão sobre frameworks, colaboração em repositórios e construção de portfólios. Em acompanhamento posterior, dois alunos publicaram seus portfólios usando GitHub e Vercel; o repositório acima é material do projeto, não os portfólios individuais.",
+    topics: ["GitHub", "Pull requests", "Portfólio"],
+  },
+  {
+    id: "garapuvu-kanban",
+    title: "Garapuvu Kanban — organização do trabalho",
+    project: "Garapuvu Kanban",
+    projectUrl: "https://github.com/douglasqueirozfloripa/garapuvu-kanban",
+    meetingIds: ["09"],
+    summary: "Scrum e Kanban aparecem como referências na conversa sobre qualidade e organização ágil; o repositório materializa o quadro didático do projeto.",
+    topics: ["Scrum como exemplo", "Kanban como exemplo", "Fluxo de trabalho"],
+  },
+  {
+    id: "qa-guardioes",
+    title: "Comunidade QA Guardiões — site e playground",
+    project: "Landing page QA Guardiões",
+    projectUrl: "https://github.com/guardioesdaqualidadedev/landing-page-qa-guardioes",
+    meetingIds: ["11", "13", "15"],
+    summary: "Case da primeira comunidade atendida: site e playground para praticar testes manuais e automatizados, com sessões de Playwright, Cypress, Selenium, acessibilidade e certificado.",
+    topics: ["Playwright", "Cypress", "Selenium", "Playground", "Certificado"],
+  },
+  {
+    id: "help-us",
+    title: "HelpUs / Acessa Aí — MVP de acessibilidade",
+    project: "HelpUS",
+    projectUrl: "https://github.com/douglasqueirozfloripa/help_us",
+    meetingIds: ["14"],
+    summary: "Prototipação de um app de apoio a pessoas com deficiência em eventos, com localização e fluxos de ajuda; a sessão explorou testes funcionais e acessibilidade com Playwright.",
+    topics: ["Flutter", "Playwright", "Acessibilidade", "MVP"],
+  },
+  {
+    id: "ervas-do-brasil",
+    title: "Ervas do Brasil — QA em jogo educativo com tema de saúde",
+    project: "Ervas do Brasil 2D",
+    projectUrl: "https://github.com/douglasqueirozfloripa/ErvasDoBrasil_2D",
+    meetingIds: ["17"],
+    summary: "O encontro de 28/10 apresentou uma versão beta e um playtest que revelou bugs funcionais. O repositório documenta a evolução do jogo Unity sobre plantas medicinais e saúde, com 239 testes unitários, 38 testes de interface e lint.",
+    topics: ["Unity", "Gamificação em saúde", "Playtest", "NUnit", "Lint"],
+  },
+  {
+    id: "ia-na-pratica",
+    title: "IA na Prática — experimentos de desenvolvimento com IA",
+    project: "IA na Prática",
+    projectUrl: "https://github.com/douglasqueirozfloripa/ia-na-pratica",
+    meetingIds: ["18"],
+    summary: "O encontro de Salesforce usou Claude para planejar um CRM de demonstração e seus testes. Este repositório é material complementar com experimentos de apps assistidos por IA, não o CRM criado na reunião.",
+    topics: ["Claude", "IA aplicada", "Testes", "Acessibilidade"],
+  },
+];
+
+const LESSON_MEETINGS = {
+  "01": {
+    0: ["01"],
+    1: ["02"],
+    2: ["02", "05", "06"],
+    3: ["04"],
+    4: ["04"],
+    5: ["06", "12", "13"],
+    6: ["07"],
+    7: ["05", "08"],
+    8: ["09"],
+  },
+  "02": {
+    0: ["04", "07", "10"],
+    1: ["04", "07", "10"],
+    2: ["11", "13"],
+    4: ["10"],
+    6: ["03", "14"],
+    7: ["07"],
+    8: ["07"],
+  },
+  "03": {
+    0: ["18"],
+    2: ["18"],
+    3: ["18"],
+    4: ["17"],
+    5: ["11"],
+  },
+  bonus: {
+    1: ["08"],
+    2: ["10"],
+    3: ["08"],
+    4: ["05"],
+    5: ["18"],
+  },
+};
+
+const LESSON_CITATIONS = {
+  "03": {
+    1: ["17"],
+  },
+};
+
+function formatarDataISO(data) {
+  return data.split("-").reverse().join("/");
+}
+
 const STATS = [
-  { value: "140+", label: "horas de curso" },
-  { value: "36", label: "aulas" },
-  { value: "6", label: "anos de projeto" },
-  { value: "2", label: "países atendidos" },
+  { value: "50+", label: "e-mails conectados ao Meet*" },
+  { value: "37", label: "aulas e práticas, incluindo introdução ao Salesforce" },
+  { value: "06", label: "módulos numerados" },
+  { value: "02", label: "novas trilhas para 2027" },
 ];
 
 const HOWITWORKS = [
@@ -352,34 +689,79 @@ const OBJECTIVES = [
   ["Impacto social", "Abrir portas da tecnologia para pessoas de qualquer origem ou país."],
 ];
 
-// Marcos da turma que começou em junho de 2026. `done: true` marca o que já foi
-// entregue — a seção mostra ✓ verde nesses e → dourado no que ainda vem pela frente.
+// Balanço da turma de 2026 e próximos passos. Os estados distinguem entregas,
+// acompanhamento, pendências e itens que ainda precisam de confirmação.
 const MILESTONES = [
   {
     period: "Junho 2026 — Início",
     items: [
-      { t: "Primeira turma do ano em aula", done: true },
-      { t: "Módulo de IA consolidado", done: true },
-      { t: "Encontros remotos, uma noite por semana", done: true },
+      { t: "Primeira turma de 2026 iniciada", status: "done" },
+      { t: "Encontros remotos semanais pelo Google Meet", status: "done" },
+      { t: "Conteúdo de IA integrado à trilha", status: "done" },
     ],
   },
   {
-    period: "Dezembro 2026",
+    period: "2026 — entregas realizadas",
     items: [
-      { t: "Formar 30 pessoas até o fim do ano" },
-      { t: "Consolidar o conteúdo do Módulo 4 — Data Science e Testes" },
-      { t: "Integrar empresas parceiras ao projeto" },
+      { t: "Módulos 1–4 estruturados, com materiais e desafio de Data Science", status: "done" },
+      { t: "Encontros do Meet combinaram temas de QA, segurança, API, performance, acessibilidade e IA", status: "done" },
+      { t: "Testes mobile abordados somente como validação de responsividade", status: "done" },
+      { t: "Primeiro case de comunidade atendida: site QA Guardiões e prática de QA no protótipo/playground", status: "done" },
+      { t: "Projetos práticos: comunidade QA, apps Flutter, Acessa Aí e jogo Ervas do Brasil", status: "done" },
+      { t: "Playtest do jogo virou backlog, correções e nova rodada de testes", status: "done" },
+      { t: "Dois alunos trabalharam GitHub/LinkedIn e publicaram portfólios com Vercel", status: "done" },
+      { t: "Dois notebooks foram doados para dois alunos de Santa Catarina", status: "done" },
     ],
   },
   {
-    period: "Julho 2027",
+    period: "2026 — alcance e pendências",
     items: [
-      { t: "Formar 50 pessoas" },
-      { t: "Programa de mentoria" },
-      { t: "Evento de formatura presencial" },
+      { t: "Mais de 50 e-mails conectados ao Meet; indicador de alcance, não de concluintes", status: "done" },
+      { t: "Meta de 30 formados: confirmar o total de concluintes ao fechar o ano", status: "review" },
+      {
+        t: "Certificado final: nenhum aluno concluiu até agora. Quem concluir o desafio receberá certificado emitido pelo instrutor",
+        detail: "O desafio de QA pede três repositórios públicos em uma semana: automação de interface do SauceDemo com Cypress e Robot Framework; testes GET e POST na API JSONPlaceholder; e pipelines de CI no GitHub Actions. Também inclui cenários BDD, execução manual gravada e evidências.",
+        challengeUrl: "https://github.com/douglasqueirozfloripa/projeto-social-garapuvu/blob/main/Desafio%20Final/DesafioFinal_QA_Automacao_de_Testes.pdf",
+        challengeLinkText: "Ler o enunciado completo do desafio de QA (PDF)",
+        link: LINKEDIN_URL,
+        linkText: "Douglas Adriano Queiroz no LinkedIn",
+        status: "pending",
+      },
+      {
+        t: "Salesforce: aula de 18/11/2026 concluída; gravação publicada no YouTube",
+        link: "https://www.youtube.com/watch?v=4v3jSs8f6mA",
+        linkText: "Assistir ao vídeo do encontro 18",
+        status: "done",
+      },
+      { t: "GarageBand com olhar de QA: encontro de hoje (02/12/2026); ainda sem gravação", status: "inProgress" },
+      { t: "Parcerias com empresas: confirmar quais foram formalizadas", status: "review" },
+    ],
+  },
+  {
+    period: "Julho 2027 — objetivos",
+    items: [
+      { t: "Formar 50 pessoas", status: "pending" },
+      { t: "Programa de mentoria", status: "pending" },
+      { t: "Evento de formatura presencial", status: "pending" },
+    ],
+  },
+  {
+    period: "2027 — novas trilhas e conteúdos",
+    items: [
+      { t: "Módulo 5 — Garapuvu SoundLab: Produção Musical e QA com IA", status: "pending" },
+      { t: "Módulo 6 — Salesforce, Trailhead e QA com testes de API e interface", status: "pending" },
+      { t: "Validar calendário, fontes e escopo das trilhas com a turma", status: "pending" },
+      { t: "Conteúdo de SQL previsto para 2027", status: "pending" },
     ],
   },
 ];
+
+const CHECKLIST_STATUS = {
+  done: { symbol: "✓", label: "concluído", color: COLORS.leaf },
+  inProgress: { symbol: "◐", label: "em acompanhamento", color: COLORS.bloom },
+  pending: { symbol: "→", label: "pendente", color: COLORS.bloom },
+  review: { symbol: "!", label: "a confirmar", color: COLORS.bloom },
+};
 
 // Hook simples para revelar elementos no scroll
 function useReveal() {
@@ -625,6 +1007,7 @@ function EncontrosSection() {
   const focarPlayer = useRef(false);
 
   const encontro = ENCONTROS[atual];
+  const registro = MEETING_RECORDS[encontro.numero];
   const totalMinutos = ENCONTROS.reduce((soma, e) => soma + e.minutos, 0);
 
   // Depois da escolha, o foco vai para a MOLDURA do player, não para o iframe.
@@ -646,7 +1029,7 @@ function EncontrosSection() {
     focarPlayer.current = true;
     setAtual(i);
     setAutoplay(true);
-    track("encontro_" + String(i + 1).padStart(2, "0"));
+    track("encontro_" + ENCONTROS[i].numero);
     // No celular a lista fica embaixo do player: sem este scroll a pessoa
     // clicaria e não veria o vídeo trocar.
     if (typeof window !== "undefined" && window.innerWidth <= 920) {
@@ -682,7 +1065,7 @@ function EncontrosSection() {
             ref={moldura}
             tabIndex={-1}
             role="group"
-            aria-label={`Player de vídeo: Encontro ${String(atual + 1).padStart(2, "0")} — ${encontro.title}`}
+            aria-label={`Player de vídeo: Encontro ${encontro.numero} — ${encontro.title}`}
             aria-describedby="player-dica"
             style={{
               position: "relative",
@@ -694,9 +1077,8 @@ function EncontrosSection() {
               boxShadow: "0 18px 44px rgba(0,0,0,.28)",
             }}>
             <span id="player-dica" className="gp-sr-only">Tab leva ao atalho para pular o vídeo e, em seguida, aos controles dele.</span>
-            {/* Com o vídeo tocando, o YouTube deixa uns 50 controles no caminho do
-                Tab (o painel "Mais vídeos"). O atalho leva direto ao resumo do
-                encontro. Fica invisível até receber o foco. */}
+            {/* Com o vídeo tocando, o YouTube deixa dezenas de controles no caminho do
+                Tab. O atalho aparece no foco e leva direto ao resumo do encontro. */}
             <a
               href="#encontro-resumo-titulo"
               className="gp-pular"
@@ -712,7 +1094,7 @@ function EncontrosSection() {
             <iframe
               key={encontro.id}
               src={src}
-              title={`Vídeo do YouTube: Encontro ${String(atual + 1).padStart(2, "0")} — ${encontro.title}`}
+              title={`Vídeo do YouTube: Encontro ${encontro.numero} — ${encontro.title}`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
@@ -722,7 +1104,7 @@ function EncontrosSection() {
 
           <div className="gp-card" style={{ padding: "24px 26px", marginTop: 18 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", fontSize: 12.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: COLORS.bloomDeep }}>
-              <span>Encontro {String(atual + 1).padStart(2, "0")}</span>
+              <span>Encontro {encontro.numero}</span>
               <span style={{ color: COLORS.muted, fontWeight: 600 }}>{encontro.aulas}</span>
               <span style={{ color: COLORS.muted, fontWeight: 600 }}><span aria-hidden="true">· </span><Duracao minutos={encontro.minutos} /></span>
             </div>
@@ -731,6 +1113,20 @@ function EncontrosSection() {
             <h3 id="encontro-resumo-titulo" tabIndex={-1} className="gp-display" style={{ fontSize: "clamp(1.25rem, 3.4vw, 1.6rem)", fontWeight: 900, margin: "10px 0 12px", lineHeight: 1.15 }}>
               {encontro.title}
             </h3>
+
+            <div className="gp-encontro-datas">
+              <span className="gp-lesson-status">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path d="m3.5 10.5 4 4 9-9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Encontro realizado
+              </span>
+              <span className="gp-lesson-record-meta">
+                Encontro <time dateTime={registro.encontro}>{formatarDataISO(registro.encontro)}</time>
+                {" · vídeo publicado em "}
+                <time dateTime={registro.publicacao}>{formatarDataISO(registro.publicacao)}</time>
+              </span>
+            </div>
 
             <p style={{ fontSize: 15.5, lineHeight: 1.65, color: COLORS.textSoft, margin: 0 }}>
               {encontro.resumo}
@@ -763,14 +1159,24 @@ function EncontrosSection() {
               Abrir no YouTube <span aria-hidden="true">↗</span>
               <AvisoNovaAba />
             </a>
+            {registro.anotacoesUrl && (
+              <a className="gp-lesson-iconlink" href={registro.anotacoesUrl}
+                target="_blank" rel="noopener noreferrer"
+                aria-label={`Ler as anotações do encontro de ${formatarDataISO(registro.encontro)} (abre em nova aba)`}
+                title="Anotações do Gemini">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 3.75h8l4 4v12.5H6z" />
+                  <path d="M14 3.75v4h4M9 12h6M9 15.5h6" />
+                </svg>
+              </a>
+            )}
           </div>
         </div>
 
         {/* ── Lista das trilhas disponíveis ── */}
         <div>
-          {/* A altura acompanha a coluna do player (vídeo + cartão do resumo).
-              Com os 7 encontros de hoje tudo cabe sem rolar; a partir do oitavo a
-              lista ganha rolagem própria em vez de esticar a seção. */}
+          {/* A altura acompanha a coluna do player; a lista completa rola sem
+              esticar a seção em telas maiores. */}
           <h3 className="gp-sr-only">Escolha um encontro</h3>
           <ul role="list" className="gp-playlist gp-list-reset" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 700, overflowY: "auto", paddingRight: 4 }}>
             {ENCONTROS.map((e, i) => {
@@ -801,7 +1207,7 @@ function EncontrosSection() {
                   >
                     <span className="gp-display" style={{ fontSize: 17, fontWeight: 900, opacity: ativo ? 0.85 : 0.8, paddingTop: 1 }}>
                       <span className="gp-sr-only">Encontro </span>
-                      {String(i + 1).padStart(2, "0")}
+                      {e.numero}
                       <span className="gp-sr-only">:</span>
                     </span>
                     <span>
@@ -860,6 +1266,125 @@ function EncontrosSection() {
             <AvisoNovaAba />
           </a>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function PracticeCasesSection() {
+  return (
+    <section id="cases-praticos" aria-labelledby="cases-praticos-titulo" className="gp-wrap"
+      style={{ paddingTop: 70, paddingBottom: 40 }}>
+      <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloomDeep }}>
+        Prática real · cases e encontros
+      </Reveal>
+      <Reveal as="h2" id="cases-praticos-titulo" delay={0.05} className="gp-display"
+        style={{ fontSize: "clamp(1.9rem, 5.2vw, 2.5rem)", fontWeight: 900, margin: "10px 0 16px" }}>
+        Conceitos de QA aplicados em projetos
+      </Reveal>
+      <p style={{ color: COLORS.textSoft, maxWidth: 820, margin: "0 0 16px", fontSize: 15.5, lineHeight: 1.65 }}>
+        Esta seção complementa o currículo com projetos e práticas citados nos encontros.
+        O status concluído confirma que o encontro aconteceu; não significa que todas as
+        funcionalidades do projeto estejam finalizadas. O repositório central do curso está disponível em{" "}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="gp-pratica-repositorio">
+          Projeto Social Garapuvu no GitHub <AvisoNovaAba />
+        </a>
+      </p>
+
+      <div className="gp-pratica-grid">
+        {PRACTICE_CASES.map((item, index) => (
+          <Reveal key={item.id} as="article" data-case={item.id}
+            data-featured={item.featured ? "true" : undefined} delay={(index % 2) * 0.06}
+            className={`gp-card gp-pratica-card${item.featured ? " gp-pratica-card--destaque" : ""}`}
+            style={{ padding: "22px 20px" }}>
+            {item.featured && <span className="gp-pratica-destaque">Case em destaque</span>}
+            <h3 style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.35, margin: 0 }}>
+              {item.title}
+            </h3>
+            <p style={{ color: COLORS.textSoft, fontSize: 14.5, lineHeight: 1.55, margin: 0 }}>
+              {item.summary}
+            </p>
+            <ul role="list" className="gp-list-reset" style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: 0 }}>
+              {item.topics.map((topic) => (
+                <li key={topic} style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  padding: "4px 9px",
+                  borderRadius: 999,
+                  color: COLORS.bloomDeep,
+                  background: COLORS.surfaceAlt,
+                }}>
+                  {topic}
+                </li>
+              ))}
+            </ul>
+            <div style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 13, color: COLORS.muted }}>Projeto: </span>
+              <a href={item.projectUrl} target="_blank" rel="noopener noreferrer" className="gp-pratica-repositorio">
+                {item.project} <AvisoNovaAba />
+              </a>
+              {item.demoUrl && (
+                <a href={item.demoUrl} target="_blank" rel="noopener noreferrer" className="gp-pratica-repositorio">
+                  Abrir demonstração do FreeLancer360 <AvisoNovaAba />
+                </a>
+              )}
+            </div>
+            {item.resources?.length > 0 && (
+              <ul role="list" aria-label="Materiais de teste" className="gp-list-reset"
+                style={{ display: "grid", gap: 4, margin: 0 }}>
+                {item.resources.map((resource) => (
+                  <li key={resource.url}>
+                    <a href={resource.url} target="_blank" rel="noopener noreferrer" className="gp-pratica-repositorio">
+                      {resource.label} <AvisoNovaAba />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul role="list" className="gp-pratica-encontros">
+              {item.meetingIds.map((meetingId) => {
+                const record = MEETING_RECORDS[meetingId];
+                const dateEncontro = formatarDataISO(record.encontro);
+                return (
+                  <li className="gp-pratica-encontro" key={meetingId}>
+                    <span className="gp-pratica-encontro-info">
+                      <span className="gp-lesson-status">
+                        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                          <path d="m3.5 10.5 4 4 9-9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Concluído
+                      </span>
+                      <span className="gp-lesson-record-meta">
+                        Encontro <time dateTime={record.encontro}>{dateEncontro}</time>
+                      </span>
+                    </span>
+                    <span className="gp-lesson-actions">
+                      <a className="gp-lesson-iconlink" href={record.videoUrl}
+                        target="_blank" rel="noopener noreferrer"
+                        aria-label={`Assistir ao vídeo do encontro de ${dateEncontro} no YouTube (abre em nova aba)`}
+                        title="Vídeo no YouTube">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                          <path d="M21.6 7.2c-.23-1.7-.94-2.36-2.62-2.5C16.9 4.5 14.6 4.4 12 4.4s-4.9.1-6.98.3c-1.68.14-2.4.8-2.62 2.5C2.2 8.4 2.1 10 2.1 12s.1 3.6.3 4.8c.22 1.7.94 2.36 2.62 2.5 2.08.2 4.38.3 6.98.3s4.9-.1 6.98-.3c1.68-.14 2.4-.8 2.62-2.5.2-1.2.3-2.8.3-4.8s-.1-3.6-.3-4.8zM10 15.5v-7l6 3.5-6 3.5z" />
+                        </svg>
+                      </a>
+                      {record.anotacoesUrl && (
+                        <a className="gp-lesson-iconlink" href={record.anotacoesUrl}
+                          target="_blank" rel="noopener noreferrer"
+                          aria-label={`Ler as anotações da IA do encontro de ${dateEncontro} (abre em nova aba)`}
+                          title="Anotações da IA">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M6 3.75h8l4 4v12.5H6z" />
+                            <path d="M14 3.75v4h4M9 12h6M9 15.5h6" />
+                          </svg>
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -996,6 +1521,16 @@ export default function GarapuvuLanding() {
         @media (prefers-reduced-motion: no-preference) {
           body, .gp-card, .gp-modtab { transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
         }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            animation-delay: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            transition-delay: 0s !important;
+            scroll-behavior: auto !important;
+          }
+        }
         html, body { margin: 0; overflow-x: hidden; max-width: 100%; }
         img, video { max-width: 100%; height: auto; }
         .gp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -1008,6 +1543,33 @@ export default function GarapuvuLanding() {
         .gp-lesson { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start;
           padding: 11px 0; border-bottom: 1px solid ${COLORS.border}; }
         .gp-lesson:last-child { border-bottom: none; }
+        .gp-lesson-content { min-width: 0; }
+        .gp-lesson-title { display: block; font-size: 15.5px; line-height: 1.4; }
+        .gp-lesson-records { display: grid; gap: 4px; list-style: none; margin: 8px 0 0; padding: 0; }
+        .gp-lesson-record { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px;
+          font-size: 13px; line-height: 1.4; }
+        .gp-lesson-status { display: inline-flex; align-items: center; gap: 5px; color: ${COLORS.bloomDeep}; font-weight: 700; }
+        .gp-lesson-citation { color: ${COLORS.muted}; font-size: 12.5px; font-weight: 600; }
+        .gp-lesson-record-meta { color: ${COLORS.muted}; }
+        .gp-lesson-actions { display: inline-flex; align-items: center; gap: 4px; }
+        .gp-lesson-iconlink { display: inline-flex; align-items: center; justify-content: center;
+          width: 32px; height: 32px; border-radius: 8px; color: ${COLORS.text}; }
+        .gp-lesson-iconlink:hover { background: ${COLORS.surfaceAlt}; }
+        .gp-encontro-datas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+        .gp-pratica-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .gp-pratica-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+        .gp-pratica-card--destaque { border: 2px solid ${COLORS.bloomDeep}; }
+        .gp-pratica-destaque { width: fit-content; padding: 4px 9px; border-radius: 999px;
+          color: ${COLORS.bloomDeep}; background: ${COLORS.surfaceAlt}; font-size: 12px;
+          font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+        .gp-pratica-repositorio { display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+          width: fit-content; max-width: 100%; min-height: 32px; overflow-wrap: anywhere;
+          color: ${COLORS.bloomDeep}; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+        .gp-pratica-encontros { display: grid; gap: 8px; list-style: none; margin: auto 0 0; padding: 12px 0 0;
+          border-top: 1px solid ${COLORS.border}; }
+        .gp-pratica-encontro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 4px 10px; font-size: 13px; line-height: 1.4; }
+        .gp-pratica-encontro-info { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
         .gp-num { font-family: 'Fraunces', serif; font-weight: 600; color: ${COLORS.bloomDeep}; font-size: 15px; padding-top: 1px; }
         /* Duas colunas: botões na 1ª (uma linha cada) e o conteúdo aberto na 2ª,
            ocupando todas as linhas. A última linha (1fr) absorve a altura extra
@@ -1017,7 +1579,7 @@ export default function GarapuvuLanding() {
         .gp-modhead { grid-column: 1; }
         .gp-modpainel { grid-column: 2; grid-row: 1 / -1; }
         .gp-modtab { cursor: pointer; text-align: left; width: 100%; background: none; border: none;
-          font-family: inherit; padding: 18px 20px; border-radius: 16px; transition: background .2s, color .2s; }
+          font-family: inherit; padding: 18px 20px; border-radius: 16px; }
         .gp-modtab:focus-visible { outline: 3px solid ${COLORS.bloom}; outline-offset: 2px; }
         .gp-card { background: ${COLORS.surface}; border: 1px solid ${COLORS.border};
           border-radius: 18px; box-shadow: var(--gp-card-shadow); }
@@ -1049,7 +1611,8 @@ export default function GarapuvuLanding() {
         .gp-pular { position: absolute; left: 12px; top: 12px; z-index: 2; padding: 10px 16px;
           border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none;
           background: ${COLORS.bloom}; color: ${COLORS.onBloom}; transform: translateY(-200%); }
-        .gp-pular:focus { transform: none; outline-color: ${COLORS.onBand}; }
+        .gp-pular:focus { position: fixed; left: 12px; top: 12px; z-index: 20;
+          transform: none; outline-color: ${COLORS.onBand}; }
         .gp-playlist { scrollbar-width: thin; scrollbar-color: ${COLORS.border} transparent; }
         .gp-playlist::-webkit-scrollbar { width: 8px; }
         .gp-playlist::-webkit-scrollbar-thumb { background: ${COLORS.border}; border-radius: 999px; }
@@ -1079,6 +1642,7 @@ export default function GarapuvuLanding() {
           .gp-wrap { padding: 0 18px; }
           .gp-grid2 { grid-template-columns: 1fr !important; }
           .gp-grid3 { grid-template-columns: 1fr !important; }
+          .gp-pratica-grid { grid-template-columns: 1fr; }
           .gp-stats { grid-template-columns: 1fr 1fr !important; }
           .gp-row2 { grid-template-columns: 1fr !important; gap: 2px !important; padding: 12px 0 !important; }
         }
@@ -1204,6 +1768,9 @@ export default function GarapuvuLanding() {
               </Reveal>
             ))}
           </ul>
+          <p style={{ fontSize: 12, color: COLORS.muted, margin: "10px 0 0", textAlign: "right" }}>
+            * E-mails conectados ao Meet não representam necessariamente alunos únicos ou concluintes.
+          </p>
         </section>
 
         {/* COMO FUNCIONA */}
@@ -1232,14 +1799,15 @@ export default function GarapuvuLanding() {
         {/* CURRÍCULO — assinatura: módulos como ramos */}
         <section id="conteudo" aria-labelledby="conteudo-titulo" style={{ background: COLORS.band, color: COLORS.onBand, marginTop: 70, scrollMarginTop: 24 }}>
           <div className="gp-wrap" style={{ paddingTop: 80, paddingBottom: 80 }}>
-            <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloom }}>Planejamento do curso 2026</Reveal>
+            <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloom }}>Planejamento do curso 2026–2027</Reveal>
             {/* tabIndex -1: recebe o foco quando a pessoa usa "Ver o conteúdo" no topo. */}
             <Reveal as="h2" id="conteudo-titulo" tabIndex={-1} delay={0.05} className="gp-display" style={{ fontSize: "clamp(1.9rem, 5.4vw, 2.625rem)", fontWeight: 900, margin: "10px 0 8px" }}>
-              Cinco módulos, do fundamento à <span style={{ color: COLORS.bloom, fontStyle: "italic" }}>Inteligência Artificial</span> e aos dados.
+              Seis módulos, do fundamento à <span style={{ color: COLORS.bloom, fontStyle: "italic" }}>Inteligência Artificial</span>, aos dados e às novas trilhas.
             </Reveal>
             <p style={{ color: COLORS.onBandCaption, marginBottom: 40, maxWidth: 560 }}>
-              36 aulas que crescem como os ramos do garapuvu — da raiz dos fundamentos
-              até a floração com IA e Data Science.
+              O catálogo de 2026 reúne 36 aulas e práticas. O tema Mercado inclui uma introdução à ferramenta Salesforce;
+              os demais conteúdos foram trabalhados em encontros do Meet. SQL fica planejado para 2027.
+              Para 2027, anunciamos duas novas trilhas: Produção Musical e Salesforce com QA.
             </p>
 
             {/* Acordeão: no HTML, cada botão de módulo vem seguido do próprio
@@ -1274,12 +1842,72 @@ export default function GarapuvuLanding() {
                         {m.tag}
                       </p>
                       <ol role="list" className="gp-list-reset">
-                        {m.lessons.map((l, j) => (
-                          <li className="gp-lesson" key={j}>
-                            <span className="gp-num" aria-hidden="true">{String(j + 1).padStart(2, "0")}</span>
-                            <span style={{ fontSize: 15.5, lineHeight: 1.4 }}>{l}</span>
-                          </li>
-                        ))}
+                        {m.lessons.map((l, j) => {
+                          const meetingIds = LESSON_MEETINGS[m.slug]?.[j] ?? [];
+                          const citationIds = LESSON_CITATIONS[m.slug]?.[j] ?? [];
+                          const evidence = [
+                            ...meetingIds.map((meetingId) => ({ meetingId, status: "Concluído" })),
+                            ...citationIds.map((meetingId) => ({ meetingId, status: "Citado em encontro; sem aula prática dedicada" })),
+                          ];
+                          return (
+                            <li className="gp-lesson" key={j}>
+                              <span className="gp-num" aria-hidden="true">{String(j + 1).padStart(2, "0")}</span>
+                              <div className="gp-lesson-content">
+                                <span className="gp-lesson-title">{l}</span>
+                                {evidence.length > 0 && (
+                                  <ul className="gp-lesson-records">
+                                    {evidence.map(({ meetingId, status }) => {
+                                      const record = MEETING_RECORDS[meetingId];
+                                      const dateEncontro = formatarDataISO(record.encontro);
+                                      const datePublicacao = formatarDataISO(record.publicacao);
+                                      const prefix = `aula-${m.slug}-${j}-encontro-${record.id}`;
+                                      return (
+                                        <li className="gp-lesson-record" key={record.id}>
+                                          {status === "Concluído" ? (
+                                            <span className="gp-lesson-status">
+                                              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                                                <path d="m3.5 10.5 4 4 9-9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                              </svg>
+                                              Concluído
+                                            </span>
+                                          ) : (
+                                            <span className="gp-lesson-citation">{status}</span>
+                                          )}
+                                          <span className="gp-lesson-record-meta">
+                                            Encontro <time dateTime={record.encontro}>{dateEncontro}</time>
+                                            {" · vídeo publicado em "}
+                                            <time dateTime={record.publicacao}>{datePublicacao}</time>
+                                          </span>
+                                          <span className="gp-lesson-actions">
+                                            <a id={`${prefix}-video`} className="gp-lesson-iconlink"
+                                              href={record.videoUrl} target="_blank" rel="noopener noreferrer"
+                                              aria-label={`Assistir ao vídeo do encontro de ${dateEncontro} no YouTube (abre em nova aba)`}
+                                              title="Vídeo no YouTube">
+                                              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                                                <path d="M21.6 7.2c-.23-1.7-.94-2.36-2.62-2.5C16.9 4.5 14.6 4.4 12 4.4s-4.9.1-6.98.3c-1.68.14-2.4.8-2.62 2.5C2.2 8.4 2.1 10 2.1 12s.1 3.6.3 4.8c.22 1.7.94 2.36 2.62 2.5 2.08.2 4.38.3 6.98.3s4.9-.1 6.98-.3c1.68-.14 2.4-.8 2.62-2.5.2-1.2.3-2.8.3-4.8s-.1-3.6-.3-4.8zM10 15.5v-7l6 3.5-6 3.5z" />
+                                              </svg>
+                                            </a>
+                                            {record.anotacoesUrl && (
+                                              <a id={`${prefix}-anotacoes`} className="gp-lesson-iconlink"
+                                                href={record.anotacoesUrl} target="_blank" rel="noopener noreferrer"
+                                                aria-label={`Ler as anotações da IA do encontro de ${dateEncontro} (abre em nova aba)`}
+                                                title="Anotações da IA">
+                                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                  <path d="M6 3.75h8l4 4v12.5H6z" />
+                                                  <path d="M14 3.75v4h4M9 12h6M9 15.5h6" />
+                                                </svg>
+                                              </a>
+                                            )}
+                                          </span>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
                       </ol>
                     </div>
                   </React.Fragment>
@@ -1291,6 +1919,9 @@ export default function GarapuvuLanding() {
 
         {/* ENCONTROS GRAVADOS */}
         <EncontrosSection />
+
+        {/* CASES PRÁTICOS */}
+        <PracticeCasesSection />
 
         {/* OBJETIVOS */}
         <section aria-labelledby="objetivos-titulo" className="gp-wrap" style={{ paddingTop: 90, paddingBottom: 30 }}>
@@ -1311,10 +1942,20 @@ export default function GarapuvuLanding() {
 
         {/* MARCOS */}
         <section aria-labelledby="marcos-titulo" className="gp-wrap" style={{ paddingTop: 70, paddingBottom: 40 }}>
-          <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloomDeep }}>Marcos 2026 – 2027</Reveal>
+          <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloomDeep }}>Balanço 2026 · próximos passos 2027</Reveal>
           <Reveal as="h2" id="marcos-titulo" delay={0.05} className="gp-display" style={{ fontSize: "clamp(1.9rem, 5.2vw, 2.5rem)", fontWeight: 900, margin: "10px 0 40px" }}>
             O ano, ramo a ramo
           </Reveal>
+          <p style={{ color: COLORS.textSoft, maxWidth: 760, margin: "-20px 0 28px", fontSize: 14.5, lineHeight: 1.55 }}>
+            Checklist consolidado a partir dos vídeos públicos, dos materiais do projeto, do resumo do Meet de 1º de dezembro
+            e das informações da coordenação. A contagem do Meet mede alcance, não certificação.
+            {" "}
+            <a href="https://www.youtube.com/channel/UCST9VOQUtVUC2A2enxcJsQQ" target="_blank" rel="noopener noreferrer"
+              style={{ color: COLORS.bloomDeep, fontWeight: 700 }}>
+              Ver o canal do Projeto Garapuvu
+              <AvisoNovaAba />
+            </a>.
+          </p>
           <div className="gp-grid3">
             {MILESTONES.map((m, i) => (
               <Reveal key={m.period} delay={i * 0.08} className="gp-card" style={{ padding: "26px 24px" }}>
@@ -1322,25 +1963,71 @@ export default function GarapuvuLanding() {
                   {m.period}
                 </h3>
                 <ul role="list" className="gp-list-reset">
-                  {m.items.map((it) => (
-                    <li key={it.t} style={{ display: "flex", gap: 10, padding: "8px 0", fontSize: 14.5, color: COLORS.textSoft }}>
-                      <span
-                        aria-hidden="true"
-                        style={{ color: it.done ? COLORS.leaf : COLORS.bloom, fontWeight: 700 }}
-                      >
-                        {it.done ? "✓" : "→"}
-                      </span>
-                      <span>
-                        {it.t}
-                        {/* O ✓/→ é só visual; o status vai por extenso para o leitor de tela. */}
-                        <span className="gp-sr-only">{it.done ? " (concluído)" : " (previsto)"}</span>
-                      </span>
-                    </li>
-                  ))}
+                  {m.items.map((it) => {
+                    const state = CHECKLIST_STATUS[it.status];
+                    return (
+                      <li key={it.t} style={{ display: "flex", gap: 10, padding: "8px 0", fontSize: 14.5, color: COLORS.textSoft }}>
+                        <span aria-hidden="true" style={{ color: state.color, fontWeight: 700 }}>
+                          {state.symbol}
+                        </span>
+                        <div>
+                          {it.t}
+                          {it.detail && (
+                            <p style={{ color: COLORS.textSoft, margin: "6px 0", lineHeight: 1.55 }}>
+                              {it.detail}
+                            </p>
+                          )}
+                          {it.challengeUrl && (
+                            <a href={it.challengeUrl} target="_blank" rel="noopener noreferrer"
+                              style={{ color: COLORS.bloomDeep, fontWeight: 700 }}>
+                              {it.challengeLinkText} <AvisoNovaAba />
+                            </a>
+                          )}
+                          {it.link && (
+                            <>
+                              {" "}
+                              <a href={it.link} target="_blank" rel="noopener noreferrer"
+                                style={{ color: COLORS.bloomDeep, fontWeight: 700 }}>
+                                {it.linkText} <AvisoNovaAba />
+                              </a>.
+                            </>
+                          )}
+                          <span className="gp-sr-only"> ({state.label})</span>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Reveal>
             ))}
           </div>
+          <Reveal as="article" className="gp-card" style={{ marginTop: 24, padding: "26px 24px" }}>
+            <h3 id="case-comunidade-titulo" className="gp-display"
+              style={{ fontSize: 20, fontWeight: 900, color: COLORS.bloomDeep, margin: "0 0 12px" }}>
+              Case do projeto: Comunidade QA Guardiões
+            </h3>
+            <p style={{ color: COLORS.textSoft, fontSize: 15, lineHeight: 1.55, maxWidth: 850, margin: "0 0 16px" }}>
+              O Projeto Social Garapuvu construiu o site da Comunidade QA Guardiões como seu primeiro
+              case de comunidade atendida. O protótipo e o playground apoiaram práticas de QA e abertura de bugs.
+            </p>
+            <p style={{ color: COLORS.textSoft, fontSize: 14.5, lineHeight: 1.55, maxWidth: 850, margin: "0 0 16px" }}>
+              O playground também oferece um certificado próprio: a pessoa deve concluir os 12 desafios e
+              enviar vídeos comprovando o resultado esperado de cada um. Após a conferência das evidências,
+              recebe um certificado PDF da comunidade com carga horária, código de verificação e conteúdo programático.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
+              <a href="https://comunidade-qa-guardioes.firebaseapp.com/" target="_blank" rel="noopener noreferrer"
+                style={{ color: COLORS.bloomDeep, fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
+                Visitar o site da Comunidade QA Guardiões
+                <AvisoNovaAba />
+              </a>
+              <a href="https://comunidade-qa-guardioes.firebaseapp.com/playground" target="_blank" rel="noopener noreferrer"
+                style={{ color: COLORS.bloomDeep, fontWeight: 700, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
+                Acessar o playground de QA
+                <AvisoNovaAba />
+              </a>
+            </div>
+          </Reveal>
         </section>
 
         {/* CTA */}

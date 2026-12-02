@@ -71,6 +71,8 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     Quando('aperto Tab e depois Shift+Tab', async ({ page, legenda, mundo }) => {
       mundo.ida = await apertar(page, legenda, 'Tab');
       mundo.volta = await apertar(page, legenda, 'Shift+Tab');
+      const botaoTema = page.getByRole('button', { name: /tema escuro/ });
+      await expect(botaoTema).toBeFocused();
     }),
     Entao('o Tab vai para o vídeo de apresentação e o Shift+Tab volta para o botão de tema', async ({ mundo }) => {
       expect(mundo.ida).toBe(VIDEO_TOPO);
@@ -135,20 +137,24 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       await page.locator('#modulo-botao-bonus').focus();
       await legenda.foco(await focoAtual(page));
     }),
-    Quando('aperto Shift+Tab até sair do currículo', async ({ page, legenda, mundo }) => {
+    Quando('aperto Shift+Tab pelos links e módulos até sair do currículo', async ({ page, legenda, mundo }) => {
+      mundo.linksM03 = await page.locator('#modulo-painel-03 a:visible')
+        .evaluateAll((links) => links.map((link) => link.id).reverse());
+      mundo.esperados = [
+        'modulo-botao-06', 'modulo-botao-05', 'modulo-botao-04',
+        ...mundo.linksM03, 'modulo-painel-03', 'modulo-botao-03',
+        'modulo-botao-02', 'modulo-botao-01', 'Ver o conteúdo',
+      ];
       mundo.ids = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < mundo.esperados.length; i++) {
         await apertar(page, legenda, 'Shift+Tab');
         const id = await page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim());
         mundo.ids.push(id);
-        if (!id.startsWith('modulo-')) break;
       }
     }),
-    Entao('o foco passa por Módulo 04, aulas do 03, Módulo 03, 02 e 01 e chega a "Ver o conteúdo"', async ({ mundo }) => {
-      expect(mundo.ids).toEqual([
-        'modulo-botao-04', 'modulo-painel-03', 'modulo-botao-03',
-        'modulo-botao-02', 'modulo-botao-01', 'Ver o conteúdo',
-      ]);
+    Entao('o foco visita todos os links do Módulo 03 em ordem reversa antes de sair do currículo', async ({ mundo }) => {
+      expect(mundo.ids).toEqual(mundo.esperados);
+      expect(mundo.linksM03.length).toBeGreaterThan(0);
     }),
   ]);
 
@@ -161,12 +167,13 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     Quando('aperto Shift+Tab até sair da lista', async ({ page, legenda, mundo }) => {
       mundo.volta = await navegar(page, legenda, 'Shift+Tab', (f) => /Abrir no YouTube/.test(f), 10);
     }),
-    Entao('o foco passa pelos Encontros 03, 02 e 01 e chega ao link "Abrir no YouTube"', async ({ mundo }) => {
-      expect(mundo.volta).toHaveLength(4);
+    Entao('o foco passa pelos Encontros 03, 02 e 01 e volta pelos links do resumo', async ({ mundo }) => {
+      expect(mundo.volta).toHaveLength(5);
       expect(mundo.volta[0]).toMatch(/Encontro 03/);
       expect(mundo.volta[1]).toMatch(/Encontro 02/);
       expect(mundo.volta[2]).toMatch(/Encontro 01/);
-      expect(mundo.volta[3]).toMatch(/^a: Abrir no YouTube/);
+      expect(mundo.volta[3]).toMatch(/^a: Ler as anotações do encontro de 24\/06\/2026/);
+      expect(mundo.volta[4]).toMatch(/^a: Abrir no YouTube/);
     }),
   ]);
 
@@ -212,7 +219,7 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
   cenario('No rodapé, Shift+Tab volta pelas redes sociais até o botão de inscrição', [
     Dado('que abro a página inicial e foco o link do GitHub no rodapé', async ({ page, legenda }) => {
       await abrirPagina(page);
-      await page.getByRole('link', { name: /GitHub/ }).focus();
+      await page.getByRole('link', { name: 'Repositório do Projeto Garapuvu no GitHub (abre em nova aba)' }).focus();
       await legenda.foco(await focoAtual(page));
     }),
     Quando('aperto Shift+Tab quatro vezes', async ({ page, legenda, mundo }) => {
