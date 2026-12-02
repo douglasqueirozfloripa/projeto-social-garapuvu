@@ -5,8 +5,8 @@ freelancers **se candidatam**, o contratante **seleciona** um candidato (vendo a
 e, ao final do trabalho, **os dois se avaliam** (nota de 1 a 5 + comentário).
 Projeto do **Projeto Social Garapuvu 2026** — construído com apoio do GitHub Copilot.
 
-> **Status de validação:** **84 testes** no backend (Vitest + Supertest), **147** no frontend
-> (unitário + componente com RTL) e **12 E2E** de jornada completa (Playwright) — todos passando.
+> **Status de validação:** **89 testes** no backend (Vitest + Supertest), **249** no frontend
+> (unitário + componente com RTL) e **17 E2E** de jornada completa (Playwright) — todos passando.
 
 ## Tecnologias
 - **Backend:** Node.js + Express (dados em memória, para fins didáticos)
@@ -22,8 +22,34 @@ api/       → adaptador que expõe a API do backend como função serverless na
 vercel.json→ configuração de build/rotas do deploy
 ```
 
-Pós-login a navegação é: **Início (painel)** · Projetos · Meu perfil · Flags — pelo menu do topo
+Pós-login a navegação é: **Início (painel)** · Projetos · **Vagas no Brasil** · Meu perfil · Flags — pelo menu do topo
 (gaveta ☰ no celular) ou pelos atalhos do próprio painel. Ver *Painel inicial e menu*, abaixo.
+
+## Vagas no Brasil (protótipo do mini globo)
+
+Tela com um **globo futurista só com o Brasil** (verde e amarelo do Garapuvu), no estilo de mapa
+de densidade: cada cidade é um **ponto com área proporcional às vagas**, e só as maiores ganham
+**balão** com nome, quantidade e **% de vagas abertas**. Os balões são escolhidos sem se sobrepor.
+
+- **Filtros:** área (tecnologia, marketing, vendas, eventos, publicidade; vai para a URL:
+  `?area=tecnologia`) e status (**abertas / fechadas**), com a barra de % do recorte atual.
+- **Estados e cidades:** os 27 estados desenhados com as divisas; clique num estado (no mapa ou
+  na lista) para enquadrá-lo, depois numa cidade. A lista de vagas acompanha o recorte e é paginada.
+- **Zoom (1× a 40×):** botões +/−, **roda do mouse na direção do cursor**, duplo clique, pinça
+  no celular e teclas + e −. Quanto mais perto, mais detalhe: siglas dos estados → nomes das cidades.
+- **Projetos reais:** projeto publicado (com área, estado e cidade) vira vaga no mapa; com
+  freelancer selecionado passa a contar como **fechada**. Uma cópia fica no `localStorage`, para a
+  vaga sobreviver a um restart do backend em memória; excluir o projeto remove as duas.
+- **Dados:** `frontend/src/vagas/geoBrasil.js` foi **gerado por script** a partir de bases públicas
+  (contorno dos estados: codeforamerica/click_that_hood; municípios: kelvins/municipios-brasileiros,
+  base IBGE), simplificado para cerca de 2 mil pontos. As **vagas são fictícias**: 42 escritas à mão
+  + cerca de 9 mil geradas com semente fixa (`vagasFake.js`), sempre iguais em toda execução.
+- **Sem biblioteca de mapa:** projeção ortográfica e sua inversa em `vagas/globo.js` (funções puras).
+- **Acessibilidade:** pontos, balões e estados no desenho são atalho de mouse; as listas de estados
+  e cidades fazem o mesmo com botões de verdade. O giro automático tem pausa e não liga com
+  `prefers-reduced-motion`.
+- **Testes:** `src/vagas/*.test.js` (@unitario), `src/pages/MapaVagas.test.jsx` (@interface),
+  `e2e/vagas-globo.spec.js` e `e2e/vagas-publicadas.spec.js` (@e2e).
 
 ## Como rodar
 

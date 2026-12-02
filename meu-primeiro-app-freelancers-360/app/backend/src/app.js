@@ -2,7 +2,7 @@
 // Exporta a app SEM chamar listen() — assim os testes usam a app direto,
 // sem precisar subir uma porta de rede (integração rápida com Supertest).
 import express from "express";
-import { validarNota, emailValido, mediaAvaliacoes, podeAvaliar } from "./regras.js";
+import { validarNota, emailValido, mediaAvaliacoes, podeAvaliar, areaValida, AREAS_VAGA } from "./regras.js";
 import * as repo from "./repositorio.js";
 import { listarFlags, flagAtiva, definirFlag, flagExiste } from "./flags.js";
 
@@ -157,9 +157,10 @@ export function criarApp() {
    *  freelancerId é opcional (o freelancer entra depois). Os dados de contato
    *  (e-mail/endereço/telefone) vêm do corpo e, se ausentes, do perfil do contratante. */
   app.post("/contratos", (req, res) => {
-    const { titulo, descricao, contratanteId, freelancerId, endereco, telefone } = req.body;
+    const { titulo, descricao, contratanteId, freelancerId, endereco, telefone, area, cidade } = req.body;
     const contratante = repo.acharUsuario(contratanteId);
     if (!titulo || !contratante) return res.status(400).json({ erro: "título e contratante são obrigatórios" });
+    if (!areaValida(area)) return res.status(400).json({ erro: `área inválida (use: ${AREAS_VAGA.join(", ")})` });
     // freelancer é opcional; se informado, precisa existir
     if (freelancerId != null && freelancerId !== "" && !repo.acharUsuario(freelancerId))
       return res.status(400).json({ erro: "freelancer informado não existe" });
@@ -171,6 +172,8 @@ export function criarApp() {
       email: contratante.email,
       endereco: endereco ?? contratante.endereco,
       telefone: telefone ?? contratante.telefone,
+      area: area ?? "",
+      cidade: cidade ?? "",
     }));
   });
 
@@ -256,6 +259,7 @@ export function criarApp() {
   app.patch("/contratos/:id", (req, res) => {
     const { titulo } = req.body;
     if (titulo !== undefined && !titulo) return res.status(400).json({ erro: "título não pode ficar vazio" });
+    if (!areaValida(req.body.area)) return res.status(400).json({ erro: `área inválida (use: ${AREAS_VAGA.join(", ")})` });
     const c = repo.atualizarContrato(req.params.id, req.body);
     if (!c) return res.status(404).json({ erro: "contrato não encontrado" });
     return res.json(c);

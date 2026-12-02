@@ -147,6 +147,7 @@ describe("@interface Dashboard (atalhos dos módulos)", () => {
 
     expect(screen.getByTestId("atalho-perfil")).toBeInTheDocument();
     expect(screen.getByTestId("atalho-flags")).toBeInTheDocument();
+    expect(screen.getByTestId("atalho-vagas")).toBeInTheDocument();
     expect(screen.queryByTestId("atalho-inicio")).not.toBeInTheDocument();
   });
 

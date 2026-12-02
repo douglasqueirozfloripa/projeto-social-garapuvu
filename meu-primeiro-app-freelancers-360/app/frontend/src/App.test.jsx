@@ -3,7 +3,7 @@
 // Complementa o E2E de logout com um teste de unidade rápido.
 // TAG: @interface
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // Landing e Auth mockados: expõem botões que disparam os callbacks do App.
@@ -191,6 +191,50 @@ describe("@interface App (painel inicial e acessibilidade da casca)", () => {
     await userEvent.click(screen.getByText("fazer-login"));
 
     // A sessão nova começa do zero, no painel — e não na aba antiga.
+    expect(screen.getByText("dashboard-mock")).toBeInTheDocument();
+  });
+});
+
+// Botão Voltar/Avançar do navegador: cada troca de tela vira entrada no histórico.
+// O jsdom implementa history.back()/forward() e dispara "popstate" de forma
+// assíncrona — por isso o waitFor.
+const voltarNavegador = () => act(() => { window.history.back(); });
+const avancarNavegador = () => act(() => { window.history.forward(); });
+
+describe("@interface App (botão Voltar do navegador)", () => {
+  it("Voltar na tela de login retorna para a Landing, e Avançar reabre o login", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByText("ir-login"));
+    expect(screen.getByText("fazer-login")).toBeInTheDocument();
+
+    await voltarNavegador();
+    await waitFor(() => expect(screen.getByText("ir-login")).toBeInTheDocument());
+
+    await avancarNavegador();
+    await waitFor(() => expect(screen.getByText("fazer-login")).toBeInTheDocument());
+  });
+
+  it("logado, Voltar retorna ao módulo anterior (Projetos → Início)", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByText("ir-login"));
+    await userEvent.click(screen.getByText("fazer-login"));
+    await userEvent.click(screen.getByTestId("nav-projetos"));
+    expect(screen.getByText("projetos-mock")).toBeInTheDocument();
+
+    await voltarNavegador();
+    await waitFor(() => expect(screen.getByText("dashboard-mock")).toBeInTheDocument());
+    expect(screen.getByTestId("nav-inicio")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("logado, Voltar NÃO reabre a tela de login", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByText("ir-login"));
+    await userEvent.click(screen.getByText("fazer-login"));
+
+    await voltarNavegador();
+    // a entrada anterior é a Landing (pública): logado, o app ignora e fica no painel
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText("fazer-login")).not.toBeInTheDocument();
     expect(screen.getByText("dashboard-mock")).toBeInTheDocument();
   });
 });

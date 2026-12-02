@@ -98,6 +98,38 @@ describe("@interface Projetos — contratante", () => {
     expect(api.criarContrato).toHaveBeenCalledWith(expect.objectContaining({ titulo: "Novo site", contratanteId: 10 }));
   });
 
+  it("projeto novo leva área e cidade e fica salvo no localStorage (mapa de vagas)", async () => {
+    localStorage.clear();
+    api.listarContratos.mockResolvedValue([]);
+    api.criarContrato.mockResolvedValueOnce({ id: 99, titulo: "Feira", contratanteId: 10 });
+    render(<Projetos user={contratante} />);
+    await userEvent.click(await screen.findByTestId("novo-projeto"));
+
+    await userEvent.type(screen.getByTestId("input-titulo"), "Feira");
+    await userEvent.selectOptions(screen.getByTestId("input-area-projeto"), "eventos");
+    // o endereço do perfil (Floripa/SC) sugere SC; trocar o estado lista as cidades de PE
+    expect(screen.getByTestId("input-estado-projeto")).toHaveValue("SC");
+    await userEvent.selectOptions(screen.getByTestId("input-estado-projeto"), "PE");
+    await userEvent.selectOptions(screen.getByTestId("input-cidade-projeto"), "recife");
+    await userEvent.click(screen.getByTestId("salvar-projeto"));
+
+    expect(api.criarContrato).toHaveBeenCalledWith(expect.objectContaining({ area: "eventos", cidade: "recife" }));
+    const salvas = JSON.parse(localStorage.getItem("freelavalia_vagas_publicadas"));
+    expect(salvas).toEqual([expect.objectContaining({ contratoId: 99, titulo: "Feira", area: "eventos", cidade: "recife" })]);
+  });
+
+  it("excluir o projeto também tira a vaga do localStorage", async () => {
+    localStorage.setItem("freelavalia_vagas_publicadas", JSON.stringify([{ contratoId: 1, titulo: "Aberto" }, { contratoId: 2, titulo: "Outro" }]));
+    api.listarContratos.mockResolvedValue([{ id: 1, titulo: "Aberto", contratanteId: 10, status: "aberto", candidatos: [], avaliadores: [] }]);
+    api.removerContrato.mockResolvedValueOnce();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<Projetos user={contratante} />);
+    await screen.findByText("Aberto");
+    await userEvent.click(screen.getByTestId("excluir-projeto"));
+
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("freelavalia_vagas_publicadas"))).toEqual([{ contratoId: 2, titulo: "Outro" }]));
+  });
+
   it("mostra erro no formulário quando a criação do projeto falha", async () => {
     api.listarContratos.mockResolvedValue([]);
     api.criarContrato.mockRejectedValueOnce(new Error("título não pode ficar vazio"));
