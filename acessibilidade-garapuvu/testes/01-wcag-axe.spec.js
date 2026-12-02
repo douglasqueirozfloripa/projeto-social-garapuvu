@@ -80,7 +80,7 @@ funcionalidade('Conformidade com a WCAG 2.2 AA (axe-core)', () => {
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Quando('abro cada um dos 5 módulos e analiso a seção do currículo', async (ctx) => {
+    Quando('abro cada aba de módulo e bônus e analiso a seção do currículo', async (ctx) => {
       const abas = ctx.page.getByRole('button', { name: /^Módulo / });
       ctx.mundo.porModulo = {};
       for (let i = 0; i < (await abas.count()); i++) {

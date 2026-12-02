@@ -1,10 +1,12 @@
 # Projeto Social Garapuvu 2026
 
-Repositório do **Projeto Social Garapuvu 2026** — curso social e gratuito de **Qualidade de Software (QA)**,
+Repositório do **Projeto Social Garapuvu** — curso social e gratuito de **Qualidade de Software (QA)**,
 da fundamentação teórica (CTFL 4.0) à automação de testes com IA, Data Science e projetos reais de código.
 
-Aqui convivem duas coisas: o **material didático** (36 aulas em 6 módulos) e os **projetos de código**
-construídos ao longo da trilha, cada um servindo de laboratório para um tipo diferente de teste.
+Aqui convivem o **material didático** (36 aulas e práticas do ciclo 2026, mais uma introdução à ferramenta
+Salesforce para o encontro de 2 de dezembro de 2026), os
+**projetos de código** construídos ao longo da trilha e duas novas trilhas anunciadas para 2027:
+Produção Musical com QA e Salesforce com QA.
 
 - **Instrutor:** Douglas Queiroz — CTFL
 - **Landing page:** [projeto-garapuvu](https://projeto-garapuvu.web.app) (Firebase Hosting)
@@ -37,7 +39,9 @@ projeto-social-garapuvu/
 ├── Modulo 2 - Pratica em Testes/          → Aulas 11–20 (prática) + plano de teste
 ├── Modulo 3 - IA e GitHub Copilot/        → Aulas 21–26 (IA generativa aplicada a QA)
 ├── Modulo 4 - Data Science e Testes/      → Aulas 27–31 + Desafio Churn (Python e RapidMiner)
-├── Modulo Bonus - Mercado/                → Aulas B1–B5 (SQL, mobile, bugs, segurança)
+├── Modulo 5 - Produção Musical e QA com IA/ → E-book e caderno de prompts (trilha planejada para 2027)
+├── Modulo 6 - Salesforce e QA/            → E-book Trailhead, QA, API e interface (proposta para 2027)
+├── Modulo Bonus - Mercado/                → Materiais de apoio sobre mercado e Salesforce
 ├── Projeto Pratico - App do Curso/        → Aula P0 — apresentação dos apps
 ├── Desafio Final/                         → Enunciado do desafio de automação
 │
@@ -69,56 +73,162 @@ projeto-social-garapuvu/
 | 06 | Acessibilidade, usabilidade e UX |
 | 07 | Gerenciamento, planejamento e estimativas |
 | 08 | Ferramentas, performance e Planning Poker |
-| 09 | Pirâmide de testes, métricas e KPIs |
-| 10 | Scrum e Kanban |
+| 09 | Pirâmide de testes, métricas e KPIs — com exemplos de Scrum, Kanban e Dragon Dreaming |
+
+> A gravação [9 — KPIs, testes de mutação, Scrum, Kanban e Dragon Dreaming](https://www.youtube.com/watch?v=dEPaOIIlan8)
+> registra Scrum e Kanban como exemplos citados na aula, não como uma aula independente.
+
+> **Case em destaque — acessibilidade com Abner Matheus de Andrade:** no encontro
+> 12, testes com teclado e leitor de tela revelaram barreiras de foco e navegação.
+> No encontro 13, a prática evoluiu para testes Playwright/BDD com áudio simulado
+> e legendas explicando os passos do teste. Assista ao [encontro com Abner](https://www.youtube.com/watch?v=rwNbHUvoSp0)
+> e conheça o [LinkedIn do Abner](https://www.linkedin.com/in/abner-matheus-de-andrade/).
+
+> **Técnicas de caixa preta, caixa branca e baseadas em experiência — concluído:** no encontro 04, foram explicadas e demonstradas no sistema FreeLancer360, incluindo partição de equivalência, tabela de decisão e análise do código.
+> Assista ao [vídeo](https://www.youtube.com/watch?v=ozcOjpgV9uY) e consulte as
+> [anotações do encontro](https://docs.google.com/document/d/1v36-vESilel5LS7ilzn4n9XsjX3I-sJnM0ZrQiO-oiY/edit?tab=t.x35k0dm9qztr).
+
+> **Teste estático, revisões e análise de código — concluído:** o encontro 02 cobre os conceitos e as revisões; os encontros 05 e 06 aplicam ESLint, SonarQube e Quality Gate ao projeto [Garapuvu Catch Request](https://github.com/douglasqueirozfloripa/garapuvu-catch-request).
 
 ### Módulo 2 — Prática em Testes
 | Aula | Assunto |
 |---|---|
-| 11 | Testes funcionais e rastreabilidade |
-| 12 | Testes exploratórios |
-| 13 | Testes automatizados E2E |
-| 14 | Testes de API |
-| 15 | Layout e cross-browser |
-| 16 | Usabilidade e heurísticas de Nielsen |
-| 17 | Meu primeiro app + deploy |
-| 18 | GitHub, frameworks e boas práticas |
-| 19 | Currículo, LinkedIn e portfólio |
-| 20 | Simulados e certificação CTFL |
+| 10 | Testes funcionais e rastreabilidade |
+| 11 | Testes exploratórios |
+| 12 | Testes automatizados E2E |
+| 13 | Testes de API |
+| 14 | Layout e cross-browser |
+| 15 | Usabilidade e heurísticas de Nielsen |
+| 16 | Meu primeiro app + deploy |
+| 17 | GitHub, frameworks e boas práticas |
+| 18 | Currículo, LinkedIn e portfólio |
+| 19 | Simulados e certificação CTFL |
 
 > Inclui `plano de teste/` com o **Plano de Teste** (exemplos da Aula 07) e a
 > **Matriz de Rastreabilidade** do FreelaAvalia 360.
 
-### Módulo 3 — IA e GitHub Copilot
+> **Testes funcionais e rastreabilidade — concluído:** os encontros 04 e 07
+> demonstram os fluxos funcionais e a matriz requisito → caso de teste → defeito;
+> o encontro 10 acrescenta a execução no aplicativo mobile de um colega.
+> **Testes exploratórios e session-based testing — concluído:** a exploração
+> aparece nos encontros 04, 07 e 10; neste último, os alunos testaram o app de
+> gamificação de exercícios, registraram achados e combinaram a coleta de evidências.
+> A planilha do [App Awaken](https://docs.google.com/spreadsheets/d/1X1_N2xd08_yOtsGDEaa3YfPilRMlJo4qbiJRT3Q1Ouw/edit?gid=8834186#gid=8834186)
+> organiza 111 casos para seis jornadas; é um plano de cobertura, não um relatório
+> de execução integral.
+> Materiais: [exemplos de plano de teste](https://docs.google.com/document/d/1I7QkdWdVyEXnICIKRAbY_OPcJN40NgJlkY80QUr6dvk/edit?tab=t.0)
+> e [matriz de rastreabilidade](https://docs.google.com/spreadsheets/d/1Kk3VftDfRDAakWgkgRYM5hBO_Z0oiaBp/edit?gid=1561088078#gid=1561088078).
+
+> **GitHub, frameworks e boas práticas — concluído:** as anotações do encontro 07 registram a escolha de frameworks, colaboração em repositórios e revisão de código.
+> **Currículo, LinkedIn e portfólio — concluído:** dois alunos publicaram portfólios com GitHub e Vercel, conforme o balanço do projeto.
+> Consulte o [vídeo](https://www.youtube.com/watch?v=NghZVfJEY28) e as
+> [anotações do encontro 07](https://docs.google.com/document/d/17VSYP8pfZIusA4f4ezxy15tMMATbIWiRVrX22lIofO8/edit?tab=t.ykolu0yl262x).
+> Os links individuais dos portfólios não foram incluídos porque não estão disponíveis neste registro.
+
+### Aulas bônus — o que o mercado cobra no dia a dia de QA
+
+Inclui ferramentas de mercado e abertura de bugs (encontro 08), testes mobile
+(encontro 10), segurança de software (encontro 05) e introdução ao Salesforce
+(encontro 18). SQL e validação de dados seguem planejados para 2027, sem serem
+marcados como conteúdo já lecionado.
+
+### Módulo 3 — IA e ferramentas assistidas por IA
 | Aula | Assunto |
 |---|---|
-| 21 | Introdução à IA generativa |
-| 22 | GitHub Copilot no VS Code |
-| 23 | Programação assistida por IA |
-| 24 | Testes automatizados com IA |
-| 25 | IA para documentação e qualidade |
-| 26 | Projeto prático: IA + testes E2E |
+| 20 | Introdução à IA generativa |
+| 21 | Ferramentas de programação com IA (Cursor, Copilot e Claude) |
+| 22 | Programação assistida por IA |
+| 23 | Testes automatizados com IA |
+| 24 | IA para documentação e qualidade |
+| 25 | Projeto prático: IA + testes E2E |
+
+> Os vídeos e projetos registram prática suficiente para identificar como
+> concluídos os tópicos de IA generativa, programação assistida, testes
+> automatizados, documentação/qualidade e projeto com E2E. Cursor aparece no
+> encontro de 28/10 como ferramenta citada, sem evidência de uma aula prática
+> dedicada; por isso, esse tópico permanece como referência, não como concluído.
+> A página do projeto reúne os registros e os links para os cases.
 
 ### Módulo 4 — Data Science e Testes
 | Aula | Assunto |
 |---|---|
-| 27 | Introdução a Data Science e testes |
-| 28 | Testes com Python e pytest |
-| 29 | Qualidade e validação de dados |
-| 30 | Automação: unit, API e interface |
-| 31 | Desafio final de Data Science |
+| 26 | Introdução a Data Science e testes |
+| 27 | Testes com Python e pytest |
+| 28 | Qualidade e validação de dados |
+| 29 | Automação: unit, API e interface |
+| 30 | Desafio final de Data Science |
 
 > Acompanha `Roteiro_do_Apresentador_Modulo4.md`, o guia de estudos do módulo e o
 > **Desafio Churn** em duas versões (Python e RapidMiner/Altair AI Studio).
 
+### Balanço de 2026 — entregas e objetivos em acompanhamento
+
+Checklist consolidado a partir dos materiais do repositório, do resumo do Google Meet de 1º de dezembro,
+dos vídeos públicos do [canal do projeto](https://www.youtube.com/channel/UCST9VOQUtVUC2A2enxcJsQQ)
+e das informações fornecidas pela coordenação:
+
+- Nos registros de aula, o currículo identifica encontros concluídos, mostra a data do Meet e a
+  publicação do vídeo, com links acessíveis para o YouTube e as anotações do Gemini quando disponíveis.
+- **Concluído:** turma iniciada, encontros remotos semanais e conteúdo dos Módulos 1–4 organizado.
+- **Concluído:** encontros do Meet combinaram temas de QA, segurança, API, performance,
+  acessibilidade, automação com IA e projetos práticos.
+- **Concluído:** testes mobile tratados somente como validação de responsividade.
+- **Case da primeira comunidade atendida:** o Projeto Social Garapuvu construiu o
+  [site da Comunidade QA Guardiões](https://comunidade-qa-guardioes.firebaseapp.com/); o protótipo
+  e o [playground](https://comunidade-qa-guardioes.firebaseapp.com/playground) apoiaram práticas de QA
+  e abertura de bugs. O certificado próprio do playground exige concluir 12 desafios e enviar vídeos
+  comprovando os resultados; após conferência, é emitido em PDF com carga horária, código de verificação
+  e conteúdo programático. Ele é diferente do desafio de certificado do curso Garapuvu.
+- **Concluído:** práticas registradas em projetos como o site QA Guardiões, apps Flutter, o MVP Acessa Aí
+  e o jogo Ervas do Brasil, que recebeu playtest e correções.
+- **Concluído:** dois alunos trabalharam GitHub, LinkedIn e publicaram seus portfólios com Vercel.
+- **Concluído:** dois notebooks foram doados para dois alunos de Santa Catarina.
+- **Alcance informado:** mais de 50 e-mails conectados ao Google Meet; isso não significa 50 alunos
+  únicos, concluintes ou certificados.
+- **Concluído:** introdução ao Salesforce no encontro de 18/11/2026; vídeo publicado em 19/11:
+  [assistir à gravação](https://www.youtube.com/watch?v=4v3jSs8f6mA).
+- **Encontro de hoje (02/12/2026):** GarageBand com olhar de QA; ainda sem gravação.
+- **Planejado para 2027:** conteúdo de SQL.
+- **Pendente:** nenhum aluno concluiu o desafio do certificado até agora. Quem concluir receberá
+  certificado emitido pelo instrutor [Douglas Adriano Queiroz](https://br.linkedin.com/in/douglas-adriano-queiroz-ctfl-680b1978).
+- **A confirmar:** total de concluintes frente à meta de 30 pessoas e quais parcerias empresariais foram
+  formalizadas. Não confundir conexões no Meet com conclusão do curso.
+
+Este balanço é um checklist de evidências públicas e dados agregados, não uma auditoria da presença
+individual. Os materiais e as duas novas trilhas de 2027 estão detalhados nas seções seguintes.
+
+### Módulo 5 — Produção Musical com IA e Visão de QA (planejado para 2027)
+
+Nova trilha anunciada como **Garapuvu SoundLab**. O piloto propõe uma demo original de reggae no
+GarageBand para Mac, com instrumentos, voz principal, segunda voz e backing vocals. O e-book aborda
+fundamentos musicais (incluindo mapas de teclado e acordes), produção, IA responsável e qualidade de
+áudio e interface; o caderno separado orienta os prompts da preparação à primeira composição.
+
+> Materiais em PowerPoint e PDF, com um caderno de prompts separado: `Modulo 5 - Produção Musical e QA com IA/`.
+> Um encontro introdutório sobre GarageBand com olhar de QA está previsto para 02/12/2026; ainda sem gravação.
+> A trilha completa, com datas, duração e escopo final a validar com a turma, permanece planejada para 2027.
+> O plugin de guitarra fica para exploração em aula.
+
+### Módulo 6 — Salesforce e QA (proposta para 2027)
+
+E-book **Salesforce por dentro** com visão geral do ecossistema Salesforce e das principais famílias de
+aprendizagem/carreira do Trailhead, seguido de uma trilha Garapuvu detalhada de QA: administração e
+qualidade de dados, Apex, REST API, interface Lightning, Jest, Playwright, regressão e capstone.
+O mapa não pretende enumerar todo o catálogo Trailhead, que é dinâmico; o conteúdo destaca caminhos
+representativos e deve ser revisado antes da turma.
+
+> Arquivos em `Modulo 6 - Salesforce e QA/`: e-book editável em PPTX, versão equivalente em PDF,
+> gerador e guia de revisão. A Maria deve conferir principalmente fontes, links, nomes e tipografia.
+> Os exercícios usam uma org de laboratório e dados sintéticos; Trailhead é a plataforma de aprendizagem,
+> não o alvo dos testes da aplicação Lightning.
+
 ### Módulo Bônus — Mercado
-| Aula | Assunto |
-|---|---|
-| B1 | SQL e validação de dados |
-| B2 | Ferramentas de mercado |
-| B3 | Testes mobile |
-| B4 | Abertura e documentação de bugs |
-| B5 | Segurança de software |
+
+O card reúne conteúdos complementares com evidências dos encontros: ferramentas de mercado e
+documentação de bugs (08), testes mobile (10), segurança de software (05) e introdução ao Salesforce
+(18). A gravação do Salesforce foi publicada em 19/11/2026:
+[assistir ao encontro](https://www.youtube.com/watch?v=4v3jSs8f6mA).
+SQL e validação de dados seguem planejados para 2027 e não aparecem como concluídos.
 
 ---
 
@@ -365,6 +475,12 @@ cd "Modulo 4 - Data Science e Testes/Desafio Churn - Python" && .venv/bin/pytest
 | Plano de Teste + Matriz de Rastreabilidade | `Modulo 2 .../plano de teste/` |
 | Guias de prompts do Copilot (v2–v7) | `meu-primeiro-app-freelancers-360/app/docs/` |
 | Syllabus CTFL 4.0 (PT-BR) | `syllabus_ctfl_4.0br.pdf` |
+
+O desafio final para o certificado de QA pede, em uma semana, três repositórios
+públicos: automação de UI do SauceDemo com Cypress e Robot Framework, testes GET
+e POST da API JSONPlaceholder e pipelines de CI no GitHub Actions. A entrega
+inclui cenários BDD, execução manual gravada, evidências e README. Consulte o
+[enunciado completo do desafio](https://github.com/douglasqueirozfloripa/projeto-social-garapuvu/blob/main/Desafio%20Final/DesafioFinal_QA_Automacao_de_Testes.pdf).
 | Apresentação institucional | `Projeto_Social_Garapuvu_2026_-_Clinicorp.pdf` |
 
 ---

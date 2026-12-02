@@ -104,12 +104,25 @@ funcionalidade('Árvore de acessibilidade (o que o NVDA recebe do navegador)', (
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Quando('procuro todos os links com target="_blank"', async ({ page, mundo }) => {
-      mundo.links = page.locator('a[target="_blank"]');
-      expect(await mundo.links.count()).toBeGreaterThan(0);
+    Quando('confiro os links de cada módulo enquanto o painel está aberto', async ({ page, mundo }) => {
+      const validarLinks = async (container) => {
+        const links = container.locator('a[target="_blank"]:visible');
+        const quantidade = await links.count();
+        for (let i = 0; i < quantidade; i++) {
+          await expect(links.nth(i)).toHaveAccessibleName(/abre em nova aba/);
+        }
+        return quantidade;
+      };
+
+      mundo.linksVerificados = await validarLinks(page.locator('body'));
+      for (const modulo of ['01', '02', '03', '04', '05', '06', 'bonus']) {
+        const botao = page.locator(`#modulo-botao-${modulo}`);
+        if (await botao.getAttribute('aria-expanded') !== 'true') await botao.click();
+        mundo.linksVerificados += await validarLinks(page.locator(`#modulo-painel-${modulo}`));
+      }
     }),
-    Entao('o nome acessível de cada um diz "abre em nova aba"', async ({ mundo }) => {
-      for (const link of await mundo.links.all()) await expect(link).toHaveAccessibleName(/abre em nova aba/);
+    Entao('todos os links externos verificados avisam que abrem em nova aba', async ({ mundo }) => {
+      expect(mundo.linksVerificados).toBeGreaterThan(0);
     }),
     E('os botões de inscrição avisam que abrem o WhatsApp em nova aba', async ({ page }) => {
       await expect(page.getByRole('button', { name: /Quero participar/ })).toHaveAccessibleName(/abre o WhatsApp em nova aba/);
@@ -136,8 +149,9 @@ function passoRegioes() {
     for (const nome of [
       'Números do projeto',
       'Um encontro por semana. O ano inteiro com você.',
-      /Cinco módulos/,
+      /Seis módulos/,
       'Perdeu uma aula? Assista aqui mesmo.',
+      'Conceitos de QA aplicados em projetos',
       'Por que o Garapuvu existe',
       'O ano, ramo a ramo',
       'Quer fazer parte do projeto?',

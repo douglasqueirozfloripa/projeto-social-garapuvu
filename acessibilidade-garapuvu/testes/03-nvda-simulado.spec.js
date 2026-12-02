@@ -6,8 +6,9 @@ const { funcionalidade, cenario, Dado, Quando, Entao, E, expect, abrirPagina } =
 const TITULO_H1 = 'heading, Aprender tecnologia de graça, de qualquer lugar do mundo., level 1';
 const SECOES_H2 = [
   'Um encontro por semana. O ano inteiro com você.',
-  'Cinco módulos, do fundamento à Inteligência Artificial e aos dados.',
+  'Seis módulos, do fundamento à Inteligência Artificial, aos dados e às novas trilhas.',
   'Perdeu uma aula? Assista aqui mesmo.',
+  'Conceitos de QA aplicados em projetos',
   'Por que o Garapuvu existe',
   'O ano, ramo a ramo',
   'Quer fazer parte do projeto?',
@@ -20,7 +21,7 @@ const ligarNvda = () =>
   });
 
 // Repete um comando de navegação até o leitor parar de encontrar itens novos.
-async function percorrer(leitor, comando, limite = 30) {
+async function percorrer(leitor, comando, limite = 60) {
   const vistos = [];
   for (let i = 0; i < limite; i++) {
     const [frase] = await leitor.comando(comando);
@@ -129,7 +130,7 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
       mundo.aposEnter = await leitor.tecla('Enter');
     }),
     Entao('o NVDA anuncia o título do currículo', async ({ mundo }) => {
-      expect(mundo.aposEnter.some((f) => /^heading, Cinco módulos.*level 2$/.test(f))).toBe(true);
+      expect(mundo.aposEnter.some((f) => /^heading, Seis módulos.*level 2$/.test(f))).toBe(true);
     }),
     Quando('aperto Tab', async ({ leitor, mundo }) => {
       mundo.aposTab = await leitor.tecla('Tab');
@@ -208,7 +209,16 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
     Quando('aperto Tab de novo', async ({ leitor, mundo }) => {
       mundo.falas = await leitor.tecla('Tab');
     }),
-    Entao('o foco vai para o Módulo 02, anunciado como recolhido', async ({ mundo }) => {
+    Entao('o foco vai para o link do vídeo da primeira aula registrada', async ({ mundo }) => {
+      expect(mundo.falas.some((f) => f.includes('link, Assistir ao vídeo do encontro de 24/06/2026 no YouTube'))).toBe(true);
+    }),
+    Quando('avanço com Tab até o Módulo 02', async ({ page, leitor, mundo }) => {
+      for (let i = 0; i < 30; i++) {
+        mundo.falas = await leitor.tecla('Tab');
+        if (await page.evaluate(() => document.activeElement.id) === 'modulo-botao-02') break;
+      }
+    }),
+    Entao('o Módulo 02 é anunciado como recolhido', async ({ mundo }) => {
       expect(mundo.falas.some((f) => /^button, Módulo 02 Prática em Testes de Software.*, not expanded$/.test(f))).toBe(true);
     }),
     Quando('aperto Enter para abrir o Módulo 02', async ({ page, leitor }) => {
@@ -248,7 +258,7 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
   cenario('Links para o YouTube avisam que abrem em nova aba', [
     ligarNvda(),
     Quando('navego pelos links com a tecla K até "Abrir no YouTube"', async ({ leitor, mundo }) => {
-      mundo.link = await leitor.comandoAte('moveToNextLink', /^link, Abrir no YouTube/);
+      mundo.link = await leitor.comandoAte('moveToNextLink', /^link, Abrir no YouTube/, 60);
     }),
     Entao('o NVDA avisa "abre em nova aba" antes de eu ativar', async ({ mundo }) => {
       expect(mundo.link).toContain('(abre em nova aba)');

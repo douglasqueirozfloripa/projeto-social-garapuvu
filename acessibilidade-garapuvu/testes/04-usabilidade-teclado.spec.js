@@ -68,23 +68,56 @@ funcionalidade('Usabilidade com teclado', () => {
     }),
   ]);
 
-  cenario('O Tab passa por todos os módulos do currículo, em sequência', [
+  cenario('O Tab percorre os registros de aula antes de seguir para o próximo módulo', [
     Dado('que abro a página inicial e foco o link "Ver o conteúdo"', async ({ page }) => {
       await abrirPagina(page);
       await page.getByRole('link', { name: 'Ver o conteúdo' }).focus();
     }),
-    Quando('aperto Tab seis vezes', async ({ page, legenda, mundo }) => {
+    Quando('percorro o Módulo 01 com Tab até chegar ao Módulo 02', async ({ page, legenda, mundo }) => {
       mundo.ordem = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 30; i++) {
         await page.keyboard.press('Tab');
-        mundo.ordem.push(await page.evaluate(() => document.activeElement.id));
+        const foco = await page.evaluate(() => {
+          const elemento = document.activeElement;
+          return elemento.id || elemento.getAttribute('aria-label') || elemento.textContent.trim();
+        });
+        mundo.ordem.push(foco);
         await legenda.foco(`Tab → ${await focoAtual(page)}`);
+        if (foco === 'modulo-botao-02') break;
       }
     }),
-    Entao('o foco passa pelo Módulo 01, pelas aulas dele e pelos Módulos 02, 03, 04 e Bônus', async ({ mundo }) => {
+    Entao('o foco passa pelo painel, pelos links de vídeo e anotações e chega ao Módulo 02', async ({ mundo }) => {
       expect(mundo.ordem).toEqual([
-        'modulo-botao-01', 'modulo-painel-01', 'modulo-botao-02',
-        'modulo-botao-03', 'modulo-botao-04', 'modulo-botao-bonus',
+        'modulo-botao-01',
+        'modulo-painel-01',
+        'aula-01-0-encontro-01-video',
+        'aula-01-0-encontro-01-anotacoes',
+        'aula-01-1-encontro-02-video',
+        'aula-01-1-encontro-02-anotacoes',
+        'aula-01-2-encontro-02-video',
+        'aula-01-2-encontro-02-anotacoes',
+        'aula-01-2-encontro-05-video',
+        'aula-01-2-encontro-05-anotacoes',
+        'aula-01-2-encontro-06-video',
+        'aula-01-2-encontro-06-anotacoes',
+        'aula-01-3-encontro-04-video',
+        'aula-01-3-encontro-04-anotacoes',
+        'aula-01-4-encontro-04-video',
+        'aula-01-4-encontro-04-anotacoes',
+        'aula-01-5-encontro-06-video',
+        'aula-01-5-encontro-06-anotacoes',
+        'aula-01-5-encontro-12-video',
+        'aula-01-5-encontro-12-anotacoes',
+        'aula-01-5-encontro-13-video',
+        'aula-01-5-encontro-13-anotacoes',
+        'aula-01-6-encontro-07-video',
+        'aula-01-6-encontro-07-anotacoes',
+        'aula-01-7-encontro-05-video',
+        'aula-01-7-encontro-05-anotacoes',
+        'aula-01-7-encontro-08-video',
+        'aula-01-7-encontro-08-anotacoes',
+        'aula-01-8-encontro-09-video',
+        'modulo-botao-02',
       ]);
     }),
     Quando('volto ao Módulo 02 e aperto Enter', async ({ page }) => {
@@ -105,8 +138,8 @@ funcionalidade('Usabilidade com teclado', () => {
         await legenda.foco(`Tab → ${await focoAtual(page)}`);
       }
     }),
-    Entao('o foco entra nas aulas do Módulo 02 e depois segue para o Módulo 03', async ({ mundo }) => {
-      expect(mundo.ordem).toEqual(['modulo-painel-02', 'modulo-botao-03']);
+    Entao('o foco entra no painel e depois no primeiro link de aula do Módulo 02', async ({ mundo }) => {
+      expect(mundo.ordem).toEqual(['modulo-painel-02', 'aula-02-0-encontro-04-video']);
     }),
     E('as setas ↑ e ↓ também pulam direto entre os módulos', async ({ page }) => {
       await page.locator('#modulo-botao-03').focus();
@@ -208,6 +241,17 @@ funcionalidade('Usabilidade com teclado', () => {
         [...document.querySelectorAll('main *')].filter((e) => e.style.opacity === '0').length,
       );
       expect(invisiveis).toBe(0);
+    }),
+    E('as transições do currículo ficam praticamente instantâneas', async ({ page }) => {
+      const maiorDuracaoMs = await page.locator('.gp-modtab').evaluateAll((abas) =>
+        Math.max(...abas.map((aba) =>
+          getComputedStyle(aba).transitionDuration.split(',').reduce((maior, valor) => {
+            const duracao = Number.parseFloat(valor);
+            return Math.max(maior, valor.trim().endsWith('ms') ? duracao : duracao * 1000);
+          }, 0),
+        )),
+      );
+      expect(maiorDuracaoMs).toBeLessThanOrEqual(0.01);
     }),
   ]);
 });

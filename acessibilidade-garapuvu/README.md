@@ -5,7 +5,7 @@ nascidos do **12º encontro** (15/09/2026). Nesse encontro, o Abner Oliveira nav
 com o leitor de tela **NVDA** e encontrou três problemas: o foco se perdia ao acionar vídeos,
 os controles do player sumiam e a leitura voltava para o topo depois dos botões.
 
-A suíte cobre quatro frentes:
+A suíte cobre acessibilidade, navegação, responsividade e também o conteúdo novo do currículo:
 
 | Arquivo | Funcionalidade | O que verifica |
 |---|---|---|
@@ -15,6 +15,7 @@ A suíte cobre quatro frentes:
 | `04-usabilidade-teclado` | Usabilidade com teclado | ordem do Tab no topo, Tab por todos os módulos, contorno de foco, alvos de 24 px, tema salvo, "reduzir movimento" |
 | `05-layout-responsivo` | Layout | 320 px (zoom de 400%), 390, 768, 1280 e 1920 px, sem rolagem horizontal, espaçamento de texto (WCAG 1.4.12) |
 | `06-navegacao-reversa-shift-tab` | Shift+Tab | a volta pela página inteira é o espelho exato do Tab; Shift+Tab testado em cada experiência (topo, tema, currículo, encontros, player tocando, rodapé) |
+| `07-novas-trilhas` | Conteúdo e legibilidade | evidências do Módulo 03, trilhas dos Módulos 05 e 06, registros dos encontros, cases com vídeos/anotações e links, certificado e layout desktop |
 
 ## Como rodar
 
