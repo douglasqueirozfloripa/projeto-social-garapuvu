@@ -35,8 +35,9 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       expect(mundo.volta).toEqual(mundo.ida.slice(0, -1).reverse());
     }),
     E('em nenhum momento o foco escapa para o topo da página no meio do caminho', async ({ mundo }) => {
-      // As três últimas paradas da volta são o vídeo do topo, o tema e o idioma.
-      const noMeio = mundo.volta.slice(0, -3);
+      // As cinco últimas paradas da volta são o topo: vídeo, Quero participar,
+      // Conheça os cursos, tema e idioma.
+      const noMeio = mundo.volta.slice(0, -5);
       expect(noMeio.filter((f) => f === VIDEO_TOPO || TEMA.test(f) || IDIOMA.test(f))).toEqual([]);
     }),
   ]);
@@ -50,11 +51,10 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     Quando('aperto Shift+Tab até sair do topo', async ({ page, legenda, mundo }) => {
       mundo.volta = await navegar(page, legenda, 'Shift+Tab', (f) => TEMA.test(f), 30);
     }),
-    Entao('o foco passa por Conheça os cursos, o vídeo de apresentação e o tema', async ({ mundo }) => {
-      expect(mundo.volta).toHaveLength(3);
+    Entao('o foco passa por Conheça os cursos e chega ao tema', async ({ mundo }) => {
+      expect(mundo.volta).toHaveLength(2);
       expect(mundo.volta[0]).toMatch(/^a: Conheça os cursos/);
-      expect(mundo.volta[1]).toBe(VIDEO_TOPO);
-      expect(mundo.volta[2]).toMatch(TEMA);
+      expect(mundo.volta[1]).toMatch(TEMA);
     }),
   ]);
 
@@ -85,8 +85,8 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       const botaoTema = page.getByRole('button', { name: /tema escuro/ });
       await expect(botaoTema).toBeFocused();
     }),
-    Entao('o Tab vai para o vídeo de apresentação e o Shift+Tab volta para o botão de tema', async ({ mundo }) => {
-      expect(mundo.ida).toBe(VIDEO_TOPO);
+    Entao('o Tab vai para "Conheça os cursos" e o Shift+Tab volta para o botão de tema', async ({ mundo }) => {
+      expect(mundo.ida).toMatch(/^a: Conheça os cursos/);
       expect(mundo.volta).toMatch(/^button: Mudar para o tema escuro/);
     }),
   ]);
@@ -103,8 +103,8 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     E('aperto Shift+Tab', async ({ page, legenda, mundo }) => {
       mundo.volta = await apertar(page, legenda, 'Shift+Tab');
     }),
-    Entao('o foco vai para "Quero participar da próxima turma", o item anterior na página', async ({ mundo }) => {
-      expect(mundo.volta).toMatch(/^button: Quero participar da próxima turma/);
+    Entao('o foco vai para o vídeo de apresentação, o item anterior na página', async ({ mundo }) => {
+      expect(mundo.volta).toBe(VIDEO_TOPO);
     }),
     Quando('aperto Tab', async ({ page, legenda, mundo }) => {
       mundo.ida = await apertar(page, legenda, 'Tab');
@@ -143,8 +143,8 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       expect(mundo.ids).toEqual(mundo.esperados);
       expect(mundo.linksM03.length).toBeGreaterThan(0);
     }),
-    E('mais um Shift+Tab sai do currículo para "Quero participar da próxima turma", no topo', async ({ page, legenda }) => {
-      expect(await apertar(page, legenda, 'Shift+Tab')).toMatch(/^button: Quero participar da próxima turma/);
+    E('mais um Shift+Tab sai do currículo para o vídeo de apresentação, no topo', async ({ page, legenda }) => {
+      expect(await apertar(page, legenda, 'Shift+Tab')).toBe(VIDEO_TOPO);
     }),
   ]);
 

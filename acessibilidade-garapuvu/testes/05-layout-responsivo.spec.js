@@ -70,15 +70,15 @@ funcionalidade('Layout responsivo', () => {
       E('os botões do topo não se sobrepõem', async ({ page }) => {
         expect(await sobreposicoes(page, 'main .gp-btn')).toEqual([]);
       }),
-      E(tela.width <= 920 ? 'o vídeo do topo fica entre o texto e os botões, como na ordem do Tab'
+      E(tela.width <= 920 ? 'os botões do topo ficam entre o texto e o vídeo, como na ordem do Tab'
                           : 'o vídeo do topo fica à direita do texto',
       async ({ page }) => {
         const video = await page.locator('main iframe').first().boundingBox();
         const titulo = await page.getByRole('heading', { level: 1 }).boundingBox();
         const botao = await page.getByRole('button', { name: /Quero participar/ }).boundingBox();
         if (tela.width <= 920) {
-          expect(video.y).toBeGreaterThan(titulo.y + titulo.height);
-          expect(botao.y).toBeGreaterThan(video.y + video.height);
+          expect(botao.y).toBeGreaterThan(titulo.y + titulo.height);
+          expect(video.y).toBeGreaterThan(botao.y + botao.height);
         } else {
           expect(video.x).toBeGreaterThan(titulo.x + 200);
         }

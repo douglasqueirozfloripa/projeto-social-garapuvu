@@ -173,11 +173,35 @@ const THEME_CSS = `
 
 // `slug` identifica o módulo nos textos e no Analytics — o GA4 só aceita nomes
 // de evento com letras, números e underscore.
+// Ícones em SVG (e não ✓ ◐ → ! como texto): cada caractere tem largura e altura
+// próprias na fonte e ficavam desalinhados. Todos usam a mesma caixa de 18×18.
 const CHECKLIST_STATUS = {
-  done: { symbol: "✓", color: COLORS.leaf },
-  inProgress: { symbol: "◐", color: COLORS.bloom },
-  pending: { symbol: "→", color: COLORS.bloom },
-  review: { symbol: "!", color: COLORS.bloom },
+  done: {
+    color: COLORS.leaf,
+    icone: <path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
+  },
+  inProgress: {
+    color: COLORS.bloom,
+    icone: (
+      <>
+        <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
+      </>
+    ),
+  },
+  pending: {
+    color: COLORS.bloom,
+    icone: <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
+  },
+  review: {
+    color: COLORS.bloom,
+    icone: (
+      <>
+        <path d="M10 4v7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="10" cy="15.6" r="1.6" fill="currentColor" />
+      </>
+    ),
+  },
 };
 
 // Hook simples para revelar elementos no scroll
@@ -567,6 +591,8 @@ function EncontrosSection() {
               ))}
             </div>
 
+            {/* Link e ícone de anotações na mesma linha, centralizados na vertical. */}
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
             <a
               href={`https://www.youtube.com/watch?v=${encontro.id}&list=${PLAYLIST_ID}`}
               target="_blank"
@@ -574,7 +600,7 @@ function EncontrosSection() {
               className="gp-link"
               onClick={() => track("encontro_youtube")}
               // padding vertical: área de toque de pelo menos 24px de altura (WCAG 2.5.8).
-              style={{ display: "inline-block", marginTop: 14, padding: "4px 0", fontSize: 14, fontWeight: 700, textDecoration: "none" }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 0", fontSize: 14, fontWeight: 700, textDecoration: "none" }}
             >
               {t.encontrosSecao.abrirYoutube} <span aria-hidden="true">↗</span>
               <AvisoNovaAba />
@@ -590,6 +616,7 @@ function EncontrosSection() {
                 </svg>
               </a>
             )}
+            </div>
           </div>
         </div>
 
@@ -1197,9 +1224,13 @@ function GarapuvuLanding() {
 
         /* ── Tablet ── */
         @media (max-width: 920px) {
-          /* Uma coluna só: texto, vídeo e botões, na mesma ordem do Tab. */
+          /* Uma coluna só: texto, botões e vídeo, na mesma ordem do Tab. */
           .gp-herolayout--video { grid-template-columns: 1fr; row-gap: 32px;
-            grid-template-areas: "texto" "video" "acoes"; }
+            grid-template-areas: "texto" "acoes" "video"; }
+          /* O row-gap já separa do texto, e o raminho sai para o vídeo vir logo
+             depois dos botões. */
+          .gp-herolayout--video .gp-hero-acoes { margin-top: 0 !important; }
+          .gp-herolayout--video .gp-hero-galho { display: none; }
           /* Player em cima, lista embaixo — e a lista deixa de rolar sozinha,
              para não criar uma segunda rolagem dentro da página. */
           .gp-encontros { grid-template-columns: 1fr !important; }
@@ -1218,6 +1249,24 @@ function GarapuvuLanding() {
           .gp-pratica-grid { grid-template-columns: 1fr; }
           .gp-stats { grid-template-columns: 1fr 1fr !important; }
           .gp-row2 { grid-template-columns: 1fr !important; gap: 2px !important; padding: 12px 0 !important; }
+          /* Currículo: menos moldura em volta das aulas, para o texto usar a tela. */
+          .gp-modpainel { padding: 22px 18px !important; }
+          .gp-lesson { grid-template-columns: 26px 1fr; gap: 10px; }
+        }
+
+        /* ── Celular estreito: o número da aula vai para cima do título e o
+           texto da aula ocupa a largura toda do cartão. ── */
+        @media (max-width: 480px) {
+          .gp-wrap { padding: 0 14px; }
+          .gp-modpainel { padding: 18px 16px !important; border-radius: 14px; }
+          .gp-lesson { grid-template-columns: 1fr; gap: 2px; padding: 14px 0; }
+          .gp-lesson .gp-num { font-size: 13px; letter-spacing: .04em; }
+          .gp-lesson-title { font-size: 16px; }
+          .gp-lesson-record { gap: 2px 10px; }
+          /* Ícones na mesma linha do "Concluído" (à direita) e as datas embaixo:
+             uma linha a menos por encontro. Só muda o visual; o Tab segue o HTML. */
+          .gp-lesson-actions { order: 1; margin-left: auto; }
+          .gp-lesson-record-meta { order: 2; flex-basis: 100%; }
         }
 
         /* ── Celular pequeno ── */
@@ -1308,10 +1357,10 @@ function GarapuvuLanding() {
                 </Reveal>
               </div>
 
-              <HeroVideo />
-
+              {/* Botões ANTES do vídeo no HTML: no celular eles aparecem logo abaixo do
+                  texto, e o Tab e o leitor de tela seguem essa mesma ordem. */}
               <div style={{ gridArea: "acoes" }}>
-                <Reveal delay={0.18} style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 34 }}>
+                <Reveal delay={0.18} className="gp-hero-acoes" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 34 }}>
                   {/* "Conheça os cursos" leva a outra parte da página, então é LINK (o NVDA
                       lê "link, na mesma página") — e move o foco junto com a rolagem. */}
                   <a href="#conteudo" className="gp-btn" onClick={(e) => irParaSecao(e, "conteudo", "conteudo-titulo", "hero_conteudo")}
@@ -1325,10 +1374,12 @@ function GarapuvuLanding() {
                   </button>
                 </Reveal>
 
-                <div style={{ height: 70, marginTop: 36, maxWidth: 520 }}>
+                <div className="gp-hero-galho" style={{ height: 70, marginTop: 36, maxWidth: 520 }}>
                   <Branch blooms={6} />
                 </div>
               </div>
+
+              <HeroVideo />
             </div>
           </div>
         </div>
@@ -1547,9 +1598,12 @@ function GarapuvuLanding() {
                   {m.items.map((it, j) => {
                     const state = CHECKLIST_STATUS[it.status];
                     return (
-                      <li key={j} style={{ display: "flex", gap: 10, padding: "8px 0", fontSize: 14.5, color: COLORS.textSoft }}>
-                        <span aria-hidden="true" style={{ color: state.color, fontWeight: 700 }}>
-                          {state.symbol}
+                      <li key={j} style={{ display: "flex", gap: 10, padding: "8px 0", fontSize: 14.5, lineHeight: 1.5, color: COLORS.textSoft }}>
+                        {/* Caixa da altura da 1ª linha: o ícone fica centrado nela,
+                            seja qual for o tamanho do texto ao lado. */}
+                        <span aria-hidden="true" style={{ color: state.color, flexShrink: 0, width: 18, height: "1.5em",
+                          display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                          <svg viewBox="0 0 20 20" width="18" height="18">{state.icone}</svg>
                         </span>
                         <div>
                           {it.t}
@@ -1561,7 +1615,7 @@ function GarapuvuLanding() {
                           {it.challengeUrl && (
                             <a href={it.challengeUrl} target="_blank" rel="noopener noreferrer"
                               style={{ color: COLORS.bloomDeep, fontWeight: 700 }}>
-                              {it.challengeLinkText} <AvisoNovaAba />
+                              {it.challengeLinkText}<AvisoNovaAba />
                             </a>
                           )}
                           {it.link && (
@@ -1569,7 +1623,7 @@ function GarapuvuLanding() {
                               {" "}
                               <a href={it.link} target="_blank" rel="noopener noreferrer"
                                 style={{ color: COLORS.bloomDeep, fontWeight: 700 }}>
-                                {it.linkText} <AvisoNovaAba />
+                                {it.linkText}<AvisoNovaAba />
                               </a>.
                             </>
                           )}

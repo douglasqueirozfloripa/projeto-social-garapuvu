@@ -9,12 +9,12 @@ funcionalidade('Usabilidade com teclado', () => {
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Quando('aperto Tab até chegar a "Quero participar da próxima turma"', async ({ page, legenda, mundo }) => {
+    Quando('aperto Tab até chegar ao vídeo de apresentação', async ({ page, legenda, mundo }) => {
       // Dentro do vídeo, cada Tab passa por um controle do próprio YouTube e o
       // foco da página continua no <iframe>: essas repetições contam como uma
       // parada só, que é o que a pessoa percebe ("estou no vídeo").
       mundo.ordem = [];
-      for (let i = 0; i < 25 && !/^button: Quero participar/.test(mundo.ordem.at(-1) ?? ''); i++) {
+      for (let i = 0; i < 25 && !/^iframe: /.test(mundo.ordem.at(-1) ?? ''); i++) {
         await page.keyboard.press('Tab');
         const foco = await focoAtual(page);
         if (foco === mundo.ordem.at(-1)) continue;
@@ -23,13 +23,13 @@ funcionalidade('Usabilidade com teclado', () => {
         await page.waitForTimeout(350);
       }
     }),
-    Entao('o foco passa por: idioma, tema, vídeo de apresentação, Conheça os cursos e Quero participar da próxima turma', async ({ mundo }) => {
+    Entao('o foco passa por: idioma, tema, Conheça os cursos, Quero participar da próxima turma e vídeo de apresentação', async ({ mundo }) => {
       expect(mundo.ordem).toHaveLength(5);
       expect(mundo.ordem[0]).toMatch(/^button: Idioma: Português/);
       expect(mundo.ordem[1]).toMatch(/^button: Mudar para o tema/);
-      expect(mundo.ordem[2]).toBe('iframe: Vídeo de apresentação do Projeto Social Garapuvu');
-      expect(mundo.ordem[3]).toMatch(/^a: Conheça os cursos/);
-      expect(mundo.ordem[4]).toMatch(/^button: Quero participar da próxima turma/);
+      expect(mundo.ordem[2]).toMatch(/^a: Conheça os cursos/);
+      expect(mundo.ordem[3]).toMatch(/^button: Quero participar da próxima turma/);
+      expect(mundo.ordem[4]).toBe('iframe: Vídeo de apresentação do Projeto Social Garapuvu');
     }),
   ]);
 
@@ -69,9 +69,9 @@ funcionalidade('Usabilidade com teclado', () => {
   ]);
 
   cenario('O Tab percorre os registros de aula antes de seguir para o próximo módulo', [
-    Dado('que abro a página inicial e foco o botão "Quero participar da próxima turma", o último do topo', async ({ page }) => {
+    Dado('que abro a página inicial e foco o título do currículo', async ({ page }) => {
       await abrirPagina(page);
-      await page.getByRole('button', { name: /Quero participar da próxima turma/ }).focus();
+      await page.locator('#conteudo-titulo').focus();
     }),
     Quando('percorro o Módulo 01 com Tab até chegar ao Módulo 02', async ({ page, legenda, mundo }) => {
       mundo.ordem = [];
