@@ -41,21 +41,20 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     }),
   ]);
 
-  cenario('No topo, Shift+Tab volta de "Ver o conteúdo" até o botão de tema', [
-    Dado('que abro a página inicial e foco o link "Ver o conteúdo"', async ({ page, legenda }) => {
+  cenario('No topo, Shift+Tab volta de "Quero participar da próxima turma" até o botão de tema', [
+    Dado('que abro a página inicial e foco o botão "Quero participar da próxima turma"', async ({ page, legenda }) => {
       await abrirPagina(page);
-      await page.getByRole('link', { name: 'Ver o conteúdo' }).focus();
+      await page.getByRole('button', { name: /Quero participar da próxima turma/ }).focus();
       await legenda.foco(await focoAtual(page));
     }),
     Quando('aperto Shift+Tab até sair do topo', async ({ page, legenda, mundo }) => {
       mundo.volta = await navegar(page, legenda, 'Shift+Tab', (f) => TEMA.test(f), 30);
     }),
-    Entao('o foco passa por Assistir as aulas, Quero participar, o vídeo de apresentação e o tema', async ({ mundo }) => {
-      expect(mundo.volta).toHaveLength(4);
-      expect(mundo.volta[0]).toMatch(/^a: .*Assistir as aulas/);
-      expect(mundo.volta[1]).toMatch(/^button: Quero participar/);
-      expect(mundo.volta[2]).toBe(VIDEO_TOPO);
-      expect(mundo.volta[3]).toMatch(TEMA);
+    Entao('o foco passa por Conheça os cursos, o vídeo de apresentação e o tema', async ({ mundo }) => {
+      expect(mundo.volta).toHaveLength(3);
+      expect(mundo.volta[0]).toMatch(/^a: Conheça os cursos/);
+      expect(mundo.volta[1]).toBe(VIDEO_TOPO);
+      expect(mundo.volta[2]).toMatch(TEMA);
     }),
   ]);
 
@@ -92,46 +91,22 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     }),
   ]);
 
-  cenario('Depois de "Assistir as aulas", Shift+Tab vai para o conteúdo anterior, não para o topo', [
+  cenario('Depois de "Conheça os cursos", Shift+Tab volta para o topo e Tab vai para a aba ativa', [
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Quando('ativo o link "Assistir as aulas" com o teclado', async ({ page }) => {
-      await page.getByRole('link', { name: 'Assistir as aulas' }).focus();
-      await page.keyboard.press('Enter');
-      await expect(page.locator('#encontros-titulo')).toBeFocused();
-    }),
-    E('aperto Shift+Tab', async ({ page, legenda, mundo }) => {
-      mundo.volta = await apertar(page, legenda, 'Shift+Tab');
-    }),
-    Entao('o foco vai para o botão do Módulo Bônus, o último item antes da seção de encontros', async ({ page }) => {
-      await expect(page.locator('#modulo-botao-bonus')).toBeFocused();
-    }),
-    Quando('aperto Tab', async ({ page, legenda, mundo }) => {
-      mundo.ida = await apertar(page, legenda, 'Tab');
-    }),
-    Entao('o foco vai para o atalho "Pular o vídeo", o primeiro item da seção', async ({ mundo }) => {
-      expect(mundo.ida).toBe('a: Pular o vídeo');
-    }),
-  ]);
-
-  cenario('Depois de "Ver o conteúdo", Shift+Tab volta para o link e Tab vai para a aba ativa', [
-    Dado('que abro a página inicial', async ({ page }) => {
-      await abrirPagina(page);
-    }),
-    Quando('ativo o link "Ver o conteúdo" com o teclado', async ({ page }) => {
-      await page.getByRole('link', { name: 'Ver o conteúdo' }).focus();
+    Quando('ativo o link "Conheça os cursos" com o teclado', async ({ page }) => {
+      await page.getByRole('link', { name: 'Conheça os cursos' }).focus();
       await page.keyboard.press('Enter');
       await expect(page.locator('#conteudo-titulo')).toBeFocused();
     }),
     E('aperto Shift+Tab', async ({ page, legenda, mundo }) => {
       mundo.volta = await apertar(page, legenda, 'Shift+Tab');
     }),
-    Entao('o foco volta para o link "Ver o conteúdo", o item anterior na página', async ({ mundo }) => {
-      expect(mundo.volta).toMatch(/^a: Ver o conteúdo/);
+    Entao('o foco vai para "Quero participar da próxima turma", o item anterior na página', async ({ mundo }) => {
+      expect(mundo.volta).toMatch(/^button: Quero participar da próxima turma/);
     }),
-    Quando('aperto Enter de novo e depois Tab', async ({ page, legenda, mundo }) => {
-      await page.keyboard.press('Enter');
+    Quando('aperto Tab', async ({ page, legenda, mundo }) => {
       mundo.ida = await apertar(page, legenda, 'Tab');
     }),
     Entao('o foco vai para a aba do Módulo 01', async ({ mundo }) => {
@@ -155,7 +130,7 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       mundo.esperados = [
         'modulo-botao-06', 'modulo-botao-05', 'modulo-botao-04',
         ...mundo.linksM03, 'modulo-painel-03', 'modulo-botao-03',
-        'modulo-botao-02', 'modulo-botao-01', 'Ver o conteúdo',
+        'modulo-botao-02', 'modulo-botao-01',
       ];
       mundo.ids = [];
       for (let i = 0; i < mundo.esperados.length; i++) {
@@ -167,6 +142,9 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
     Entao('o foco visita todos os links do Módulo 03 em ordem reversa antes de sair do currículo', async ({ mundo }) => {
       expect(mundo.ids).toEqual(mundo.esperados);
       expect(mundo.linksM03.length).toBeGreaterThan(0);
+    }),
+    E('mais um Shift+Tab sai do currículo para "Quero participar da próxima turma", no topo', async ({ page, legenda }) => {
+      expect(await apertar(page, legenda, 'Shift+Tab')).toMatch(/^button: Quero participar da próxima turma/);
     }),
   ]);
 

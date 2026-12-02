@@ -468,8 +468,7 @@ function EncontrosSection() {
       <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloomDeep }}>
         {t.encontrosSecao.eyebrow}
       </Reveal>
-      {/* tabIndex -1: recebe o foco quando a pessoa usa "Assistir as aulas" no topo. */}
-      <Reveal as="h2" id="encontros-titulo" tabIndex={-1} delay={0.05} className="gp-display"
+      <Reveal as="h2" id="encontros-titulo" delay={0.05} className="gp-display"
         style={{ fontSize: "clamp(1.9rem, 5.2vw, 2.5rem)", fontWeight: 900, margin: "10px 0 12px" }}>
         {t.encontrosSecao.titulo}
       </Reveal>
@@ -1313,21 +1312,17 @@ function GarapuvuLanding() {
 
               <div style={{ gridArea: "acoes" }}>
                 <Reveal delay={0.18} style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 34 }}>
+                  {/* "Conheça os cursos" leva a outra parte da página, então é LINK (o NVDA
+                      lê "link, na mesma página") — e move o foco junto com a rolagem. */}
+                  <a href="#conteudo" className="gp-btn" onClick={(e) => irParaSecao(e, "conteudo", "conteudo-titulo", "hero_conteudo")}
+                    style={{ background: "rgba(255,255,255,.1)", color: COLORS.onBand, boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.3)" }}>
+                    {t.hero.conteudo}
+                  </a>
                   <button type="button" className="gp-btn" onClick={() => openWhatsApp("hero_inscrever", t.comum.whatsappMensagem)}
                     style={{ background: COLORS.bloom, color: COLORS.onBloom, cursor: "pointer" }}>
                     {t.hero.participar} <span aria-hidden="true">→</span>
                     <AvisoNovaAba texto={t.comum.novaAbaWhatsApp} />
                   </button>
-                  {/* Estes dois levam a outra parte da página, então são LINKS (o NVDA
-                      lê "link, na mesma página") — e movem o foco junto com a rolagem. */}
-                  <a href="#encontros" className="gp-btn" onClick={(e) => irParaSecao(e, "encontros", "encontros-titulo", "hero_encontros")}
-                    style={{ background: "rgba(255,255,255,.1)", color: COLORS.onBand, boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.3)" }}>
-                    <span aria-hidden="true">▶ </span>{t.hero.assistir}
-                  </a>
-                  <a href="#conteudo" className="gp-btn" onClick={(e) => irParaSecao(e, "conteudo", "conteudo-titulo", "hero_conteudo")}
-                    style={{ background: "transparent", color: COLORS.onBand, boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.3)" }}>
-                    {t.hero.conteudo}
-                  </a>
                 </Reveal>
 
                 <div style={{ height: 70, marginTop: 36, maxWidth: 520 }}>
@@ -1382,7 +1377,7 @@ function GarapuvuLanding() {
         <section id="conteudo" aria-labelledby="conteudo-titulo" style={{ background: COLORS.band, color: COLORS.onBand, marginTop: 70, scrollMarginTop: 24 }}>
           <div className="gp-wrap" style={{ paddingTop: 80, paddingBottom: 80 }}>
             <Reveal as="p" className="gp-eyebrow" style={{ color: COLORS.bloom }}>{t.curriculo.eyebrow}</Reveal>
-            {/* tabIndex -1: recebe o foco quando a pessoa usa "Ver o conteúdo" no topo. */}
+            {/* tabIndex -1: recebe o foco quando a pessoa usa "Conheça os cursos" no topo. */}
             <Reveal as="h2" id="conteudo-titulo" tabIndex={-1} delay={0.05} className="gp-display" style={{ fontSize: "clamp(1.9rem, 5.4vw, 2.625rem)", fontWeight: 900, margin: "10px 0 8px" }}>
               {formatar(t.curriculo.titulo, {
                 destaque: <span className="gp-destaque" style={{ color: COLORS.bloom, fontStyle: "italic" }}>{t.curriculo.tituloDestaque}</span>,

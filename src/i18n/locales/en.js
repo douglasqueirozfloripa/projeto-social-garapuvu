@@ -53,13 +53,12 @@ export default {
     imagem: "A garapuvu tree in bloom, covered in yellow flowers",
     turma: "Class of 2026",
     eyebrow: "Social project · 100% free · remote",
-    titulo: "Learn tech for free, from {destaque} in the world.",
-    tituloDestaque: "anywhere",
+    titulo: "Learn tech for free, with {destaque}.",
+    tituloDestaque: "support and practice",
     texto:
-      "Since 2020, Garapuvu has been teaching programming logic, software development and software testing, and now applied Artificial Intelligence and Data Science too. It started in Florianópolis and has since reached other Brazilian states and even other countries.",
-    participar: "Join us",
-    assistir: "Watch the classes",
-    conteudo: "See the curriculum",
+      "Since 2020, Projeto Garapuvu has offered classes and activities in programming, software development and software testing, plus topics like Artificial Intelligence and Data Science. Classes are open to anyone who wants to learn.",
+    participar: "Join the next class",
+    conteudo: "Explore the courses",
     video: "Garapuvu Social Project intro video",
   },
 

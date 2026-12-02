@@ -12,7 +12,7 @@ export default {
   meta: {
     title: "Projeto Social Garapuvu 2026",
     description:
-      "Projeto Social Garapuvu — aprender tecnologia de graça, de qualquer lugar do mundo. QA, IA e Data Science; case da Comunidade QA Guardiões, Mercado e introdução ao Salesforce, além de novas trilhas 2027 de Produção Musical, Salesforce com QA e SQL. Gratuito e remoto.",
+      "Projeto Social Garapuvu — aprenda tecnologia de graça, com apoio e prática. QA, IA e Data Science; case da Comunidade QA Guardiões, Mercado e introdução ao Salesforce, além de novas trilhas 2027 de Produção Musical, Salesforce com QA e SQL. Gratuito e remoto.",
   },
 
   idioma: {
@@ -61,13 +61,12 @@ export default {
     imagem: "Árvore de garapuvu florida, com flores amarelas",
     turma: "Turma 2026",
     eyebrow: "Projeto Social · 100% gratuito · remoto",
-    titulo: "Aprender tecnologia de graça, de {destaque} do mundo.",
-    tituloDestaque: "qualquer lugar",
+    titulo: "Aprenda tecnologia de graça, com {destaque}.",
+    tituloDestaque: "apoio e prática",
     texto:
-      "Desde 2020, o Garapuvu ensina lógica de programação, desenvolvimento e testes de software — e, agora, Inteligência Artificial e Data Science aplicados. De Florianópolis a outros estados do Brasil, e até outros países.",
-    participar: "Quero participar",
-    assistir: "Assistir as aulas",
-    conteudo: "Ver o conteúdo",
+      "Desde 2020, o Projeto Garapuvu oferece aulas e atividades em programação, desenvolvimento e testes de software, além de temas como Inteligência Artificial e Data Science. As aulas são em português e abertas a pessoas interessadas em aprender.",
+    participar: "Quero participar da próxima turma",
+    conteudo: "Conheça os cursos",
     video: "Vídeo de apresentação do Projeto Social Garapuvu",
   },
 

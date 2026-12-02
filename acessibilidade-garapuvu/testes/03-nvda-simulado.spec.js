@@ -3,7 +3,7 @@
 // do leitor virtual; a legenda e a voz mostram a versão em português.
 const { funcionalidade, cenario, Dado, Quando, Entao, E, expect, abrirPagina } = require('../suporte/bdd');
 
-const TITULO_H1 = 'heading, Aprender tecnologia de graça, de qualquer lugar do mundo., level 1';
+const TITULO_H1 = 'heading, Aprenda tecnologia de graça, com apoio e prática., level 1';
 const SECOES_H2 = [
   'Um encontro por semana. O ano inteiro com você.',
   'Seis módulos, do fundamento à Inteligência Artificial, aos dados e às novas trilhas.',
@@ -46,14 +46,14 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
     E('anuncia o título principal como nível 1', async ({ leitor }) => {
       expect(leitor.falasOriginais()).toContain(TITULO_H1);
     }),
-    Quando('continuo lendo até os links do topo', async ({ leitor }) => {
-      await leitor.lerAte('link, Ver o conteúdo');
+    Quando('continuo lendo até as ações do topo', async ({ leitor }) => {
+      await leitor.lerAte('button, Quero participar da próxima turma (abre o WhatsApp em nova aba)');
     }),
-    Entao('o botão de inscrição avisa que abre o WhatsApp em nova aba', async ({ leitor }) => {
-      expect(leitor.falasOriginais()).toContain('button, Quero participar (abre o WhatsApp em nova aba)');
+    Entao('"Conheça os cursos" é anunciado como link', async ({ leitor }) => {
+      expect(leitor.falasOriginais()).toContain('link, Conheça os cursos');
     }),
-    E('"Assistir as aulas" é anunciado como link', async ({ leitor }) => {
-      expect(leitor.falasOriginais()).toContain('link, Assistir as aulas');
+    E('o botão de inscrição avisa que abre o WhatsApp em nova aba', async ({ leitor }) => {
+      expect(leitor.falasOriginais()).toContain('button, Quero participar da próxima turma (abre o WhatsApp em nova aba)');
     }),
     E('nenhum símbolo decorativo (▶ ● →) é lido', async ({ leitor }) => {
       expect(leitor.falasOriginais().filter((f) => /[▶▷●→↗]/.test(f))).toEqual([]);
@@ -93,39 +93,10 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
     }),
   ]);
 
-  cenario('"Assistir as aulas" leva o foco para a seção de encontros', [
+  cenario('"Conheça os cursos" leva o foco para o currículo e o Tab continua dali', [
     ligarNvda(),
-    Quando('chego ao link "Assistir as aulas" com a tecla Tab', async ({ page, leitor }) => {
-      // O caminho passa pelo vídeo de apresentação: dentro dele, o Tab percorre
-      // os controles do próprio YouTube antes de voltar para a página.
-      const link = page.getByRole('link', { name: 'Assistir as aulas' });
-      for (let i = 0; i < 25; i++) {
-        await leitor.tecla('Tab');
-        if (await link.evaluate((e) => e === document.activeElement)) return;
-      }
-      throw new Error('O Tab não chegou ao link "Assistir as aulas".');
-    }),
-    Entao('o NVDA anuncia "Assistir as aulas" como link', async ({ leitor }) => {
-      expect(leitor.falasOriginais()).toContain('link, Assistir as aulas');
-    }),
-    E('aperto Enter', async ({ leitor, mundo }) => {
-      mundo.aposEnter = await leitor.tecla('Enter');
-    }),
-    Entao('o NVDA anuncia o título da seção de encontros', async ({ mundo }) => {
-      expect(mundo.aposEnter).toContain('heading, Perdeu uma aula? Assista aqui mesmo., level 2');
-    }),
-    E('o foco do teclado está no título da seção', async ({ page }) => {
-      await expect(page.locator('#encontros-titulo')).toBeFocused();
-    }),
-    E('a seta para baixo continua a leitura dentro da seção, e não do topo', async ({ leitor }) => {
-      await leitor.lerAte(/encontros já publicados/, 4);
-    }),
-  ]);
-
-  cenario('"Ver o conteúdo" leva o foco para o currículo e o Tab continua dali', [
-    ligarNvda(),
-    Quando('foco o link "Ver o conteúdo" e aperto Enter', async ({ page, leitor, mundo }) => {
-      await page.getByRole('link', { name: 'Ver o conteúdo' }).focus();
+    Quando('foco o link "Conheça os cursos" e aperto Enter', async ({ page, leitor, mundo }) => {
+      await page.getByRole('link', { name: 'Conheça os cursos' }).focus();
       await leitor.anunciar();
       mundo.aposEnter = await leitor.tecla('Enter');
     }),
