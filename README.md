@@ -210,6 +210,11 @@ fundamentos musicais (incluindo mapas de teclado e acordes), produção, IA resp
 áudio e interface; o caderno separado orienta os prompts da preparação à primeira composição.
 
 > Materiais em PowerPoint e PDF, com um caderno de prompts separado: `Modulo 5 - Produção Musical e QA com IA/`.
+> **Apostila completa (PDF, 44 páginas):** aprofunda o e-book — fundamentos de áudio e de música
+> aplicados ao reggae, tour do GarageBand passo a passo, o projeto-piloto de ponta a ponta, gravação
+> de voz, mixagem e masterização (LUFS e true peak), o olhar de QA (critérios de aceite, plano e casos
+> de teste, relatório de defeitos de áudio, regressão e checklist de entrega), IA responsável, atalhos,
+> glossário e solução de problemas, com exercícios em cada capítulo.
 > Um encontro introdutório sobre GarageBand com olhar de QA está previsto para 02/12/2026; ainda sem gravação.
 > A trilha completa, com datas, duração e escopo final a validar com a turma, permanece planejada para 2027.
 > O plugin de guitarra fica para exploração em aula.
