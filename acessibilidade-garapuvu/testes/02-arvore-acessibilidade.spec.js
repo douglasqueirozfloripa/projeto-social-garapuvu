@@ -82,7 +82,7 @@ funcionalidade('Árvore de acessibilidade (o que o NVDA recebe do navegador)', (
       await expect(page.getByRole('img', { name: 'Garapuvu desenhado como rede neural, com flores douradas acesas' })).toHaveCount(1);
     }),
     E('as camadas de gradiente por cima dela ficam fora da árvore', async ({ page }) => {
-      const img = page.getByRole('img', { name: /garapuvu florida/ });
+      const img = page.getByRole('img', { name: /rede neural/ });
       const camadas = img.locator('xpath=following-sibling::div[position() <= 2]');
       await expect(camadas.first()).toHaveAttribute('aria-hidden', 'true');
       await expect(camadas.nth(1)).toHaveAttribute('aria-hidden', 'true');
