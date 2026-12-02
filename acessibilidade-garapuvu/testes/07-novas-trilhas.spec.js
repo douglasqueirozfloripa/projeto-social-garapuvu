@@ -330,12 +330,12 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
       ]) await expect(secao).toContainText(texto);
       const salesforce = secao.locator('li')
         .filter({ hasText: 'Salesforce: aula de 18/11/2026 concluída' });
-      await expect(salesforce.locator('[aria-hidden="true"]')).toHaveText('✓');
+      await expect(salesforce.locator('[data-estado]')).toHaveAttribute('data-estado', 'done');
       await expect(salesforce.getByRole('link', { name: /Assistir ao vídeo do encontro 18/ }))
         .toHaveAttribute('href', 'https://www.youtube.com/watch?v=4v3jSs8f6mA');
       const garageBand = secao.locator('li')
         .filter({ hasText: 'GarageBand com olhar de QA: encontro de hoje' });
-      await expect(garageBand.locator('[aria-hidden="true"]')).toHaveText('◐');
+      await expect(garageBand.locator('[data-estado]')).toHaveAttribute('data-estado', 'inProgress');
       const certificado = secao.locator('li').filter({ hasText: 'Certificado final: nenhum aluno concluiu até agora' });
       await expect(certificado).toContainText('Quem concluir o desafio receberá certificado emitido pelo instrutor');
       await expect(certificado).toContainText('três repositórios públicos em uma semana');
@@ -365,21 +365,28 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
       await mundo.secao.evaluate((elemento) => { elemento.style.filter = 'grayscale(1)'; });
     }),
     Entao('cada estado mantém um símbolo visual e um rótulo para leitor de tela', async ({ mundo }) => {
+      // O símbolo é um ícone SVG (✓ check, ◐ meio círculo, → seta, ! exclamação):
+      // cada estado tem um desenho próprio, então dá para distinguir sem cor.
       const estados = [
-        { item: 'Primeira turma de 2026 iniciada', simbolo: '✓', rotulo: 'concluído' },
-        { item: 'Primeiro case de comunidade atendida: site QA Guardiões', simbolo: '✓', rotulo: 'concluído' },
-        { item: 'Salesforce: aula de 18/11/2026 concluída', simbolo: '✓', rotulo: 'concluído' },
-        { item: 'GarageBand com olhar de QA: encontro de hoje (02/12/2026)', simbolo: '◐', rotulo: 'em acompanhamento' },
-        { item: 'Certificado final: nenhum aluno concluiu até agora', simbolo: '→', rotulo: 'pendente' },
-        { item: 'Meta de 30 formados: confirmar o total de concluintes ao fechar o ano', simbolo: '!', rotulo: 'a confirmar' },
+        { item: 'Primeira turma de 2026 iniciada', estado: 'done', rotulo: 'concluído' },
+        { item: 'Primeiro case de comunidade atendida: site QA Guardiões', estado: 'done', rotulo: 'concluído' },
+        { item: 'Salesforce: aula de 18/11/2026 concluída', estado: 'done', rotulo: 'concluído' },
+        { item: 'GarageBand com olhar de QA: encontro de hoje (02/12/2026)', estado: 'inProgress', rotulo: 'em acompanhamento' },
+        { item: 'Certificado final: nenhum aluno concluiu até agora', estado: 'pending', rotulo: 'pendente' },
+        { item: 'Meta de 30 formados: confirmar o total de concluintes ao fechar o ano', estado: 'review', rotulo: 'a confirmar' },
       ];
+      const desenhos = {};
 
       for (const estado of estados) {
         const item = mundo.secao.locator('li').filter({ hasText: estado.item });
         await expect(item).toHaveCount(1);
-        await expect(item.locator('[aria-hidden="true"]')).toHaveText(estado.simbolo);
+        const simbolo = item.locator('[data-estado]');
+        await expect(simbolo).toHaveAttribute('data-estado', estado.estado);
+        await expect(simbolo.locator('svg')).toBeVisible();
+        desenhos[estado.estado] = await simbolo.locator('svg').innerHTML();
         await expect(item.locator('.gp-sr-only').last()).toHaveText(` (${estado.rotulo})`);
       }
+      expect(new Set(Object.values(desenhos)).size).toBe(4);
     }),
   ]);
 });

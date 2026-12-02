@@ -1606,7 +1606,7 @@ function GarapuvuLanding() {
                       <li key={j} style={{ display: "flex", gap: 10, padding: "8px 0", fontSize: 14.5, lineHeight: 1.5, color: COLORS.textSoft }}>
                         {/* Caixa da altura da 1ª linha: o ícone fica centrado nela,
                             seja qual for o tamanho do texto ao lado. */}
-                        <span aria-hidden="true" style={{ color: state.color, flexShrink: 0, width: 18, height: "1.5em",
+                        <span aria-hidden="true" data-estado={it.status} style={{ color: state.color, flexShrink: 0, width: 18, height: "1.5em",
                           display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                           <svg viewBox="0 0 20 20" width="18" height="18">{state.icone}</svg>
                         </span>
