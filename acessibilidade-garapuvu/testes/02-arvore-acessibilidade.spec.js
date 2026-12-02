@@ -78,8 +78,8 @@ funcionalidade('Árvore de acessibilidade (o que o NVDA recebe do navegador)', (
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Entao('a árvore expõe uma imagem "Árvore de garapuvu florida, com flores amarelas"', async ({ page }) => {
-      await expect(page.getByRole('img', { name: 'Árvore de garapuvu florida, com flores amarelas' })).toHaveCount(1);
+    Entao('a árvore expõe uma imagem "Garapuvu desenhado como rede neural, com flores douradas acesas"', async ({ page }) => {
+      await expect(page.getByRole('img', { name: 'Garapuvu desenhado como rede neural, com flores douradas acesas' })).toHaveCount(1);
     }),
     E('as camadas de gradiente por cima dela ficam fora da árvore', async ({ page }) => {
       const img = page.getByRole('img', { name: /garapuvu florida/ });

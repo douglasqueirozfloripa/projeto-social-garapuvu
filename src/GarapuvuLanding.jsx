@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { track } from "./firebase.js";
 import useVisitorCount from "./useVisitorCount.js";
-import heroBg from "./assets/garapuvu-hero.jpg";
+import heroBg from "./assets/hero-arvore-neural.svg";
 import { IdiomaProvider, useIdioma } from "./i18n/IdiomaContext.jsx";
 import { IDIOMAS, dadosDoIdioma } from "./i18n/idiomas.js";
 import { formatar, plural, duracaoCurta, duracaoExtenso } from "./i18n/formatar.js";
@@ -1249,6 +1249,9 @@ function GarapuvuLanding() {
           .gp-pratica-grid { grid-template-columns: 1fr; }
           .gp-stats { grid-template-columns: 1fr 1fr !important; }
           .gp-row2 { grid-template-columns: 1fr !important; gap: 2px !important; padding: 12px 0 !important; }
+          /* No celular o texto ocupa a largura toda, por cima da árvore: o fundo
+             fica bem mais discreto para o texto (inclusive o dourado) ter contraste. */
+          .gp-hero-fundo { opacity: .32; }
           /* Currículo: menos moldura em volta das aulas, para o texto usar a tela. */
           .gp-modpainel { padding: 22px 18px !important; }
           .gp-lesson { grid-template-columns: 26px 1fr; gap: 10px; }
@@ -1287,17 +1290,19 @@ function GarapuvuLanding() {
 
         {/* HERO */}
         <div style={{ background: COLORS.band, color: COLORS.onBand, position: "relative", overflow: "hidden" }}>
-          {/* Imagem de fundo (garapuvu florido) — espelhada para jogar as flores
-              para a direita, longe do texto à esquerda. Por ser CSS, não tem alt:
-              o role="img" + aria-label dá a ela uma descrição para o leitor de tela. */}
+          {/* Imagem de fundo: a "árvore neural" (o garapuvu cujos galhos formam uma
+              rede neural), desenhada à direita, longe do texto. A animação acontece
+              uma vez e para (< 5 s). Por ser CSS, não tem alt: o role="img" +
+              aria-label dá a ela uma descrição para o leitor de tela. */}
           <div
             role="img"
             aria-label={t.hero.imagem}
+            className="gp-hero-fundo"
             style={{ position: "absolute", inset: 0,
               backgroundImage: `url(${heroBg})`,
               backgroundSize: "cover",
-              backgroundPosition: "center",
-              transform: "scaleX(-1)" }} />
+              // a árvore está a ~72% da largura do desenho: no celular ela continua à vista
+              backgroundPosition: "72% center" }} />
           {/* Overlay escuro: forte à esquerda (texto legível) e suave à direita
               (deixa as flores aparecerem), com leve escurecida geral. */}
           <div aria-hidden="true" style={{ position: "absolute", inset: 0,
