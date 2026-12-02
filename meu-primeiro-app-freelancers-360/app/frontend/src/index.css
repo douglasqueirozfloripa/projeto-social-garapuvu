@@ -232,3 +232,168 @@ header.topo .leaf { width:28px; height:28px; background:var(--amarelo); border-r
 .app-shell.tema-novo .topo { background:linear-gradient(90deg, var(--verde-escuro,#14401A), var(--verde,#2E7D32)); }
 .badge.destaque { background:var(--amarelo,#F9A825); color:#3a2c00; margin-left:6px; }
 .projeto-card.destacado { border:2px solid var(--amarelo,#F9A825); box-shadow:0 6px 20px rgba(249,168,37,.25); }
+
+/* ---------- VAGAS NO BRASIL (mini globo futurista) ----------
+   Painel escuro estilo "holograma" nas cores do Garapuvu: verde neon e amarelo
+   sobre verde-noite. Todo texto claro aqui tem contraste ≥ 4,5:1 sobre #0A1F0F. */
+.vagas {
+  --holo-fundo: #0A1F0F; --holo-borda: rgba(156,204,101,.35); --holo-neon: #9CCC65;
+  --holo-texto: #F1F8E9; --holo-suave: #B9D3AE;
+  background: radial-gradient(1200px 500px at 20% -10%, #1E5128 0%, transparent 60%),
+              linear-gradient(180deg, #06120A 0%, #0A1F0F 100%);
+  color: var(--holo-texto); border-radius: 20px; padding: 20px 16px 24px;
+  border: 1px solid var(--holo-borda); box-shadow: 0 20px 60px rgba(5,20,8,.45), inset 0 0 60px rgba(156,204,101,.06);
+  position: relative; overflow: hidden;
+}
+/* linhas de varredura bem leves por cima de tudo (decoração) */
+.vagas::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+}
+.vagas h1, .vagas h2, .vagas h3 { color: var(--holo-texto); }
+.vagas :focus-visible { outline-color: #FFD54F; }
+.vagas-sobretitulo { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--holo-neon); }
+.vagas-titulo { margin: 2px 0 4px; font-size: clamp(1.6rem, 6vw, 2.4rem); letter-spacing: -.01em; text-shadow: 0 0 24px rgba(156,204,101,.45); }
+.vagas-sub { margin: 0; color: var(--holo-suave); }
+.vagas-sub b { color: var(--holo-texto); }
+.vagas-aviso { display: inline-block; margin: 10px 0 0; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-family: ui-monospace, Menlo, monospace; border: 1px dashed rgba(255,213,79,.6); color: #FFD54F; }
+
+.vagas-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+.chip-area {
+  --cor-area: var(--holo-neon);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px;
+  background: rgba(255,255,255,.04); color: var(--holo-texto); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px; font-weight: 600; font-size: .9rem;
+}
+.chip-area:hover { filter: none; border-color: var(--cor-area); }
+.chip-area[aria-pressed="true"] { border-color: var(--cor-area); background: color-mix(in srgb, var(--cor-area) 22%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--cor-area) 55%, transparent); }
+.chip-total { font-family: ui-monospace, Menlo, monospace; font-size: .75rem; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.35); }
+
+.vagas-grade { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.holo-palco { position: relative; border-radius: 18px; border: 1px solid var(--holo-borda); background: radial-gradient(circle at 50% 50%, rgba(156,204,101,.08), transparent 70%); }
+.holo-palco:focus-visible { outline: 3px solid #FFD54F; outline-offset: 3px; }
+.globo { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; cursor: grab; user-select: none; }
+.globo:active { cursor: grabbing; }
+.globo-rede { fill: none; stroke: rgba(156,204,101,.16); stroke-width: .6; }
+.globo-scanner { fill: none; stroke: rgba(156,204,101,.45); stroke-width: 1; stroke-dasharray: 2 10; transform-origin: 200px 200px; animation: scanner 18s linear infinite; }
+@keyframes scanner { to { transform: rotate(360deg); } }
+
+/* estados: preenchimento OPACO por cima do contorno grosso do país (só a borda externa brilha) */
+.globo-pais { fill: none; stroke: #9CCC65; stroke-width: 3; stroke-linejoin: round; }
+.globo-estado { fill: #10301A; stroke: rgba(156,204,101,.32); stroke-width: .5; stroke-linejoin: round; cursor: pointer; transition: fill .2s; }
+.globo-estado:hover { fill: #163F22; }
+.globo-estado.ativo { fill: #1E4D26; stroke: #FFD54F; stroke-width: 1; }
+.globo-uf { fill: rgba(197,225,165,.55); font: 700 8px ui-monospace, Menlo, monospace; letter-spacing: .12em; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.globo-uf.ativo { fill: #FFD54F; }
+.globo-cidade { fill: rgba(241,248,233,.7); font-size: 6.5px; font-weight: 600; pointer-events: none; paint-order: stroke; stroke: #06120A; stroke-width: 2px; }
+
+/* pontos: área proporcional às vagas, minimalistas */
+.ponto { cursor: pointer; }
+.ponto-alvo { fill: transparent; }
+.ponto-nucleo { fill: var(--cor-ponto); fill-opacity: .55; stroke: rgba(241,248,233,.35); stroke-width: .4; transition: fill-opacity .15s; }
+.ponto:hover .ponto-nucleo { fill-opacity: .95; }
+.ponto.ativo .ponto-nucleo { fill: #FFD54F; fill-opacity: 1; stroke: #FFD54F; filter: drop-shadow(0 0 6px #FFD54F); }
+
+/* balões de destaque: haste + anel com o emoji da área dominante + nome e números */
+.balao { cursor: pointer; --cor-balao: #9CCC65; }
+.balao-haste { stroke: var(--cor-balao); stroke-width: 1.2; }
+.balao-ponta { fill: var(--cor-balao); }
+.balao-anel { fill: #0A1F0F; stroke: var(--cor-balao); stroke-width: 2; filter: drop-shadow(0 0 5px var(--cor-balao)); }
+.balao-emoji { font-size: 11px; text-anchor: middle; pointer-events: none; }
+.balao-nome { fill: #F1F8E9; font-size: 8.5px; font-weight: 800; letter-spacing: .03em; paint-order: stroke; stroke: #06120A; stroke-width: 2.5px; pointer-events: none; }
+.balao-info { fill: #C5E1A5; font: 600 7.5px ui-monospace, Menlo, monospace; paint-order: stroke; stroke: #06120A; stroke-width: 2.5px; pointer-events: none; }
+.balao.ativo .balao-anel, .balao:hover .balao-anel { stroke: #FFD54F; filter: drop-shadow(0 0 8px #FFD54F); }
+.balao.ativo .balao-haste, .balao.ativo .balao-ponta { stroke: #FFD54F; fill: #FFD54F; }
+
+.hud { position: absolute; z-index: 1; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .7rem; letter-spacing: .08em; color: var(--holo-neon); pointer-events: none; text-shadow: 0 0 8px rgba(156,204,101,.6); }
+.hud-se { top: 10px; left: 12px; } .hud-sd { top: 10px; right: 12px; }
+.hud-ie { bottom: 10px; left: 12px; } .hud-id { bottom: 10px; right: 12px; }
+.holo-controles { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+.holo-btn {
+  width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; font-size: 1.2rem; line-height: 1;
+  background: rgba(10,31,15,.85); color: var(--holo-neon); border: 1px solid var(--holo-borda);
+  backdrop-filter: blur(6px); box-shadow: 0 0 12px rgba(156,204,101,.2);
+}
+.holo-btn:hover { filter: none; background: rgba(156,204,101,.15); }
+.holo-btn:disabled { opacity: .35; }
+
+.holo-subtitulo { margin: 16px 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--holo-suave); }
+.cidades-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cidade-btn {
+  min-height: 36px; padding: 4px 10px; font-size: .85rem; font-weight: 600; border-radius: 10px;
+  background: rgba(255,255,255,.04); color: var(--holo-texto); border: 1px solid rgba(255,255,255,.14);
+  display: inline-flex; gap: 6px; align-items: baseline;
+}
+.cidade-btn:hover { filter: none; border-color: var(--holo-neon); }
+.cidade-btn[aria-pressed="true"] { border-color: #FFD54F; color: #FFD54F; box-shadow: 0 0 12px rgba(255,213,79,.35); }
+.cidade-btn .uf, .cidade-total { font-family: ui-monospace, Menlo, monospace; font-size: .72rem; color: var(--holo-suave); }
+
+.vagas-lista-topo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; }
+.vagas-lista-titulo { margin: 0; font-size: 1.3rem; }
+.vagas-contagem { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--holo-neon); }
+.link-holo { background: none; min-height: auto; padding: 0; color: #FFD54F; text-decoration: underline; font-weight: 600; font-size: .9rem; }
+.vagas-vazio { padding: 24px; border: 1px dashed var(--holo-borda); border-radius: 14px; text-align: center; color: var(--holo-suave); }
+.vagas-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.vaga-card {
+  --cor-area: var(--holo-neon);
+  position: relative; padding: 14px 14px 14px 18px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 6px;
+}
+.vaga-card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--cor-area); box-shadow: 0 0 10px var(--cor-area); }
+.vaga-linha { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; }
+.vaga-area { font-weight: 700; color: var(--cor-area); }
+.vaga-data { color: var(--holo-suave); font-family: ui-monospace, Menlo, monospace; }
+.vaga-titulo { margin: 0; font-size: 1.05rem; }
+.vaga-meta { margin: 0; color: var(--holo-suave); font-size: .88rem; }
+.vaga-valor { margin: 0; font-weight: 800; color: #C5E1A5; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+.vaga-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.vaga-tags li { font-size: .75rem; padding: 2px 8px; border-radius: 6px; background: rgba(156,204,101,.1); color: var(--holo-texto); border: 1px solid rgba(156,204,101,.2); }
+.vaga-interesse { align-self: flex-start; margin-top: 4px; min-height: 40px; padding: 8px 14px; font-size: .9rem; background: var(--holo-neon); color: #0A1F0F; box-shadow: 0 0 16px rgba(156,204,101,.35); }
+.vaga-interesse.marcado { background: transparent; color: #C5E1A5; border: 1px solid #C5E1A5; box-shadow: none; }
+
+@media (min-width: 860px) {
+  .vagas { padding: 28px; }
+  .vagas-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .vagas-grade > .holo { position: sticky; top: 12px; }
+  .vagas-lista-secao { max-height: 78vh; overflow: auto; padding-right: 4px; }
+}
+.vaga-card.publicada { border-color: rgba(255,213,79,.45); box-shadow: 0 0 18px rgba(255,213,79,.12); }
+.vaga-selo { font-size: .7rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #FFD54F; border: 1px solid rgba(255,213,79,.6); margin-left: auto; margin-right: 8px; }
+.vaga-descricao { margin: 0; font-size: .88rem; color: var(--holo-texto); white-space: pre-wrap; }
+.vaga-seu { align-self: flex-start; margin-top: 4px; font-size: .85rem; font-weight: 700; color: #FFD54F; }
+.vagas-alerta { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; font-size: .85rem; background: rgba(239,108,0,.15); border: 1px solid rgba(255,167,38,.5); color: #FFCC80; }
+
+/* status: filtro + barra de % abertas/fechadas */
+.vagas-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: -6px 0 18px; }
+.vagas-filtros-status { margin: 0; }
+.chip-status.chip-aberta { --cor-area: #9CCC65; }
+.chip-status.chip-fechada { --cor-area: #FF8A65; }
+.barra-status { flex: 1 1 220px; min-width: 200px; }
+.barra-status-texto { margin: 0 0 4px; font: 600 .8rem ui-monospace, Menlo, monospace; color: var(--holo-suave); }
+.txt-aberta b { color: #9CCC65; } .txt-fechada b { color: #FF8A65; }
+.barra-status-trilho { height: 6px; border-radius: 999px; background: rgba(255,138,101,.55); overflow: hidden; }
+.barra-status-aberta { display: block; height: 100%; background: linear-gradient(90deg, #7CB342, #9CCC65); box-shadow: 0 0 10px rgba(156,204,101,.6); transition: width .3s; }
+
+/* lista de estados: grade compacta */
+.estados-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.estado-btn {
+  width: 100%; min-height: 40px; padding: 4px 8px; border-radius: 10px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; text-align: left;
+  background: rgba(255,255,255,.04); color: var(--holo-texto); border: 1px solid rgba(255,255,255,.14); font-weight: 600;
+}
+.estado-btn:hover { filter: none; border-color: var(--holo-neon); }
+.estado-btn[aria-pressed="true"] { border-color: #FFD54F; box-shadow: 0 0 12px rgba(255,213,79,.35); }
+.estado-uf { grid-row: span 2; align-self: center; font: 800 .95rem ui-monospace, Menlo, monospace; color: var(--holo-neon); }
+.estado-btn[aria-pressed="true"] .estado-uf { color: #FFD54F; }
+.estado-total { font-size: .75rem; }
+.estado-pct { font: .68rem ui-monospace, Menlo, monospace; color: var(--holo-suave); }
+.cidades-mais { margin: 8px 0 0; font-size: .8rem; color: var(--holo-suave); }
+
+/* status nos cartões */
+.vaga-status { font-size: .68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .05em; }
+.vaga-status.aberta { color: #0A1F0F; background: #9CCC65; }
+.vaga-status.fechada { color: #FFCCBC; border: 1px solid rgba(255,138,101,.6); }
+.vaga-card.fechada { opacity: .78; }
+.vaga-encerrada { align-self: flex-start; margin-top: 4px; font-size: .85rem; font-weight: 700; color: #FFAB91; }
+.mostrar-mais { margin-top: 12px; width: 100%; background: transparent; color: var(--holo-neon); border: 1px dashed var(--holo-borda); }
+.mostrar-mais:hover { filter: none; background: rgba(156,204,101,.08); }

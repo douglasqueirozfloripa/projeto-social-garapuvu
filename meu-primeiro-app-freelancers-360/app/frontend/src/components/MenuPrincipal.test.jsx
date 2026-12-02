@@ -43,12 +43,12 @@ describe("@interface MenuPrincipal (semântica)", () => {
   it("apresenta os módulos como uma lista (o leitor anuncia quantos são)", () => {
     montar();
     const lista = screen.getByRole("list");
-    expect(within(lista).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(lista).getAllByRole("listitem")).toHaveLength(5);
   });
 
   it("cada módulo é um botão localizável pelo nome visível", () => {
     montar();
-    for (const nome of ["Início", "Projetos", "Meu perfil", "Flags"]) {
+    for (const nome of ["Início", "Projetos", "Vagas no Brasil", "Meu perfil", "Flags"]) {
       expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
     }
   });

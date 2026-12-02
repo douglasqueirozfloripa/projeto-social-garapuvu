@@ -185,7 +185,7 @@ test.describe("menu no celular (gaveta ☰)", () => {
     await page.keyboard.press("ArrowDown");
     await expect(page.getByTestId("nav-projetos")).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByTestId("nav-perfil")).toBeFocused();
+    await expect(page.getByTestId("nav-vagas")).toBeFocused(); // ordem do menu: Início, Projetos, Vagas no Brasil, Meu perfil, Flags
 
     await page.keyboard.press("ArrowUp");
     await expect(page.getByTestId("nav-projetos")).toBeFocused();

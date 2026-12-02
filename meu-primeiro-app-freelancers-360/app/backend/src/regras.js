@@ -42,3 +42,15 @@ export function mediaAvaliacoes(lista) {
 export function podeAvaliar(contrato) {
   return !!contrato && (contrato.status === "em_andamento" || contrato.status === "concluido");
 }
+
+/** Áreas em que a plataforma publica vagas (o mapa "Vagas no Brasil" filtra por elas). */
+export const AREAS_VAGA = ["tecnologia", "marketing", "vendas", "eventos", "publicidade"];
+
+/**
+ * Área de projeto é OPCIONAL (projetos antigos não têm); se vier, precisa ser uma das AREAS_VAGA.
+ * @param {string|undefined|null} area
+ * @returns {boolean}
+ */
+export function areaValida(area) {
+  return area === undefined || area === null || area === "" || AREAS_VAGA.includes(area);
+}

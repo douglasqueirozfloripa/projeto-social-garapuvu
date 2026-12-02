@@ -1,7 +1,7 @@
 // Testes UNITÁRIOS das regras de negócio (base da pirâmide de testes).
 // TAG: @unitario  → grep: grep -rl "@unitario" backend/  |  rodar: vitest -t "@unitario"
 import { describe, it, expect } from "vitest";
-import { validarNota, emailValido, mediaAvaliacoes, podeAvaliar } from "./regras.js";
+import { validarNota, emailValido, mediaAvaliacoes, podeAvaliar, areaValida, AREAS_VAGA } from "./regras.js";
 
 describe("@unitario validarNota", () => {
   it("aceita as notas de 1 a 5", () => {
@@ -45,5 +45,18 @@ describe("@unitario podeAvaliar", () => {
     expect(podeAvaliar({ status: "aberto" })).toBe(false);
     expect(podeAvaliar({ status: "em_aprovacao" })).toBe(false);
     expect(podeAvaliar(null)).toBe(false);
+  });
+});
+
+describe("@unitario areaValida", () => {
+  it("aceita as cinco áreas e a ausência de área", () => {
+    for (const a of AREAS_VAGA) expect(areaValida(a)).toBe(true);
+    expect(areaValida(undefined)).toBe(true);
+    expect(areaValida("")).toBe(true);
+    expect(areaValida(null)).toBe(true);
+  });
+  it("recusa área fora da lista", () => {
+    expect(areaValida("juridico")).toBe(false);
+    expect(areaValida("Tecnologia")).toBe(false);
   });
 });

@@ -121,6 +121,36 @@ describe("@integracao CRUD de projetos", () => {
     expect(r.body.telefone).toBe("(11) 91111-1111");
   });
 
+  it("guarda área e cidade da vaga (aparecem no mapa Vagas no Brasil)", async () => {
+    const c = await criarUsuario("contratante", "mapa@x.com");
+    const r = await request(app).post("/contratos")
+      .send({ titulo: "Festival", contratanteId: c.id, area: "eventos", cidade: "recife" });
+    expect(r.status).toBe(201);
+    expect(r.body.area).toBe("eventos");
+    expect(r.body.cidade).toBe("recife");
+    const lista = await request(app).get("/contratos");
+    expect(lista.body.find((p) => p.id === r.body.id)).toMatchObject({ area: "eventos", cidade: "recife" });
+  });
+
+  it("área é opcional, mas se vier precisa ser uma das cinco atendidas (400)", async () => {
+    const c = await criarUsuario("contratante", "area@x.com");
+    const semArea = await request(app).post("/contratos").send({ titulo: "Antigo", contratanteId: c.id });
+    expect(semArea.status).toBe(201);
+    expect(semArea.body.area).toBe("");
+    const invalida = await request(app).post("/contratos").send({ titulo: "X", contratanteId: c.id, area: "juridico" });
+    expect(invalida.status).toBe(400);
+    expect(invalida.body.erro).toMatch(/área inválida/);
+  });
+
+  it("edita (PATCH) área e cidade, e recusa área inválida", async () => {
+    const c = await criarUsuario("contratante", "editarea@x.com");
+    const proj = (await request(app).post("/contratos").send({ titulo: "P", contratanteId: c.id, area: "vendas", cidade: "manaus" })).body;
+    const ok = await request(app).patch(`/contratos/${proj.id}`).send({ area: "marketing", cidade: "belem" });
+    expect(ok.body).toMatchObject({ area: "marketing", cidade: "belem" });
+    const ruim = await request(app).patch(`/contratos/${proj.id}`).send({ area: "xpto" });
+    expect(ruim.status).toBe(400);
+  });
+
   it("rejeita projeto sem título ou sem contratante válido (400)", async () => {
     const semTitulo = await request(app).post("/contratos").send({ contratanteId: 999 });
     expect(semTitulo.status).toBe(400);

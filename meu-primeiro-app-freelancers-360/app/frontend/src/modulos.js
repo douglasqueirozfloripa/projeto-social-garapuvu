@@ -32,6 +32,16 @@ export const MODULOS = [
         : "Veja as vagas publicadas e candidate-se.",
   },
   {
+    id: "vagas",
+    rotulo: "Vagas no Brasil",
+    icone: "globe",
+    atalho: true,
+    descricao: (papel) =>
+      papel === "contratante"
+        ? "Mapa das vagas por cidade: veja onde está o mercado."
+        : "Globo com as vagas de tecnologia, marketing, vendas, eventos e publicidade.",
+  },
+  {
     id: "perfil",
     rotulo: "Meu perfil",
     icone: "user",

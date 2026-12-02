@@ -127,10 +127,11 @@ export function atualizarUsuario(id, campos) {
 // ---------- Contratos (projetos) ----------
 /** Cria um projeto aberto (status "aberto"). freelancerId é opcional (entra depois).
  *  descricao/email/endereco/telefone são os dados de contato do anúncio. @returns {Contrato} */
-export function criarContrato({ titulo, descricao = "", contratanteId, freelancerId = null, email = "", endereco = "", telefone = "" }) {
+export function criarContrato({ titulo, descricao = "", contratanteId, freelancerId = null, email = "", endereco = "", telefone = "", area = "", cidade = "" }) {
   // destaque: projeto em destaque na busca. Só é ligado quando a feature flag
   // "pagamento_destaque" está ativa (via PATCH /contratos/:id/destacar).
-  const c = { id: seq++, titulo, descricao, contratanteId, freelancerId, email, endereco, telefone, status: "aberto", destaque: false };
+  // area/cidade: onde a vaga aparece no mapa "Vagas no Brasil" (opcionais).
+  const c = { id: seq++, titulo, descricao, contratanteId, freelancerId, email, endereco, telefone, area, cidade, status: "aberto", destaque: false };
   contratos.push(c);
   contratoPorId.set(c.id, c);
   return c;
@@ -143,12 +144,12 @@ export function acharContrato(id) {
 export function listarContratos() {
   return contratos;
 }
-/** Atualiza os campos editáveis de um projeto (título/descrição/contato).
+/** Atualiza os campos editáveis de um projeto (título/descrição/contato/área/cidade).
  *  Ignora campos não enviados. @returns {Contrato|undefined} o contrato atualizado. */
 export function atualizarContrato(id, campos) {
   const c = acharContrato(id);
   if (!c) return undefined;
-  for (const chave of ["titulo", "descricao", "endereco", "telefone"]) {
+  for (const chave of ["titulo", "descricao", "endereco", "telefone", "area", "cidade"]) {
     if (campos[chave] !== undefined) c[chave] = campos[chave];
   }
   return c;

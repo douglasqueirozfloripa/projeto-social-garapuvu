@@ -10,6 +10,9 @@ import Modal from "../components/Modal.jsx";
 import Estrelas from "../components/Estrelas.jsx";
 import Avaliar from "./Avaliar.jsx";
 import useFlags from "../hooks/useFlags.js";
+import { AREAS } from "../vagas/vagasFake.js";
+import { CIDADES, CIDADE_POR_ID, ESTADOS } from "../vagas/brasil.js";
+import { cidadeDoEndereco, removerPublicada, salvarPublicada } from "../vagas/vagasPublicadas.js";
 
 const rotulo = { aberto: "Publicado", em_aprovacao: "Em aprovação", em_andamento: "Em andamento", concluido: "Concluído" };
 
@@ -37,7 +40,8 @@ export default function Projetos({ user }) {
 
   async function excluir(c) {
     if (!window.confirm(`Excluir o projeto “${c.titulo}”? Esta ação não pode ser desfeita.`)) return;
-    acao(() => api.removerContrato(c.id));
+    // Some do backend E da cópia local: senão a vaga continuaria no mapa "Vagas no Brasil".
+    acao(async () => { await api.removerContrato(c.id); removerPublicada(c.id); });
   }
 
   // Projetos visíveis por papel: contratante vê os seus; freelancer vê os abertos + os que participa.
@@ -69,6 +73,12 @@ export default function Projetos({ user }) {
             {c.destaque && <span className="badge destaque" data-testid="selo-destaque">★ Destaque</span>}
             <h3>{c.titulo}</h3>
             {c.descricao && <p className="descricao">{c.descricao}</p>}
+            {(c.area || c.cidade) && (
+              <p className="meta" data-testid="projeto-vaga-local">
+                🌐 {AREAS.find((a) => a.id === c.area)?.rotulo || "Área a definir"}
+                {" · "}{CIDADE_POR_ID[c.cidade]?.nome || "Local a definir"}
+              </p>
+            )}
             <p className="meta">
               Contratante #{c.contratanteId}
               {c.freelancerId ? ` · Freelancer #${c.freelancerId}` : " · Aguardando freelancer"}
@@ -236,6 +246,19 @@ function ProjetoForm({ user, projeto, aoSalvar }) {
   const [descricao, setDescricao] = useState(projeto?.descricao ?? "");
   const [endereco, setEndereco] = useState(projeto?.endereco ?? user.endereco ?? "");
   const [telefone, setTelefone] = useState(projeto?.telefone ?? user.telefone ?? "");
+  // Onde a vaga aparece no mapa "Vagas no Brasil". A cidade é sugerida pelo endereço.
+  const [area, setArea] = useState(projeto?.area || AREAS[0].id);
+  const [cidade, setCidade] = useState(
+    projeto?.cidade || cidadeDoEndereco(projeto?.endereco ?? user.endereco, CIDADES) || CIDADES[0].id,
+  );
+  // Estado primeiro, cidade depois: são centenas de cidades no mapa.
+  const [uf, setUf] = useState(() => CIDADE_POR_ID[cidade]?.uf || ESTADOS[0].uf);
+  const cidadesDoUf = CIDADES.filter((c) => c.uf === uf).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  function trocarUf(nova) {
+    setUf(nova);
+    // a cidade passa a ser a maior do estado (CIDADES vem da maior para a menor)
+    setCidade(CIDADES.find((c) => c.uf === nova)?.id || "");
+  }
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
 
@@ -243,8 +266,11 @@ function ProjetoForm({ user, projeto, aoSalvar }) {
     e.preventDefault();
     setErro(""); setSalvando(true);
     try {
-      if (editar) await api.atualizarContrato(projeto.id, { titulo, descricao, endereco, telefone });
-      else await api.criarContrato({ titulo, descricao, contratanteId: user.id, endereco, telefone });
+      const salvo = editar
+        ? await api.atualizarContrato(projeto.id, { titulo, descricao, endereco, telefone, area, cidade })
+        : await api.criarContrato({ titulo, descricao, contratanteId: user.id, endereco, telefone, area, cidade });
+      // Cópia local para o mapa sobreviver a um restart do backend em memória.
+      salvarPublicada({ ...projeto, ...salvo, id: salvo?.id ?? projeto?.id, titulo, descricao, area, cidade, contratanteId: user.id }, user);
       aoSalvar();
     } catch (e) { setErro(e.message); setSalvando(false); }
   }
@@ -256,6 +282,21 @@ function ProjetoForm({ user, projeto, aoSalvar }) {
 
       <label htmlFor="proj-descricao">Descrição do projeto</label>
       <textarea id="proj-descricao" data-testid="input-descricao" value={descricao} onChange={(e) => setDescricao(e.target.value)} rows={4} placeholder="Descreva o que precisa ser feito, prazos e o que espera do freelancer." />
+
+      <label htmlFor="proj-area">Área da vaga</label>
+      <select id="proj-area" data-testid="input-area-projeto" value={area} onChange={(e) => setArea(e.target.value)}>
+        {AREAS.map((a) => <option key={a.id} value={a.id}>{a.rotulo}</option>)}
+      </select>
+
+      <label htmlFor="proj-estado">Estado da vaga</label>
+      <select id="proj-estado" data-testid="input-estado-projeto" value={uf} onChange={(e) => trocarUf(e.target.value)}>
+        {ESTADOS.map((e) => <option key={e.uf} value={e.uf}>{e.nome} ({e.uf})</option>)}
+      </select>
+
+      <label htmlFor="proj-cidade">Cidade no mapa de vagas</label>
+      <select id="proj-cidade" data-testid="input-cidade-projeto" value={cidade} onChange={(e) => setCidade(e.target.value)}>
+        {cidadesDoUf.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+      </select>
 
       <label htmlFor="proj-telefone">Telefone para contato</label>
       <input id="proj-telefone" data-testid="input-telefone-projeto" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(48) 90000-0000" />
