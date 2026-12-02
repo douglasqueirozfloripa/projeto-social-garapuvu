@@ -64,7 +64,11 @@
   <body>
     <!-- aria-hidden: é só ambientação; leitor de tela já lê a página por baixo. -->
     <div id="gp-splash" aria-hidden="true" data-testid="splash">
-      <img src="/splash-arvore-neural.svg" alt="" />
+      <!-- Em pé (celular, tablet) usa a versão vertical: a copa inteira cabe na tela. -->
+      <picture>
+        <source media="(orientation: portrait)" srcset="/splash-arvore-neural-vertical.svg" />
+        <img src="/splash-arvore-neural.svg" alt="" />
+      </picture>
       <div class="gp-splash-marca">
         <span class="gp-splash-nome">Projeto <b>Garapuvu</b></span>
         <span class="gp-splash-lema">Aprenda com IA, apoio e prática.</span>
