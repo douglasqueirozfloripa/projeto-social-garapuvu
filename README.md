@@ -9,10 +9,12 @@ Salesforce para o encontro de 2 de dezembro de 2026), os
 Produção Musical com QA e Salesforce com QA.
 
 - **Instrutor:** Douglas Queiroz — CTFL
-- **Landing page:** [projeto-garapuvu](https://projeto-garapuvu.web.app) (Firebase Hosting)
+- **Landing page:** [projeto-garapuvu](https://projeto-garapuvu.web.app) (Firebase Hosting), em
+  **português, inglês, espanhol, chinês e hindi**
 - **Instagram:** [@projetogarapuvu](https://www.instagram.com/projetogarapuvu/)
 
-**209 testes automatizados** distribuídos em 4 projetos, todos verdes na última execução local.
+**389 testes automatizados** distribuídos em 5 projetos: os 209 dos quatro projetos de código e
+os 180 da landing page (traduções e interface/acessibilidade). Veja [Testes e cobertura](#testes-e-cobertura).
 
 ---
 
@@ -32,6 +34,9 @@ Produção Musical com QA e Salesforce com QA.
 ```
 projeto-social-garapuvu/
 ├── src/  index.html  vite.config.js       → Landing page do projeto (Vite + React + Firebase)
+│   ├── src/dados.js                       → vídeos, links, datas e durações (sem texto)
+│   └── src/i18n/                          → idiomas: textos (locales/), detecção, bandeiras e testes
+├── acessibilidade-garapuvu/               → Testes de interface da landing (Playwright, NVDA simulado)
 ├── firebase.json  firestore.rules         → Hosting + Firestore (contador de visitantes)
 │
 ├── Modulo 0 - Introdução/                 → Boas-vindas, preparação de ambiente, guia de estudos
@@ -253,14 +258,47 @@ mantém um contador de visitantes no Firestore.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
+npm test           # testes das traduções e da detecção de idioma (Vitest)
 npm run build      # gera dist/
-firebase deploy    # publica no Firebase Hosting (projeto: projeto-garapuvu)
+firebase deploy --only hosting   # publica no Firebase Hosting (projeto: projeto-garapuvu)
 ```
 
-**Arquivos-chave:** `src/GarapuvuLanding.jsx`, `src/firebase.js`, `src/useVisitorCount.js`,
-`firestore.rules`, `firebase.json`.
+**Arquivos-chave:** `src/GarapuvuLanding.jsx`, `src/dados.js`, `src/i18n/`, `src/firebase.js`,
+`src/useVisitorCount.js`, `firestore.rules`, `firebase.json`.
 
-> Único projeto sem suíte automatizada — a validação é manual, via preview e deploy.
+#### Idiomas
+
+A página inteira — inclusive o que só o leitor de tela ouve (rótulos, avisos de nova aba,
+durações por extenso) — está em **português (Brasil), inglês, espanhol, chinês simplificado e
+hindi**. O seletor no topo mostra a bandeira do idioma ativo (🇧🇷 🇺🇸 🇪🇸 🇨🇳 🇮🇳, desenhadas em SVG
+para aparecerem também no Windows) e abre a lista com cada idioma escrito no próprio idioma.
+
+Como o idioma é escolhido:
+
+1. **Escolha salva** — quem já escolheu um idioma no seletor continua nele (`localStorage`, chave `gp_lang`).
+2. **Idioma do navegador** — na primeira visita (`es-MX` → espanhol, `zh-TW` → chinês, `pt-PT` → português).
+3. **Localização, se a pessoa permitir** — na primeira visita o navegador pede a localização uma
+   única vez. Com permissão, o país define o idioma (Brasil → português, México → espanhol,
+   Índia → hindi, Taiwan → chinês; países sem idioma próprio no site → inglês). Só a posição
+   **arredondada (~11 km)** vai ao serviço de geocodificação (BigDataCloud), e só depois da permissão.
+   Se a pessoa negar, vale o idioma do navegador. A bandeira marcada no seletor sempre acompanha
+   o idioma que ficou ativo.
+4. **Padrão:** português.
+
+Fora do português, um aviso no topo lembra que **as aulas e os vídeos são em português do Brasil**,
+e o horário dos encontros aparece com o fuso (UTC−3).
+
+**Para editar um texto:** mude a frase em `src/i18n/locales/pt.js` e a mesma chave em `en.js`,
+`es.js`, `zh.js` e `hi.js`. Marcadores como `{data}` e `{link}` são trocados por valores na hora de
+renderizar: podem mudar de lugar na frase, mas não podem sumir. **Para publicar um novo encontro:**
+acrescente `{ numero, id, minutos }` em `ENCONTROS` (`src/dados.js`) e o texto em `encontros["NN"]`
+de cada idioma. O `npm test` avisa se faltar alguma tradução.
+
+**Testes:** `npm test` (Vitest, 108 testes) confere estrutura, marcadores, nada esquecido em
+português, nomes de ferramentas preservados, convenções de escrita de cada língua (pontuação chinesa
+de largura total, `।` no hindi, espanhol neutro…), formatação de datas e durações e as regras de
+detecção. A interface em cada idioma é testada pela suíte Playwright em
+[`acessibilidade-garapuvu/`](acessibilidade-garapuvu/README.md) (specs `08-idiomas` e `09-nvda-idiomas`).
 
 ---
 
@@ -391,7 +429,11 @@ Números da última execução local completa — **verificados, não estimados*
 | FreelaAvalia — E2E (Playwright) | ✅ 6 | — | — | — | — |
 | Catch Request (Playwright + monocart) | ✅ 18 | 78,51% | 59,06% | 80,79% | 61,51% |
 | Desafio Churn (pytest + pytest-cov) | ✅ 23 | **97%** | — | — | — |
-| **Total** | **209** | | | | |
+| Landing — traduções e detecção de idioma (Vitest) | ✅ 108 | — | — | — | — |
+| Landing — interface, acessibilidade e idiomas (Playwright) | ✅ 72 | — | — | — | — |
+| **Total** | **389** | | | | |
+
+> As duas linhas da landing page são da execução de 02/12/2026, com o seletor de idiomas.
 
 > A cobertura do Catch Request é medida sobre HTML/JS carregado no navegador (bytes: 80,90%),
 > por isso a métrica de linhas fica mais baixa que a de statements. É o único projeto ainda
@@ -462,6 +504,9 @@ cd catch-request-garapuvu && npm run test:coverage
 
 # Desafio Churn
 cd "Modulo 4 - Data Science e Testes/Desafio Churn - Python" && .venv/bin/pytest --cov=src
+
+# Landing page (traduções + interface/acessibilidade em cinco idiomas)
+npm test && cd acessibilidade-garapuvu && npm run test:ci
 ```
 
 ---

@@ -2,12 +2,13 @@
 //
 // Motivo: no reteste do 13º encontro, depois de escolher um encontro, o
 // Shift+Tab "se perdia" e o foco voltava ao topo. Aqui cada experiência
-// (topo, tema, abas de módulos, links de rolagem, encontros, player, rodapé)
+// (topo, idioma, tema, abas de módulos, links de rolagem, encontros, player, rodapé)
 // é testada nos dois sentidos: Shift+Tab precisa ir para o elemento ANTERIOR
 // na página, e um Tab em seguida precisa voltar para onde estava.
 const { funcionalidade, cenario, Dado, Quando, Entao, E, expect, abrirPagina } = require('../suporte/bdd');
 const { focoAtual, navegar, apertar } = require('../suporte/teclado');
 
+const IDIOMA = /^button: Idioma: /;
 const TEMA = /^button: Mudar para o tema/;
 const VIDEO_TOPO = 'iframe: Vídeo de apresentação do Projeto Social Garapuvu';
 const GITHUB = /^a: Repositório do Projeto Garapuvu no GitHub/;
@@ -22,7 +23,8 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       expect(mundo.ida.at(-1)).toMatch(GITHUB);
     }),
     E('volto com Shift+Tab até o primeiro elemento da página', async ({ page, legenda, mundo }) => {
-      mundo.volta = await navegar(page, legenda, 'Shift+Tab', (f) => TEMA.test(f));
+      // O primeiro elemento da página é o seletor de idioma, antes do tema.
+      mundo.volta = await navegar(page, legenda, 'Shift+Tab', (f) => IDIOMA.test(f));
     }),
     Entao('a volta passa pelos mesmos elementos, na ordem inversa, sem pular nenhum', async ({ mundo, testInfo }) => {
       await testInfo.attach('ordem do Tab e do Shift+Tab.txt', {
@@ -33,8 +35,9 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
       expect(mundo.volta).toEqual(mundo.ida.slice(0, -1).reverse());
     }),
     E('em nenhum momento o foco escapa para o topo da página no meio do caminho', async ({ mundo }) => {
-      const noMeio = mundo.volta.slice(0, -2);
-      expect(noMeio.filter((f) => f === VIDEO_TOPO || TEMA.test(f))).toEqual([]);
+      // As três últimas paradas da volta são o vídeo do topo, o tema e o idioma.
+      const noMeio = mundo.volta.slice(0, -3);
+      expect(noMeio.filter((f) => f === VIDEO_TOPO || TEMA.test(f) || IDIOMA.test(f))).toEqual([]);
     }),
   ]);
 
@@ -59,8 +62,17 @@ funcionalidade('Navegação reversa com Shift+Tab', () => {
   cenario('Depois de trocar o tema, Tab e Shift+Tab continuam do botão de tema', [
     Dado('que abro a página inicial no tema escuro', async ({ page }) => {
       await abrirPagina(page, { tema: 'dark' });
+      // Espera o player do vídeo de apresentação terminar de carregar: se o Tab
+      // entra no <iframe> no meio do carregamento, o YouTube às vezes segura o
+      // foco e o Shift+Tab seguinte não volta (falha intermitente, já existia).
+      const iframe = page.locator('iframe[src*="youtube-nocookie.com/embed/9oAqu7JxWo8"]');
+      await iframe.scrollIntoViewIfNeeded();
+      const quadro = await (await iframe.elementHandle()).contentFrame();
+      await quadro.waitForLoadState('load');
+      await quadro.locator('body').waitFor({ state: 'attached' });
     }),
-    Quando('chego ao botão de tema com Tab e aperto Enter', async ({ page, legenda }) => {
+    Quando('passo pelo seletor de idioma, chego ao botão de tema com Tab e aperto Enter', async ({ page, legenda }) => {
+      expect(await apertar(page, legenda, 'Tab')).toMatch(IDIOMA);
       expect(await apertar(page, legenda, 'Tab')).toMatch(TEMA);
       await page.keyboard.press('Enter');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

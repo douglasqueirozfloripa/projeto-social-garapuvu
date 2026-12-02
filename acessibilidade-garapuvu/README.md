@@ -16,6 +16,8 @@ A suíte cobre acessibilidade, navegação, responsividade e também o conteúdo
 | `05-layout-responsivo` | Layout | 320 px (zoom de 400%), 390, 768, 1280 e 1920 px, sem rolagem horizontal, espaçamento de texto (WCAG 1.4.12) |
 | `06-navegacao-reversa-shift-tab` | Shift+Tab | a volta pela página inteira é o espelho exato do Tab; Shift+Tab testado em cada experiência (topo, tema, currículo, encontros, player tocando, rodapé) |
 | `07-novas-trilhas` | Conteúdo e legibilidade | evidências do Módulo 03, trilhas dos Módulos 05 e 06, registros dos encontros, cases com vídeos/anotações e links, certificado e layout desktop |
+| `08-idiomas` | Site em cinco idiomas | seletor com as cinco bandeiras (mouse e teclado), troca e persistência do idioma, idioma do navegador, localização permitida/negada (bandeira marcada segue o país), escolha manual vence a localização, nenhum texto esquecido em português e WCAG 2.2 AA em cada idioma |
+| `09-nvda-idiomas` | Leitor de tela em cinco idiomas | o NVDA simulado lê o topo da página e anuncia a troca de tema em português, inglês, espanhol, chinês e hindi — com voz nativa, vocabulário do NVDA e passos BDD no idioma |
 
 ## Como rodar
 
@@ -28,6 +30,8 @@ npm test                 # suíte completa contra o build LOCAL (faz o build e s
 npm run test:producao    # mesma suíte contra o site publicado
 npm run test:nvda        # só o NVDA simulado (com voz)
 npm run test:ao-vivo     # navegador visível + tudo narrado nos alto-falantes (bom para aula)
+npm run test:idiomas     # só os cenários de idiomas (08 e 09)
+IDIOMA=hi npm run test:ao-vivo:idiomas   # leitor de tela ao vivo em um idioma (pt, en, es, zh, hi)
 npm run test:ci          # sem voz e sem pausas (para CI)
 npm run relatorio        # abre o relatório HTML
 ```
@@ -66,8 +70,9 @@ ficam anexados ao relatório HTML (`npm run relatorio`).
 | `BASE_URL` | site a testar (padrão: build local em `http://localhost:4173`) |
 | `AUDIO=0` | desliga a voz |
 | `FALAR=1` | modo ao vivo: toca as vozes nos alto-falantes e **narra tudo** (veja acima) |
-| `VOZ` | voz do leitor de tela simulado (padrão: Luciana) |
-| `VOZ_NARRADOR` | voz do narrador do modo ao vivo (padrão: Eddy) |
+| `IDIOMA` | no `09-nvda-idiomas`, roda só um idioma (`pt`, `en`, `es`, `zh`, `hi`) |
+| `VOZ` | voz do leitor de tela simulado (padrão: a do idioma do cenário — Luciana em português) |
+| `VOZ_NARRADOR` | voz do narrador do modo ao vivo (padrão: Eddy no idioma do cenário) |
 | `VELOCIDADE` | palavras por minuto das duas vozes (padrão: 210) |
 | `PASSO_MS` | pausa entre passos, para o vídeo ficar legível (padrão: 600; use 0 em CI) |
 
@@ -81,8 +86,28 @@ K, Enter), e o teclado real do Playwright dispara Tab, Shift+Tab e Enter na pág
 acompanha o foco, como o NVDA acompanha.
 
 As asserções usam as frases originais do leitor virtual. A legenda e a voz mostram uma tradução
-para o português no estilo do NVDA ("título nível 2, …", "botão, …, expandido"), que é **uma
-aproximação**, não o texto exato do NVDA.
+no estilo do NVDA ("título nível 2, …", "botão, …, expandido"), que é **uma aproximação**, não o
+texto exato do NVDA.
+
+### Narração em cinco idiomas
+
+A narração acompanha o idioma do cenário: português por padrão, ou o que a funcionalidade pedir
+com `funcionalidade(nome, corpo, { idioma: 'en' })`. Muda tudo junto — voz, vocabulário do leitor
+de tela, palavras do BDD (Gherkin oficial de cada língua), títulos e painéis da legenda. A
+configuração fica em `suporte/vozes.js`.
+
+| Idioma | Leitor de tela | Narrador | Gherkin | NVDA fala |
+|---|---|---|---|---|
+| Português | Luciana | Eddy (pt-BR) | Dado / Quando / Então / E | "botão", "título nível 1" |
+| Inglês | Samantha | Eddy (en-US) | Given / When / Then / And | "button", "heading level 1" |
+| Espanhol | Paulina (México) | Eddy (es-MX) | Dado / Cuando / Entonces / Y | "botón", "encabezado nivel 1" |
+| Chinês | Tingting | Eddy (zh-CN) | 假如 / 当 / 那么 / 而且 | "按钮", "1 级标题" |
+| Hindi | Lekha | Lekha (mais lenta) | अगर / जब / तब / और | "बटन", "शीर्षक स्तर 1" |
+
+As vozes são as nativas do macOS (`say -v '?'` lista as instaladas). No hindi o macOS só tem a
+Lekha, então o narrador usa a mesma voz em velocidade menor. Os cenários `01`–`07` continuam em
+português, porque conferem os textos em português da página; o `09-nvda-idiomas` roda o leitor de
+tela nos cinco idiomas.
 
 > Esta suíte não substitui o teste com o NVDA de verdade e com quem usa leitor de tela no dia a
 > dia. Ela garante que o que já foi corrigido continue corrigido. A próxima rodada com o Abner

@@ -23,6 +23,15 @@
           document.documentElement.dataset.theme = "dark";
         }
       })();
+      // Mesmo cuidado com o idioma: o lang do <html> já sai certo para quem
+      // escolheu outro idioma antes (o React troca os textos ao montar).
+      (function () {
+        var mapa = { pt: "pt-BR", en: "en-US", es: "es", zh: "zh-CN", hi: "hi-IN" };
+        try {
+          var l = localStorage.getItem("gp_lang");
+          if (mapa[l]) document.documentElement.lang = mapa[l];
+        } catch (e) { /* mantém pt-BR */ }
+      })();
     </script>
   </head>
   <body>

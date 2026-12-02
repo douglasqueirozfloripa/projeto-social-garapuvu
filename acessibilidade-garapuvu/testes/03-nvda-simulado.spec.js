@@ -239,6 +239,12 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
     Quando('aperto Tab uma vez', async ({ leitor, mundo }) => {
       mundo.falas = await leitor.tecla('Tab');
     }),
+    Entao('o foco chega ao seletor de idioma, que diz o idioma atual e que está recolhido', async ({ mundo }) => {
+      expect(mundo.falas.join(' ')).toMatch(/button, Idioma: Português\. Trocar idioma.*not expanded/);
+    }),
+    Quando('aperto Tab de novo', async ({ leitor, mundo }) => {
+      mundo.falas = await leitor.tecla('Tab');
+    }),
     Entao('o foco chega ao botão de tema, que diz para onde leva', async ({ mundo }) => {
       expect(mundo.falas).toContain('button, Mudar para o tema claro (dia)');
     }),

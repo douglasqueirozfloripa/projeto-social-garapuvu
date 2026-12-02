@@ -24,6 +24,7 @@ const { test: base, expect } = require('@playwright/test');
 const { Legenda } = require('./legenda');
 const { LeitorNvda } = require('./leitor-nvda');
 const { Narrador } = require('./narrador');
+const { configDeVoz } = require('./vozes');
 const fs = require('node:fs');
 const path = require('node:path');
 const { juntarAudioNoVideo, converterParaMp4 } = require('./video');
@@ -47,18 +48,23 @@ function caminhoDoVideo(testInfo) {
 const PASSO_MS = Number(process.env.PASSO_MS ?? 600);
 
 const test = base.extend({
-  narrador: async ({}, use, testInfo) => {
-    await use(new Narrador(testInfo));
+  // Idioma da narração (voz, vocabulário do NVDA simulado, palavras do BDD e
+  // legenda). Padrão: português. Uma funcionalidade pode pedir outro com
+  // funcionalidade(nome, corpo, { idioma: 'en' }). Veja suporte/vozes.js.
+  idioma: ['pt', { option: true }],
+
+  narrador: async ({ idioma }, use, testInfo) => {
+    await use(new Narrador(testInfo, idioma));
   },
 
-  legenda: async ({ page, narrador }, use) => {
-    const legenda = new Legenda(page, narrador);
+  legenda: async ({ page, narrador, idioma }, use) => {
+    const legenda = new Legenda(page, narrador, idioma);
     await legenda.instalar();
     await use(legenda);
   },
 
-  leitor: async ({ page, legenda, narrador }, use) => {
-    const leitor = new LeitorNvda(page, legenda, narrador);
+  leitor: async ({ page, legenda, narrador, idioma }, use) => {
+    const leitor = new LeitorNvda(page, legenda, narrador, idioma);
     await use(leitor);
     await leitor.parar();
   },
@@ -108,28 +114,32 @@ const Entao = passo('Então');
 const E = passo('E');
 const Mas = passo('Mas');
 
-function funcionalidade(nome, corpo) {
-  test.describe(`Funcionalidade: ${nome}`, corpo);
+function funcionalidade(nome, corpo, { idioma } = {}) {
+  test.describe(`Funcionalidade: ${nome}`, () => {
+    if (idioma) test.use({ idioma });
+    corpo();
+  });
 }
 
 function cenario(nome, passos, detalhes = {}) {
-  test(`Cenário: ${nome}`, detalhes, async ({ page, context, legenda, leitor, narrador, baseURL }, testInfo) => {
+  test(`Cenário: ${nome}`, detalhes, async ({ page, context, legenda, leitor, narrador, baseURL, idioma }, testInfo) => {
+    const { gherkin } = configDeVoz(idioma);
     const nomeFuncionalidade = testInfo.titlePath
       .find((t) => t.startsWith('Funcionalidade: '))
       ?.replace('Funcionalidade: ', '') ?? '';
 
-    const contexto = { page, context, legenda, leitor, narrador, baseURL, testInfo, mundo: {} };
+    const contexto = { page, context, legenda, leitor, narrador, baseURL, testInfo, idioma, mundo: {} };
 
     // A legenda só aparece depois da primeira navegação — até lá a página está em branco.
     await legenda.iniciar(nomeFuncionalidade, nome, passos);
-    await narrador.narrar(`Cenário: ${nome}`);
+    await narrador.narrar(`${gherkin.cenario}: ${nome}`);
 
     let sucesso = false;
     try {
       for (const [i, p] of passos.entries()) {
         await test.step(`${p.palavra} ${p.texto}`, async () => {
           await legenda.passo(i, 'executando');
-          await narrador.narrar(`${p.palavra} ${p.texto}`);
+          await narrador.narrar(`${gherkin[p.palavra] ?? p.palavra} ${p.texto}`);
           try {
             await p.fn(contexto);
           } catch (erro) {
@@ -144,15 +154,27 @@ function cenario(nome, passos, detalhes = {}) {
       sucesso = true;
     } finally {
       await legenda.concluir(sucesso);
-      await narrador.narrar(sucesso ? 'Cenário aprovado.' : 'Cenário reprovado.');
+      await narrador.narrar(sucesso ? `${gherkin.aprovado}.` : `${gherkin.reprovado}.`);
       // Segura o quadro final para o resultado aparecer no vídeo.
       await page.waitForTimeout(sucesso ? 800 : 2500).catch(() => {});
     }
   });
 }
 
-// Abre a página inicial e espera o conteúdo principal.
-async function abrirPagina(page, { tema } = {}) {
+// Abre a página inicial e espera o conteúdo principal. `idioma` abre o site já
+// naquele idioma (pt, en, es, zh, hi), sem pedir a localização.
+async function abrirPagina(page, { tema, idioma } = {}) {
+  if (idioma) {
+    await page.addInitScript((l) => {
+      try {
+        if (!sessionStorage.getItem('qa_idioma_inicial')) {
+          localStorage.setItem('gp_lang', l);
+          localStorage.setItem('gp_lang_geo', '1');
+          sessionStorage.setItem('qa_idioma_inicial', '1');
+        }
+      } catch { /* ignora */ }
+    }, idioma);
+  }
   if (tema) {
     // Só na primeira carga: depois de um reload vale o que a pessoa escolheu.
     await page.addInitScript((t) => {

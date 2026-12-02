@@ -11,10 +11,11 @@
  * Variáveis de ambiente:
  *   AUDIO=0   desliga a voz (padrão: ligada no macOS, desligada no resto)
  *   FALAR=1   também toca a voz AO VIVO nos alto-falantes (bom para a aula)
- *   VOZ=...   voz do leitor de tela (padrão: Luciana, pt-BR)
+ *   VOZ=...   voz do leitor de tela (padrão: a do idioma do cenário — Luciana
+ *             em português; veja suporte/vozes.js)
  *   VOZ_NARRADOR=...  voz que lê cenários, passos e paradas de foco no modo
- *             ao vivo (padrão: Eddy, pt-BR) — outra voz, para não confundir
- *             com o leitor de tela
+ *             ao vivo (padrão: Eddy no idioma do cenário) — outra voz, para
+ *             não confundir com o leitor de tela
  *   VELOCIDADE=...  palavras por minuto (padrão: 210)
  */
 const { execFileSync, spawn } = require('node:child_process');
@@ -24,15 +25,19 @@ const path = require('node:path');
 const TEM_SAY = process.platform === 'darwin';
 const AUDIO_LIGADO = TEM_SAY && process.env.AUDIO !== '0';
 const AO_VIVO = AUDIO_LIGADO && process.env.FALAR === '1';
-const VOZ = process.env.VOZ || 'Luciana';
-const VOZ_NARRADOR = process.env.VOZ_NARRADOR || 'Eddy (Português (Brasil))';
+const { configDeVoz } = require('./vozes');
+
 const VELOCIDADE = process.env.VELOCIDADE || '210';
 
 // Sem áudio, cada frase ainda fica um instante na legenda, para dar tempo de ler no vídeo.
 const PAUSA_SEM_AUDIO_MS = 350;
 
 class Narrador {
-  constructor(testInfo) {
+  constructor(testInfo, idioma = 'pt') {
+    const config = configDeVoz(idioma);
+    this.voz = process.env.VOZ || config.vozLeitor;
+    this.vozNarrador = process.env.VOZ_NARRADOR || config.vozNarrador;
+    this.velocidadeNarrador = config.velocidadeNarrador || VELOCIDADE;
     this.pasta = testInfo.outputPath('falas');
     this.falas = []; // { arquivo, inicioMs }
     this.t0 = Date.now();
@@ -44,7 +49,7 @@ class Narrador {
   }
 
   // Fala do leitor de tela simulado (sempre gravada no vídeo, quando há áudio).
-  async falar(frase, voz = VOZ) {
+  async falar(frase, voz = this.voz, velocidade = VELOCIDADE) {
     if (!AUDIO_LIGADO) {
       await esperar(PAUSA_SEM_AUDIO_MS);
       return;
@@ -52,7 +57,7 @@ class Narrador {
     fs.mkdirSync(this.pasta, { recursive: true });
     const arquivo = path.join(this.pasta, `fala-${String(this.falas.length).padStart(3, '0')}.aiff`);
     const inicioMs = Date.now() - this.t0;
-    execFileSync('say', ['-v', voz, '-r', VELOCIDADE, '-o', arquivo, '--', frase]);
+    execFileSync('say', ['-v', voz, '-r', String(velocidade), '-o', arquivo, '--', frase]);
     this.falas.push({ arquivo, inicioMs });
 
     if (AO_VIVO) spawn('afplay', [arquivo], { stdio: 'ignore' });
@@ -65,7 +70,7 @@ class Narrador {
   // continua no ritmo dela.
   async narrar(texto) {
     if (!AO_VIVO) return;
-    await this.falar(texto, VOZ_NARRADOR);
+    await this.falar(texto, this.vozNarrador, this.velocidadeNarrador);
   }
 }
 

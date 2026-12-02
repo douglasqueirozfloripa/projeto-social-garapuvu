@@ -23,13 +23,14 @@ funcionalidade('Usabilidade com teclado', () => {
         await page.waitForTimeout(350);
       }
     }),
-    Entao('o foco passa por: tema, vídeo de apresentação, Quero participar, Assistir as aulas e Ver o conteúdo', async ({ mundo }) => {
-      expect(mundo.ordem).toHaveLength(5);
-      expect(mundo.ordem[0]).toMatch(/^button: Mudar para o tema/);
-      expect(mundo.ordem[1]).toBe('iframe: Vídeo de apresentação do Projeto Social Garapuvu');
-      expect(mundo.ordem[2]).toMatch(/^button: Quero participar/);
-      expect(mundo.ordem[3]).toMatch(/^a: .*Assistir as aulas/);
-      expect(mundo.ordem[4]).toMatch(/^a: Ver o conteúdo/);
+    Entao('o foco passa por: idioma, tema, vídeo de apresentação, Quero participar, Assistir as aulas e Ver o conteúdo', async ({ mundo }) => {
+      expect(mundo.ordem).toHaveLength(6);
+      expect(mundo.ordem[0]).toMatch(/^button: Idioma: Português/);
+      expect(mundo.ordem[1]).toMatch(/^button: Mudar para o tema/);
+      expect(mundo.ordem[2]).toBe('iframe: Vídeo de apresentação do Projeto Social Garapuvu');
+      expect(mundo.ordem[3]).toMatch(/^button: Quero participar/);
+      expect(mundo.ordem[4]).toMatch(/^a: .*Assistir as aulas/);
+      expect(mundo.ordem[5]).toMatch(/^a: Ver o conteúdo/);
     }),
   ]);
 
