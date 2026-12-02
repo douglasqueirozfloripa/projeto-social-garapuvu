@@ -53,7 +53,7 @@ export default {
   },
 
   hero: {
-    imagem: "一棵开满黄色花朵的 Garapuvu 树",
+    imagem: "一棵画成神经网络的 Garapuvu 树，金色花朵闪闪发光",
     turma: "2026 期",
     eyebrow: "公益项目 · 100% 免费 · 远程学习",
     titulo: "免费学技术，{destaque}。",

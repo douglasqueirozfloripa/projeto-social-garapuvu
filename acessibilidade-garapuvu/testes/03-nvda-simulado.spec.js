@@ -38,7 +38,7 @@ funcionalidade('Navegação com leitor de tela (NVDA simulado)', () => {
       await leitor.lerAte(TITULO_H1);
     }),
     Entao('o NVDA descreve a imagem de fundo do garapuvu', async ({ leitor }) => {
-      expect(leitor.falasOriginais()).toContain('image, Árvore de garapuvu florida, com flores amarelas');
+      expect(leitor.falasOriginais()).toContain('image, Garapuvu desenhado como rede neural, com flores douradas acesas');
     }),
     E('o botão de tema diz para qual tema ele muda', async ({ leitor }) => {
       expect(leitor.falasOriginais()).toContain('button, Mudar para o tema claro (dia)');

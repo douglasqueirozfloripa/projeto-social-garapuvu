@@ -58,7 +58,7 @@ export default {
   },
 
   hero: {
-    imagem: "Árvore de garapuvu florida, com flores amarelas",
+    imagem: "Garapuvu desenhado como rede neural, com flores douradas acesas",
     turma: "Turma 2026",
     eyebrow: "Projeto Social · 100% gratuito · remoto",
     titulo: "Aprenda tecnologia de graça, com {destaque}.",

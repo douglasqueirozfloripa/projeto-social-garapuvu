@@ -53,7 +53,7 @@ export default {
   },
 
   hero: {
-    imagem: "Árbol de garapuvu en flor, con flores amarillas",
+    imagem: "Un garapuvu dibujado como red neuronal, con flores doradas encendidas",
     turma: "Grupo 2026",
     eyebrow: "Proyecto social · 100% gratuito · remoto",
     titulo: "Aprende tecnología gratis, con {destaque}.",

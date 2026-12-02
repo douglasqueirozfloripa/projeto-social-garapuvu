@@ -50,7 +50,7 @@ export default {
   },
 
   hero: {
-    imagem: "A garapuvu tree in bloom, covered in yellow flowers",
+    imagem: "A garapuvu tree drawn as a neural network, with glowing golden flowers",
     turma: "Class of 2026",
     eyebrow: "Social project · 100% free · remote",
     titulo: "Learn tech for free, with {destaque}.",
