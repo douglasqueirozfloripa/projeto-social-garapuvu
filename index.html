@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#0E1F38" />
     <meta
       name="description"
-      content="Projeto Social Garapuvu — aprender tecnologia de graça, de qualquer lugar do mundo. QA, IA e Data Science; case da Comunidade QA Guardiões, Mercado e introdução ao Salesforce, além de novas trilhas 2027 de Produção Musical, Salesforce com QA e SQL. Gratuito e remoto."
+      content="Projeto Social Garapuvu — aprenda tecnologia de graça, com apoio e prática. QA, IA e Data Science; case da Comunidade QA Guardiões, Mercado e introdução ao Salesforce, além de novas trilhas 2027 de Produção Musical, Salesforce com QA e SQL. Gratuito e remoto."
     />
     <title>Projeto Social Garapuvu 2026</title>
     <script>
@@ -33,8 +33,79 @@
         } catch (e) { /* mantém pt-BR */ }
       })();
     </script>
+    <style>
+      /* Splash "árvore neural": cobre a página por ~2,6 s na 1ª visita da sessão,
+         enquanto o React monta por baixo. Fica FORA do #root para pintar antes do JS. */
+      #gp-splash { position: fixed; inset: 0; z-index: 9999; background: #0E1F38; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+        transition: opacity .5s ease, visibility .5s; cursor: pointer; }
+      #gp-splash img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #gp-splash .gp-splash-marca { position: relative; text-align: center; color: #FBF7EE;
+        padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 7vh);
+        animation: gp-splash-sobe .8s cubic-bezier(.2,.8,.3,1) .5s both; }
+      #gp-splash .gp-splash-nome { display: block; font-family: 'Fraunces', Georgia, serif; font-weight: 900;
+        font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -0.02em; line-height: 1; }
+      #gp-splash .gp-splash-nome b { color: #F2B705; font-style: italic; font-weight: 900; }
+      #gp-splash .gp-splash-lema { display: block; margin-top: 10px; font: 600 clamp(.95rem, 2.4vw, 1.15rem)/1.4 system-ui, sans-serif;
+        color: #C9D4E4; letter-spacing: .02em; }
+      #gp-splash .gp-splash-barra { display: block; width: min(220px, 60vw); height: 3px; margin: 18px auto 0;
+        border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+      #gp-splash .gp-splash-barra i { display: block; height: 100%; width: 100%; background: #F2B705;
+        transform-origin: left; animation: gp-splash-carrega 2.5s linear both; }
+      #gp-splash.gp-splash-saindo { opacity: 0; visibility: hidden; }
+      html.gp-com-splash { overflow: hidden; }
+      @keyframes gp-splash-sobe { from { opacity: 0; transform: translateY(14px); } }
+      @keyframes gp-splash-carrega { from { transform: scaleX(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        #gp-splash, #gp-splash * { animation: none !important; transition: none !important; }
+      }
+    </style>
   </head>
   <body>
+    <!-- aria-hidden: é só ambientação; leitor de tela já lê a página por baixo. -->
+    <div id="gp-splash" aria-hidden="true" data-testid="splash">
+      <img src="/splash-arvore-neural.svg" alt="" />
+      <div class="gp-splash-marca">
+        <span class="gp-splash-nome">Projeto <b>Garapuvu</b></span>
+        <span class="gp-splash-lema">Aprenda com IA, apoio e prática.</span>
+        <span class="gp-splash-barra"><i></i></span>
+      </div>
+    </div>
+    <script>
+      // Mostra a splash só na 1ª visita da sessão (?splash força). Fecha sozinha em
+      // ~2,6 s, ou antes com um clique ou qualquer tecla — o Tab já segue para a página.
+      (function () {
+        var s = document.getElementById("gp-splash");
+        var forcar = /[?&]splash\b/.test(location.search);
+        try {
+          if (!forcar && sessionStorage.getItem("gp_splash_visto")) { s.remove(); return; }
+          sessionStorage.setItem("gp_splash_visto", "1");
+        } catch (e) { /* sem storage: mostra mesmo assim */ }
+        var lemas = {
+          en: "Learn with AI, support and practice.",
+          es: "Aprende con IA, apoyo y práctica.",
+          hi: "AI, मदद और प्रैक्टिस के साथ सीखें।",
+          zh: "借助 AI，有支持，有实践。",
+        };
+        try {
+          var l = localStorage.getItem("gp_lang");
+          if (lemas[l]) s.querySelector(".gp-splash-lema").textContent = lemas[l];
+        } catch (e) { /* mantém português */ }
+        document.documentElement.classList.add("gp-com-splash");
+        var fechada = false;
+        function fechar() {
+          if (fechada) return;
+          fechada = true;
+          s.classList.add("gp-splash-saindo");
+          document.documentElement.classList.remove("gp-com-splash");
+          window.removeEventListener("keydown", fechar, true);
+          setTimeout(function () { s.remove(); }, 600);
+        }
+        s.addEventListener("click", fechar);
+        window.addEventListener("keydown", fechar, true);
+        setTimeout(fechar, 2600);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

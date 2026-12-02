@@ -9,12 +9,12 @@ funcionalidade('Usabilidade com teclado', () => {
     Dado('que abro a página inicial', async ({ page }) => {
       await abrirPagina(page);
     }),
-    Quando('aperto Tab até chegar a "Ver o conteúdo"', async ({ page, legenda, mundo }) => {
+    Quando('aperto Tab até chegar a "Quero participar da próxima turma"', async ({ page, legenda, mundo }) => {
       // Dentro do vídeo, cada Tab passa por um controle do próprio YouTube e o
       // foco da página continua no <iframe>: essas repetições contam como uma
       // parada só, que é o que a pessoa percebe ("estou no vídeo").
       mundo.ordem = [];
-      for (let i = 0; i < 25 && !/^a: Ver o conteúdo/.test(mundo.ordem.at(-1) ?? ''); i++) {
+      for (let i = 0; i < 25 && !/^button: Quero participar/.test(mundo.ordem.at(-1) ?? ''); i++) {
         await page.keyboard.press('Tab');
         const foco = await focoAtual(page);
         if (foco === mundo.ordem.at(-1)) continue;
@@ -23,14 +23,13 @@ funcionalidade('Usabilidade com teclado', () => {
         await page.waitForTimeout(350);
       }
     }),
-    Entao('o foco passa por: idioma, tema, vídeo de apresentação, Quero participar, Assistir as aulas e Ver o conteúdo', async ({ mundo }) => {
-      expect(mundo.ordem).toHaveLength(6);
+    Entao('o foco passa por: idioma, tema, vídeo de apresentação, Conheça os cursos e Quero participar da próxima turma', async ({ mundo }) => {
+      expect(mundo.ordem).toHaveLength(5);
       expect(mundo.ordem[0]).toMatch(/^button: Idioma: Português/);
       expect(mundo.ordem[1]).toMatch(/^button: Mudar para o tema/);
       expect(mundo.ordem[2]).toBe('iframe: Vídeo de apresentação do Projeto Social Garapuvu');
-      expect(mundo.ordem[3]).toMatch(/^button: Quero participar/);
-      expect(mundo.ordem[4]).toMatch(/^a: .*Assistir as aulas/);
-      expect(mundo.ordem[5]).toMatch(/^a: Ver o conteúdo/);
+      expect(mundo.ordem[3]).toMatch(/^a: Conheça os cursos/);
+      expect(mundo.ordem[4]).toMatch(/^button: Quero participar da próxima turma/);
     }),
   ]);
 
@@ -70,9 +69,9 @@ funcionalidade('Usabilidade com teclado', () => {
   ]);
 
   cenario('O Tab percorre os registros de aula antes de seguir para o próximo módulo', [
-    Dado('que abro a página inicial e foco o link "Ver o conteúdo"', async ({ page }) => {
+    Dado('que abro a página inicial e foco o botão "Quero participar da próxima turma", o último do topo', async ({ page }) => {
       await abrirPagina(page);
-      await page.getByRole('link', { name: 'Ver o conteúdo' }).focus();
+      await page.getByRole('button', { name: /Quero participar da próxima turma/ }).focus();
     }),
     Quando('percorro o Módulo 01 com Tab até chegar ao Módulo 02', async ({ page, legenda, mundo }) => {
       mundo.ordem = [];
@@ -228,12 +227,12 @@ funcionalidade('Usabilidade com teclado', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await abrirPagina(page);
     }),
-    Quando('ativo o link "Assistir as aulas"', async ({ page, mundo }) => {
-      await page.getByRole('link', { name: 'Assistir as aulas' }).click();
+    Quando('ativo o link "Conheça os cursos"', async ({ page, mundo }) => {
+      await page.getByRole('link', { name: 'Conheça os cursos' }).click();
       mundo.rolagemImediata = await page.evaluate(() => Math.round(window.scrollY));
     }),
     Entao('a página salta direto para a seção, sem rolagem suave', async ({ page, mundo }) => {
-      const topoSecao = await page.locator('#encontros').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+      const topoSecao = await page.locator('#conteudo').evaluate((e) => Math.round(e.getBoundingClientRect().top));
       expect(mundo.rolagemImediata).toBeGreaterThan(300);
       expect(Math.abs(topoSecao)).toBeLessThan(60);
     }),

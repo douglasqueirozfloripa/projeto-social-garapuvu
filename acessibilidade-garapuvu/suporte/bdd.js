@@ -2,9 +2,9 @@
  * BDD em português sobre o Playwright Test.
  *
  *   funcionalidade('Navegação com NVDA', () => {
- *     cenario('Pular do topo para as aulas', [
+ *     cenario('Pular do topo para os cursos', [
  *       Dado('que abro a página com o NVDA ligado', async ({ page, leitor }) => { ... }),
- *       Quando('ativo o link "Assistir as aulas"', async ({ leitor }) => { ... }),
+ *       Quando('ativo o link "Conheça os cursos"', async ({ leitor }) => { ... }),
  *       Entao('o NVDA anuncia o título da seção', async ({ leitor }) => { ... }),
  *     ]);
  *   });
@@ -162,8 +162,15 @@ function cenario(nome, passos, detalhes = {}) {
 }
 
 // Abre a página inicial e espera o conteúdo principal. `idioma` abre o site já
-// naquele idioma (pt, en, es, zh, hi), sem pedir a localização.
-async function abrirPagina(page, { tema, idioma } = {}) {
+// naquele idioma (pt, en, es, zh, hi), sem pedir a localização. A splash de
+// abertura (~2,6 s) fica de fora, a não ser com `splash: true` — os cenários
+// testam a página, e a splash tem o seu próprio arquivo (10-splash).
+async function abrirPagina(page, { tema, idioma, splash = false } = {}) {
+  if (!splash) {
+    await page.addInitScript(() => {
+      try { sessionStorage.setItem('gp_splash_visto', '1'); } catch { /* ignora */ }
+    });
+  }
   if (idioma) {
     await page.addInitScript((l) => {
       try {

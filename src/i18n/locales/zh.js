@@ -56,13 +56,12 @@ export default {
     imagem: "一棵开满黄色花朵的 Garapuvu 树",
     turma: "2026 期",
     eyebrow: "公益项目 · 100% 免费 · 远程学习",
-    titulo: "无论身在{destaque}，都能免费学技术。",
-    tituloDestaque: "世界哪个角落",
+    titulo: "免费学技术，{destaque}。",
+    tituloDestaque: "有支持，有实践",
     texto:
-      "自 2020 年起，Garapuvu 一直在教授编程逻辑、软件开发和软件测试，如今又加入了人工智能与数据科学的实战应用。我们从弗洛里亚诺波利斯出发，走向巴西其他各州，甚至走出国门。",
-    participar: "我要参加",
-    assistir: "观看课程",
-    conteudo: "查看课程内容",
+      "自 2020 年起，Garapuvu 项目开设编程、软件开发和软件测试的课程与活动，还涵盖人工智能和数据科学等主题。课程向所有想学习的人开放。",
+    participar: "我要参加下一期",
+    conteudo: "了解课程",
     video: "Garapuvu 公益项目介绍视频",
   },
 
