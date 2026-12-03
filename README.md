@@ -192,7 +192,7 @@ e das informações fornecidas pela coordenação:
   únicos, concluintes ou certificados.
 - **Concluído:** introdução ao Salesforce no encontro de 18/11/2026; vídeo publicado em 19/11:
   [assistir à gravação](https://www.youtube.com/watch?v=4v3jSs8f6mA).
-- **Encontro de hoje (02/12/2026):** GarageBand com olhar de QA; ainda sem gravação.
+- **Concluído:** encontro introdutório de GarageBand com olhar de QA e apresentação da trilha de Produção Musical com IA e Visão de QA para 2027; [gravação publicada no YouTube](https://www.youtube.com/watch?v=B20WlBMfR9k).
 - **Planejado para 2027:** conteúdo de SQL.
 - **Pendente:** nenhum aluno concluiu o desafio do certificado até agora. Quem concluir receberá
   certificado emitido pelo instrutor [Douglas Adriano Queiroz](https://br.linkedin.com/in/douglas-adriano-queiroz-ctfl-680b1978).
@@ -215,7 +215,7 @@ fundamentos musicais (incluindo mapas de teclado e acordes), produção, IA resp
 > de voz, mixagem e masterização (LUFS e true peak), o olhar de QA (critérios de aceite, plano e casos
 > de teste, relatório de defeitos de áudio, regressão e checklist de entrega), IA responsável, atalhos,
 > glossário e solução de problemas, com exercícios em cada capítulo.
-> Um encontro introdutório sobre GarageBand com olhar de QA está previsto para 02/12/2026; ainda sem gravação.
+> O encontro introdutório sobre GarageBand com olhar de QA foi realizado em 02/12/2026 e apresentou a trilha prevista para 2027; [assista à gravação](https://www.youtube.com/watch?v=B20WlBMfR9k).
 > A trilha completa, com datas, duração e escopo final a validar com a turma, permanece planejada para 2027.
 > O plugin de guitarra fica para exploração em aula.
 

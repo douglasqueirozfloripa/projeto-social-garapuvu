@@ -533,7 +533,10 @@ export default {
             t: "Salesforce: aula de 18/11/2026 concluída; gravação publicada no YouTube",
             linkText: "Assistir ao vídeo do encontro 18",
           },
-          { t: "GarageBand com olhar de QA: encontro de hoje (02/12/2026); ainda sem gravação" },
+          {
+            t: "GarageBand com olhar de QA: introdução à área de Produção Musical com IA e Visão de QA para 2027; gravação publicada",
+            linkText: "Ver a gravação da sessão introdutória sobre GarageBand",
+          },
           { t: "Parcerias com empresas: confirmar quais foram formalizadas" },
         ],
       },

@@ -325,7 +325,7 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
         'Testes mobile abordados somente como validação de responsividade',
         'Primeiro case de comunidade atendida: site QA Guardiões e prática de QA no protótipo/playground',
         'Salesforce: aula de 18/11/2026 concluída; gravação publicada no YouTube',
-        'GarageBand com olhar de QA: encontro de hoje (02/12/2026); ainda sem gravação',
+        'GarageBand com olhar de QA: introdução à trilha de Produção Musical com IA e Visão de QA para 2027; gravação publicada',
         'Conteúdo de SQL previsto para 2027',
       ]) await expect(secao).toContainText(texto);
       const salesforce = secao.locator('li')
@@ -334,8 +334,10 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
       await expect(salesforce.getByRole('link', { name: /Assistir ao vídeo do encontro 18/ }))
         .toHaveAttribute('href', 'https://www.youtube.com/watch?v=4v3jSs8f6mA');
       const garageBand = secao.locator('li')
-        .filter({ hasText: 'GarageBand com olhar de QA: encontro de hoje' });
-      await expect(garageBand.locator('[data-estado]')).toHaveAttribute('data-estado', 'inProgress');
+        .filter({ hasText: 'GarageBand com olhar de QA: introdução à trilha' });
+      await expect(garageBand.locator('[data-estado]')).toHaveAttribute('data-estado', 'done');
+      await expect(garageBand.getByRole('link', { name: /Assistir à gravação da aula introdutória/ }))
+        .toHaveAttribute('href', 'https://www.youtube.com/watch?v=B20WlBMfR9k');
       const certificado = secao.locator('li').filter({ hasText: 'Certificado final: nenhum aluno concluiu até agora' });
       await expect(certificado).toContainText('Quem concluir o desafio receberá certificado emitido pelo instrutor');
       await expect(certificado).toContainText('três repositórios públicos em uma semana');
@@ -371,7 +373,7 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
         { item: 'Primeira turma de 2026 iniciada', estado: 'done', rotulo: 'concluído' },
         { item: 'Primeiro case de comunidade atendida: site QA Guardiões', estado: 'done', rotulo: 'concluído' },
         { item: 'Salesforce: aula de 18/11/2026 concluída', estado: 'done', rotulo: 'concluído' },
-        { item: 'GarageBand com olhar de QA: encontro de hoje (02/12/2026)', estado: 'inProgress', rotulo: 'em acompanhamento' },
+        { item: 'GarageBand com olhar de QA: introdução à trilha', estado: 'done', rotulo: 'concluído' },
         { item: 'Certificado final: nenhum aluno concluiu até agora', estado: 'pending', rotulo: 'pendente' },
         { item: 'Meta de 30 formados: confirmar o total de concluintes ao fechar o ano', estado: 'review', rotulo: 'a confirmar' },
       ];
@@ -386,7 +388,7 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
         desenhos[estado.estado] = await simbolo.locator('svg').innerHTML();
         await expect(item.locator('.gp-sr-only').last()).toHaveText(` (${estado.rotulo})`);
       }
-      expect(new Set(Object.values(desenhos)).size).toBe(4);
+      expect(new Set(Object.values(desenhos)).size).toBe(3);
     }),
   ]);
 });

@@ -525,7 +525,10 @@ export default {
             t: "Salesforce: Nov 18, 2026 class completed; recording published on YouTube",
             linkText: "Watch the session 18 video",
           },
-          { t: "GarageBand through a QA lens: today's session (Dec 2, 2026); no recording yet" },
+          {
+            t: "GarageBand through a QA lens: introduction to the 2027 Music Production with AI and QA track; recording published",
+            linkText: "Watch the GarageBand introductory session",
+          },
           { t: "Company partnerships: confirm which ones were formalized" },
         ],
       },

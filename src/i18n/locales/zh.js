@@ -528,7 +528,10 @@ export default {
             t: "Salesforce：2026 年 11 月 18 日的课程已完成，录像已发布到 YouTube",
             linkText: "观看第 18 次课的视频",
           },
-          { t: "以 QA 视角玩转 GarageBand：今天（2026 年 12 月 2 日）的课程，暂无录像" },
+          {
+            t: "以 QA 视角介绍 GarageBand：介绍计划于 2027 年开设的 AI 音乐制作与 QA 学习路径；课程录像已发布",
+            linkText: "观看 GarageBand 入门课程录像",
+          },
           { t: "企业合作：确认哪些合作已正式达成" },
         ],
       },

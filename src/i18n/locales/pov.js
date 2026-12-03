@@ -533,7 +533,10 @@ export default {
             t: "Salesforce: aula di 18/11/2026 findadu; gravason publicada na YouTube",
             linkText: "odja ao vidiu di enkuentru 18",
           },
-          { t: "GarageBand ku olhar di QA: enkuentru di oje (02/12/2026); ainda sen gravason" },
+          {
+            t: "GarageBand ku olhar di QA: introduson di kaminhu di Produson Musical ku IA i QA pa 2027; gravason publikadu",
+            linkText: "Odja gravason di aula introdutória di GarageBand",
+          },
           { t: "Parcerias ku empresas: confirmar quais foram formalizadas" },
         ],
       },

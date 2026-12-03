@@ -198,7 +198,7 @@ export const MILESTONES = [
         link: LINKEDIN_URL,
       },
       { status: "done", link: "https://www.youtube.com/watch?v=4v3jSs8f6mA" },
-      { status: "inProgress" },
+      { status: "done", link: "https://www.youtube.com/watch?v=B20WlBMfR9k" },
       { status: "review" },
     ],
   },
