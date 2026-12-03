@@ -256,6 +256,13 @@ export default {
         "Introduson prátika ao CRM, à arquitetura di dadus, à validason di campos i ao planeamentu di testes. i enkuentru também registra i uso di Claude pa estruturar un exemplo di CRM i Apex.",
       topics: ["Salesforce", "QA", "Claude", "Apex", "Testes funsional"],
     },
+    "19": {
+      title: "Upgrades na site i na FreeAvalia 360 + Produson Musical ku IA i Vison di QA",
+      aulas: "Projetu prátiku · Produson Musical",
+      resumo:
+        "Atualizasons na site di projetu i na aplikason FreeAvalia 360, siguidu di introduson na trilha Garapuvu SoundLab: fundamentos di produkson musical na GarageBand, IA responsavel i vizon di QA.",
+      topics: ["GarageBand", "Produson Musical", "IA", "QA", "FreeAvalia 360"],
+    },
   },
 
   // chavi = slug di modulu (i mesmu di MODULES na componente).

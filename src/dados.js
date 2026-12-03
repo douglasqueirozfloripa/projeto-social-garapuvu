@@ -25,6 +25,7 @@ export const ENCONTROS = [
   { numero: "15", id: "RWTdtFoKk30", minutos: 66 },
   { numero: "17", id: "tNJ1pnhPU-A", minutos: 102 },
   { numero: "18", id: "4v3jSs8f6mA", minutos: 143 },
+  { numero: "19", id: "B20WlBMfR9k", minutos: 116 },
 ];
 
 // Títulos, rótulos e aulas de cada módulo ficam em locales/*.js → `modulos[slug]`.
@@ -66,6 +67,7 @@ export const MEETING_RECORDS = {
   "15": registroEncontro("15", "2026-10-14", "2026-10-15", "RWTdtFoKk30", "1DotydamHtd3bYGLYJec3pCzV73WiwxVi8j8breiWcN4"),
   "17": registroEncontro("17", "2026-10-28", "2026-10-29", "tNJ1pnhPU-A", "1qiYHfPTj2uuJPyR6H5fJMu26m3G-NJW6Nj8hGitPM2c"),
   "18": registroEncontro("18", "2026-11-18", "2026-11-19", "4v3jSs8f6mA", "11XbG7UqW_YQUYTvKw5EGXTNdWn78Uyqie10DzPE8niQ"),
+  "19": registroEncontro("19", "2026-12-02", "2026-12-03", "B20WlBMfR9k"),
 };
 
 // Textos dos cases (título, projeto, resumo, tópicos e rótulos dos materiais)

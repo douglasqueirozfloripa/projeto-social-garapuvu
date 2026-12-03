@@ -251,6 +251,13 @@ export default {
         "Introducción práctica al CRM, a la arquitectura de datos, a la validación de campos y a la planificación de pruebas. La sesión también registra el uso de Claude para estructurar un ejemplo de CRM y de Apex.",
       topics: ["Salesforce", "QA", "Claude", "Apex", "Pruebas funcionales"],
     },
+    "19": {
+      title: "Mejoras del sitio y FreeAvalia 360 + Producción Musical con IA y Visión de QA",
+      aulas: "Proyecto práctico · Producción Musical",
+      resumo:
+        "Actualizaciones del sitio del proyecto y de la aplicación FreeAvalia 360, seguidas de una introducción a la ruta Garapuvu SoundLab: fundamentos de producción musical en GarageBand, IA responsable y visión de QA.",
+      topics: ["GarageBand", "Producción Musical", "IA", "QA", "FreeAvalia 360"],
+    },
   },
 
   // Chave = slug do módulo (o mesmo de MODULES no componente).

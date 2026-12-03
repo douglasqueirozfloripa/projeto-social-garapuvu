@@ -253,6 +253,13 @@ export default {
         "CRM, डेटा आर्किटेक्चर, फ़ील्ड वैलिडेशन और टेस्ट प्लानिंग का व्यावहारिक परिचय। इस सत्र में यह भी दर्ज है कि CRM और Apex का एक उदाहरण तैयार करने के लिए Claude का इस्तेमाल कैसे किया गया।",
       topics: ["Salesforce", "QA", "Claude", "Apex", "फ़ंक्शनल टेस्टिंग"],
     },
+    "19": {
+      title: "प्रोजेक्ट वेबसाइट और FreeAvalia 360 में अपग्रेड + AI के साथ म्यूज़िक प्रोडक्शन और QA",
+      aulas: "हैंड्स-ऑन प्रोजेक्ट · म्यूज़िक प्रोडक्शन",
+      resumo:
+        "प्रोजेक्ट वेबसाइट और FreeAvalia 360 ऐप के अपडेट्स, इसके बाद Garapuvu SoundLab ट्रैक का परिचय: GarageBand में म्यूज़िक प्रोडक्शन की बुनियाद, ज़िम्मेदार AI और QA का नज़रिया।",
+      topics: ["GarageBand", "म्यूज़िक प्रोडक्शन", "AI", "QA", "FreeAvalia 360"],
+    },
   },
 
   // Chave = slug do módulo (o mesmo de MODULES no componente).

@@ -251,6 +251,13 @@ export default {
         "CRM 实践入门，涵盖数据架构、字段验证和测试规划。这节课还记录了如何借助 Claude 搭建一个 CRM 和 Apex 示例。",
       topics: ["Salesforce", "QA", "Claude", "Apex", "功能测试"],
     },
+    "19": {
+      title: "项目网站与 FreeAvalia 360 升级 + AI 音乐制作与 QA",
+      aulas: "项目实践 · 音乐制作",
+      resumo:
+        "介绍项目网站与 FreeAvalia 360 应用的更新，随后展示 Garapuvu SoundLab 学习路径：GarageBand 制作基础、负责任的 AI 和 QA 视角。",
+      topics: ["GarageBand", "音乐制作", "AI", "QA", "FreeAvalia 360"],
+    },
   },
 
   // Chave = slug do módulo (o mesmo de MODULES no componente).

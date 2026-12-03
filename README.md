@@ -192,6 +192,8 @@ e das informações fornecidas pela coordenação:
   únicos, concluintes ou certificados.
 - **Concluído:** introdução ao Salesforce no encontro de 18/11/2026; vídeo publicado em 19/11:
   [assistir à gravação](https://www.youtube.com/watch?v=4v3jSs8f6mA).
+- **Concluído:** encontro 19 em 02/12/2026, com upgrades do site e do FreeAvalia 360 e introdução à
+  Produção Musical com IA e Visão de QA; [assistir à gravação](https://www.youtube.com/watch?v=B20WlBMfR9k).
 - **Concluído:** encontro introdutório de GarageBand com olhar de QA e apresentação da trilha de Produção Musical com IA e Visão de QA para 2027; [gravação publicada no YouTube](https://www.youtube.com/watch?v=B20WlBMfR9k).
 - **Planejado para 2027:** conteúdo de SQL.
 - **Pendente:** nenhum aluno concluiu o desafio do certificado até agora. Quem concluir receberá
