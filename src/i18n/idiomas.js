@@ -14,6 +14,9 @@ export const CHAVE_LOCAL_PEDIDO = "gp_lang_geo";
 // país cuja bandeira aparece no seletor.
 export const IDIOMAS = [
   { codigo: "pt", bcp47: "pt-BR", nome: "Português", bandeira: "br", pais: "Brasil" },
+  { codigo: "pt-gw", bcp47: "pt-GW", nome: "Português da Guiné-Bissau", bandeira: "gw", pais: "Guiné-Bissau" },
+  { codigo: "pov", bcp47: "pov-GW", nome: "Kriol di Guiné", bandeira: "gw", pais: "Guiné-Bissau" },
+  { codigo: "pt-pt", bcp47: "pt-PT", nome: "Português de Portugal", bandeira: "pt", pais: "Portugal" },
   { codigo: "en", bcp47: "en-US", nome: "English", bandeira: "us", pais: "Estados Unidos" },
   { codigo: "es", bcp47: "es", nome: "Español", bandeira: "es", pais: "Espanha" },
   { codigo: "zh", bcp47: "zh-CN", nome: "中文", bandeira: "cn", pais: "China" },
@@ -33,7 +36,15 @@ export function idiomaValido(codigo) {
 // País (ISO 3166-1 alfa-2) → idioma do site. Países fora da lista caem no inglês,
 // que é a língua franca mais provável para quem não fala nenhuma das outras.
 const PAISES = {
-  pt: ["BR", "PT", "AO", "MZ", "CV", "GW", "ST", "TL"],
+  "pt-gw": ["GW"],
+  "pt-pt": ["PT"],
+  pt: ["BR", "AO", "MZ", "CV", "ST", "TL"],
+  en: [
+    "DZ", "BJ", "BW", "BF", "BI", "CM", "TD", "KM", "CG", "CD", "CI", "DJ",
+    "EG", "ER", "SZ", "ET", "GA", "GM", "GH", "GN", "KE", "LS", "LR", "LY",
+    "MG", "MW", "ML", "MR", "MU", "MA", "NA", "NE", "NG", "RW", "SC", "SL",
+    "SO", "ZA", "SS", "SD", "TZ", "TG", "TN", "UG", "ZM", "ZW",
+  ],
   es: [
     "ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN",
     "PY", "SV", "NI", "CR", "PA", "UY", "PR", "GQ",
@@ -58,7 +69,11 @@ export function idiomaDoNavegador(linguas) {
   const lista = Array.isArray(linguas) ? linguas : [linguas];
   for (const lingua of lista) {
     if (typeof lingua !== "string") continue;
-    const base = lingua.trim().toLowerCase().split(/[-_]/)[0];
+    const normalizada = lingua.trim().toLowerCase().replace(/_/g, "-");
+    if (normalizada === "pt-gw" || normalizada.startsWith("pt-gw-")) return "pt-gw";
+    if (normalizada === "pov-gw" || normalizada.startsWith("pov-")) return "pov";
+    if (normalizada === "pt-pt" || normalizada.startsWith("pt-pt-")) return "pt-pt";
+    const base = normalizada.split("-")[0];
     if (idiomaValido(base)) return base;
   }
   return null;

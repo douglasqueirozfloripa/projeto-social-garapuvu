@@ -4,6 +4,9 @@ import en from "./locales/en.js";
 import es from "./locales/es.js";
 import zh from "./locales/zh.js";
 import hi from "./locales/hi.js";
+import ptGw from "./locales/pt-gw.js";
+import pov from "./locales/pov.js";
+import ptPt from "./locales/pt-pt.js";
 import {
   CHAVE_IDIOMA,
   CHAVE_LOCAL_PEDIDO,
@@ -15,7 +18,7 @@ import {
 } from "./idiomas.js";
 import { formatarData } from "./formatar.js";
 
-export const TEXTOS = { pt, en, es, zh, hi };
+export const TEXTOS = { pt, "pt-gw": ptGw, pov, "pt-pt": ptPt, en, es, zh, hi };
 
 const IdiomaContext = createContext(null);
 

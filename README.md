@@ -10,7 +10,7 @@ Produção Musical com QA e Salesforce com QA.
 
 - **Instrutor:** Douglas Queiroz — CTFL
 - **Landing page:** [projeto-garapuvu](https://projeto-garapuvu.web.app) (Firebase Hosting), em
-  **português, inglês, espanhol, chinês e hindi**
+  **português (Brasil e Guiné-Bissau), criolo da Guiné-Bissau, português de Portugal, inglês, espanhol, chinês e hindi**
 - **Instagram:** [@projetogarapuvu](https://www.instagram.com/projetogarapuvu/)
 
 **389 testes automatizados** distribuídos em 5 projetos: os 209 dos quatro projetos de código e

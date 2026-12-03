@@ -59,7 +59,7 @@ export default {
     titulo: "Aprende tecnología gratis, con {destaque}.",
     tituloDestaque: "apoyo y práctica",
     texto:
-      "Desde 2020, el Proyecto Garapuvu ofrece clases y actividades de programación, desarrollo y pruebas de software, además de temas como Inteligencia Artificial y Data Science. Las clases están abiertas a todas las personas interesadas en aprender.",
+      "Desde 2020, el Proyecto Garapuvu ofrece clases y actividades de programación, desarrollo y pruebas de software, además de temas como Inteligencia Artificial y Data Science. Las clases y los videos están en portugués de Brasil (PT-BR) y abiertos a todas las personas interesadas en aprender.",
     participar: "Quiero participar en el próximo grupo",
     conteudo: "Conoce los cursos",
     video: "Video de presentación del Proyecto Social Garapuvu",

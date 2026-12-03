@@ -15,6 +15,21 @@ function estrela(cx, cy, r, rotacao = 0) {
 }
 
 const DESENHOS = {
+  gw: (
+    <>
+      <rect width="30" height="20" fill="#CE1126" />
+      <rect y="10" width="30" height="10" fill="#FCD116" />
+      <rect width="10" height="20" fill="#008000" />
+      <polygon points={estrela(15, 10, 4)} fill="#000" />
+    </>
+  ),
+  pt: (
+    <>
+      <rect width="30" height="20" fill="#FF0000" />
+      <rect width="12" height="20" fill="#006600" />
+      <circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" strokeWidth="0.4" />
+    </>
+  ),
   br: (
     <>
       <rect width="30" height="20" fill="#009C3B" />
