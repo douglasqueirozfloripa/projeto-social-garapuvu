@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { track } from "./firebase.js";
 import useVisitorCount from "./useVisitorCount.js";
 import heroBg from "./assets/hero-arvore-neural.svg";
@@ -870,6 +870,7 @@ function ThemeToggle({ theme, onToggle }) {
   return (
     <button
       type="button"
+      className="gp-tema-botao"
       onClick={onToggle}
       aria-label={rotulo}
       title={rotulo}
@@ -918,14 +919,43 @@ function ThemeToggle({ theme, onToggle }) {
 // lista dos cinco idiomas (bandeira + nome no próprio idioma) e a opção de
 // detectar pelo local. Padrão "disclosure" da WAI-ARIA: Esc fecha e devolve o
 // foco ao botão; ↑/↓ andam entre as opções.
+const MENU_IDIOMAS_LARGURA = 250;
+const MENU_IDIOMAS_FOLGA = 14; // distância mínima do menu às bordas da tela (px)
+
 function SeletorIdioma() {
   const { idioma, t, definirIdioma, detectarPorLocal, detectando } = useIdioma();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef(null);
   const botao = useRef(null);
   const atual = dadosDoIdioma(idioma);
+  // Deslocamento horizontal do menu (px, relativo à raiz) e sua largura,
+  // medidos ao abrir — ver o useLayoutEffect abaixo.
+  const [posicao, setPosicao] = useState(null);
 
   const opcoes = () => Array.from(raiz.current?.querySelectorAll("[data-opcao-idioma]") ?? []);
+
+  // O menu prefere alinhar a borda direita à do botão. No celular a barra do
+  // topo quebra em duas linhas e o botão fica perto da borda esquerda: um menu
+  // de 250 px ancorado à direita sairia pela esquerda da tela (cortado pelo
+  // overflow-x hidden da página). Então, ao abrir, mede-se onde o botão está e
+  // o menu é deslocado para caber na tela, com folga de cada lado; em telas
+  // mais estreitas que isso ele encolhe. Layout effect: a posição entra antes
+  // da pintura, sem o menu "pular". Recalcula ao girar o aparelho.
+  useLayoutEffect(() => {
+    if (!aberto) return;
+    const medir = () => {
+      const caixa = raiz.current?.getBoundingClientRect();
+      if (!caixa) return;
+      const tela = document.documentElement.clientWidth;
+      const largura = Math.min(MENU_IDIOMAS_LARGURA, tela - MENU_IDIOMAS_FOLGA * 2);
+      const ideal = caixa.right - largura;
+      const esquerda = Math.min(Math.max(ideal, MENU_IDIOMAS_FOLGA), tela - MENU_IDIOMAS_FOLGA - largura);
+      setPosicao({ left: esquerda - caixa.left, width: largura });
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [aberto]);
 
   // Ao abrir, o foco vai para o idioma atual.
   useEffect(() => {
@@ -998,7 +1028,9 @@ function SeletorIdioma() {
         hidden={!aberto}
         className="gp-idioma-menu"
         style={{
-          position: "absolute", right: 0, top: "calc(100% + 8px)", zIndex: 20, width: 250,
+          position: "absolute", top: "calc(100% + 8px)", zIndex: 20,
+          left: posicao ? posicao.left : "auto", right: posicao ? "auto" : 0,
+          width: posicao ? posicao.width : MENU_IDIOMAS_LARGURA,
           padding: 8, borderRadius: 14, background: COLORS.surface, color: COLORS.text,
           boxShadow: "0 18px 40px rgba(0,0,0,.35)", border: `1px solid ${COLORS.border}`,
         }}
@@ -1244,6 +1276,11 @@ function GarapuvuLanding() {
         /* ── Celular ── */
         @media (max-width: 760px) {
           .gp-wrap { padding: 0 18px; }
+          /* Barra do topo: quando turma, idioma e tema quebram para a 2ª linha,
+             ficam à direita (o space-between os deixaria colados à esquerda) e,
+             se ainda não couberem, quebram entre si em vez de espremer o texto. */
+          .gp-topo-acoes { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 10px 12px !important; }
+          .gp-turma { white-space: nowrap; }
           .gp-grid2 { grid-template-columns: 1fr !important; }
           .gp-grid3 { grid-template-columns: 1fr !important; }
           .gp-pratica-grid { grid-template-columns: 1fr; }
@@ -1257,10 +1294,23 @@ function GarapuvuLanding() {
           .gp-lesson { grid-template-columns: 26px 1fr; gap: 10px; }
         }
 
+        /* ── Celular: a barra do topo vira duas linhas — marca e visitas em
+           cima; "Turma 2026" à esquerda e os botões de idioma e tema à direita. ── */
+        @media (max-width: 640px) {
+          .gp-topo-acoes { flex-basis: 100%; }
+          .gp-turma { margin-right: auto; }
+        }
+
         /* ── Celular estreito: o número da aula vai para cima do título e o
            texto da aula ocupa a largura toda do cartão. ── */
         @media (max-width: 480px) {
           .gp-wrap { padding: 0 14px; }
+          /* Controles do topo mais compactos, para turma, idioma e tema caberem
+             numa linha só em telas de 360 px. */
+          .gp-topo-acoes { gap: 10px !important; }
+          .gp-turma { font-size: 11.5px; letter-spacing: .14em; }
+          .gp-idioma-botao { padding: 0 10px !important; gap: 6px !important; }
+          .gp-tema-botao { padding: 0 12px 0 10px !important; gap: 6px !important; letter-spacing: .08em !important; }
           .gp-modpainel { padding: 18px 16px !important; border-radius: 14px; }
           .gp-lesson { grid-template-columns: 1fr; gap: 2px; padding: 14px 0; }
           .gp-lesson .gp-num { font-size: 13px; letter-spacing: .04em; }
@@ -1311,14 +1361,14 @@ function GarapuvuLanding() {
             background: `linear-gradient(to top, ${COLORS.band} 0%, transparent 28%)` }} />
           <div className="gp-wrap" style={{ position: "relative", paddingTop: 40, paddingBottom: 64 }}>
             {/* Barra do topo: marca, visitas e tema. Não é <nav> — não tem links. */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 70, gap: 12, flexWrap: "wrap" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
+            <div className="gp-topo" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 70, gap: 12, flexWrap: "wrap" }}>
+              <span className="gp-topo-marca" style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
                 <span className="gp-display" style={{ fontWeight: 900, fontSize: 22 }}>
                   Garapuvu<span style={{ color: COLORS.bloom }}>.</span>
                 </span>
                 <VisitorCount />
               </span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+              <span className="gp-topo-acoes" style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
                 <span className="gp-eyebrow gp-turma" style={{ color: COLORS.mist }}>{t.hero.turma}</span>
                 <SeletorIdioma />
                 <ThemeToggle theme={theme} onToggle={alternarTema} />
