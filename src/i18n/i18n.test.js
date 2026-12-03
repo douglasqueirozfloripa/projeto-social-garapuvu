@@ -14,6 +14,9 @@ import en from "./locales/en.js";
 import es from "./locales/es.js";
 import zh from "./locales/zh.js";
 import hi from "./locales/hi.js";
+import ptGw from "./locales/pt-gw.js";
+import ptPt from "./locales/pt-pt.js";
+import pov from "./locales/pov.js";
 import {
   CODIGOS,
   IDIOMAS,
@@ -26,7 +29,9 @@ import {
 import { duracaoCurta, duracaoExtenso, formatar, formatarData, plural } from "./formatar.js";
 import { ENCONTROS, MILESTONES, MODULES, PRACTICE_CASES, STATS } from "../dados.js";
 
-const TRADUCOES = { en, es, zh, hi };
+const TRADUCOES = { "pt-gw": ptGw, "pt-pt": ptPt, pov, en, es, zh, hi };
+const TRADUCOES_FORANEAS = { en, es, zh, hi };
+const TRADUCOES_NAO_PORTUGUESAS = { ...TRADUCOES_FORANEAS, pov };
 const TODOS = { pt, ...TRADUCOES };
 
 // ─── utilitários ────────────────────────────────────────────────────────────
@@ -153,7 +158,7 @@ describe("todo conteúdo da página tem texto em todos os idiomas", () => {
 // ─── nada esquecido em português ────────────────────────────────────────────
 
 describe("nada ficou sem traduzir", () => {
-  it.each(Object.keys(TRADUCOES))("%s não repete frases longas do português", (codigo) => {
+  it.each(Object.keys(TRADUCOES_NAO_PORTUGUESAS))("%s não repete frases longas do português", (codigo) => {
     const iguais = frases(pt)
       // Só conta o que sobra sem nomes próprios e termos técnicos: "LinkedIn de
       // Abner Matheus de Andrade" é igual em espanhol e está certo.
@@ -167,8 +172,8 @@ describe("nada ficou sem traduzir", () => {
     expect(iguais).toEqual([]);
   });
 
-  it.each(Object.keys(TRADUCOES))("%s não tem marcas do português fora dos nomes próprios", (codigo) => {
-    const suspeitas = frases(TRADUCOES[codigo])
+  it.each(Object.keys(TRADUCOES_FORANEAS))("%s não tem marcas do português fora dos nomes próprios", (codigo) => {
+    const suspeitas = frases(TRADUCOES_FORANEAS[codigo])
       .filter(([, s]) => /[çãõ]|\bnão\b|\bvocê\b|\bencontros?\b|\baulas?\b/i.test(semNomesProprios(s)))
       .map(([c, s]) => `${c}: ${s}`);
     expect(suspeitas).toEqual([]);
@@ -248,15 +253,34 @@ describe("convenções de escrita de cada idioma", () => {
     expect(ruins).toEqual([]);
   });
 
-  it.each(Object.keys(TRADUCOES))("%s informa o fuso horário das aulas", (codigo) => {
+  it("português de Portugal usa vocabulário europeu em vez de PT-BR", () => {
+    const texto = frases(ptPt).map(([, s]) => s).join(" ");
+    expect(texto).not.toMatch(/\b(e-mails conectados|Meu primeiro app|bugs funcionais|Pular o vídeo)\b/i);
+    expect(ptPt.hero.participar).toBe("Quero participar na próxima edição");
+    expect(ptPt.comoFunciona.itens[2][1]).toContain("ligação à Internet");
+  });
+
+  it.each(Object.keys(TRADUCOES_FORANEAS))("%s informa o fuso horário das aulas", (codigo) => {
     const horario = TRADUCOES[codigo].comoFunciona.itens[0][1];
     expect(horario).toMatch(/UTC\s?[−-]\s?3/);
   });
 
   it.each(Object.keys(TRADUCOES))("%s avisa que as aulas são em português", (codigo) => {
     const aviso = TRADUCOES[codigo].idioma.avisoAulas;
-    const palavra = { en: /Portuguese/, es: /portugués/i, zh: /葡萄牙语/, hi: /पुर्तगाली/ }[codigo];
+    const palavra = {
+      "pt-gw": /português do Brasil/i,
+      "pt-pt": /português do Brasil/i,
+      pov: /portug[eê]s di Brasil/i,
+      en: /Brazilian Portuguese/i,
+      es: /portugués de Brasil/i,
+      zh: /巴西葡萄牙语/,
+      hi: /ब्राज़ीलियाई पुर्तगाली/,
+    }[codigo];
     expect(aviso).toMatch(palavra);
+  });
+
+  it("o aviso do português do Brasil identifica claramente aulas ao vivo e vídeos", () => {
+    expect(pt.idioma.avisoAulas).toBe("As aulas ao vivo e os vídeos são em português do Brasil.");
   });
 
   it.each(Object.keys(TODOS))("%s: frases não passam de 60 palavras (leitura confortável)", (codigo) => {
@@ -323,13 +347,14 @@ describe("formatação de frases, datas e durações", () => {
 // ─── detecção do idioma ─────────────────────────────────────────────────────
 
 describe("detecção do idioma", () => {
-  it("lista os cinco idiomas com bandeira", () => {
-    expect(CODIGOS).toEqual(["pt", "en", "es", "zh", "hi"]);
-    expect(IDIOMAS.map((i) => i.bandeira)).toEqual(["br", "us", "es", "cn", "in"]);
+  it("lista os oito idiomas com bandeira", () => {
+    expect(CODIGOS).toEqual(["pt", "pt-gw", "pov", "pt-pt", "en", "es", "zh", "hi"]);
+    expect(IDIOMAS.map((i) => i.bandeira)).toEqual(["br", "gw", "gw", "pt", "us", "es", "cn", "in"]);
   });
 
   it.each([
-    [["pt-BR"], "pt"], [["pt-PT"], "pt"], [["en-GB", "pt-BR"], "en"], [["es-419"], "es"],
+    [["pt-BR"], "pt"], [["pt-GW"], "pt-gw"], [["pov-GW"], "pov"], [["pt-PT"], "pt-pt"],
+    [["en-GB", "pt-BR"], "en"], [["es-419"], "es"],
     [["es-MX"], "es"], [["zh-TW"], "zh"], [["zh-Hans-CN"], "zh"], [["hi-IN"], "hi"],
     [["fr-FR", "es-ES"], "es"], [["fr-FR"], null], [[], null], [[undefined], null],
   ])("idioma do navegador %j → %s", (linguas, esperado) => {
@@ -337,7 +362,7 @@ describe("detecção do idioma", () => {
   });
 
   it.each([
-    ["BR", "pt"], ["PT", "pt"], ["AO", "pt"], ["us", "en"], ["GB", "en"], ["ES", "es"],
+    ["BR", "pt"], ["PT", "pt-pt"], ["GW", "pt-gw"], ["AO", "pt"], ["US", "en"], ["GB", "en"], ["ES", "es"],
     ["MX", "es"], ["AR", "es"], ["CN", "zh"], ["TW", "zh"], ["IN", "hi"], ["FR", "en"],
     ["", null], ["BRA", null], [null, null],
   ])("país %s → %s", (pais, esperado) => {

@@ -916,7 +916,7 @@ function ThemeToggle({ theme, onToggle }) {
 }
 
 // Seletor de idioma no topo: um botão com a bandeira do idioma atual abre a
-// lista dos cinco idiomas (bandeira + nome no próprio idioma) e a opção de
+// lista dos idiomas disponíveis (bandeira + nome no próprio idioma) e a opção de
 // detectar pelo local. Padrão "disclosure" da WAI-ARIA: Esc fecha e devolve o
 // foco ao botão; ↑/↓ andam entre as opções.
 const MENU_IDIOMAS_LARGURA = 250;

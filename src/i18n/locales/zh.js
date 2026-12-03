@@ -59,7 +59,7 @@ export default {
     titulo: "免费学技术，{destaque}。",
     tituloDestaque: "有支持，有实践",
     texto:
-      "自 2020 年起，Garapuvu 项目开设编程、软件开发和软件测试的课程与活动，还涵盖人工智能和数据科学等主题。课程向所有想学习的人开放。",
+      "自 2020 年起，Garapuvu 项目开设编程、软件开发和软件测试的课程与活动，还涵盖人工智能和数据科学等主题。直播课程和视频使用巴西葡萄牙语（PT-BR），向所有想学习的人开放。",
     participar: "我要参加下一期",
     conteudo: "了解课程",
     video: "Garapuvu 公益项目介绍视频",

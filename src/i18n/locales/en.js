@@ -56,7 +56,7 @@ export default {
     titulo: "Learn tech for free, with {destaque}.",
     tituloDestaque: "support and practice",
     texto:
-      "Since 2020, Projeto Garapuvu has offered classes and activities in programming, software development and software testing, plus topics like Artificial Intelligence and Data Science. Classes are open to anyone who wants to learn.",
+      "Since 2020, Projeto Garapuvu has offered classes and activities in programming, software development and software testing, plus topics like Artificial Intelligence and Data Science. The classes and videos are in Brazilian Portuguese (PT-BR) and are open to anyone who wants to learn.",
     participar: "Join the next class",
     conteudo: "Explore the courses",
     video: "Garapuvu Social Project intro video",
