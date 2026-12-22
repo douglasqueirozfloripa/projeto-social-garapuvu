@@ -212,6 +212,20 @@ describe('iniciarGravacao', () => {
     expect(controle.instancia.state).toBe('inactive');
   });
 
+  test('fim do compartilhamento depois de parar() não para o gravador de novo', async () => {
+    const trilha = criarTrilha();
+    navigator.mediaDevices.getDisplayMedia.mockResolvedValue(criarStream(trilha));
+    const controle = instalarMediaRecorder();
+
+    const gravacao = await iniciarGravacao();
+    const stop = jest.spyOn(controle.instancia, 'stop');
+    gravacao.parar();
+    trilha.disparar('ended'); // o navegador avisa o fim só depois
+
+    await gravacao.finalizado;
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
   test('chamar parar() duas vezes não quebra', async () => {
     navigator.mediaDevices.getDisplayMedia.mockResolvedValue(criarStream());
     instalarMediaRecorder();

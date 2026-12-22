@@ -1,7 +1,7 @@
 // Testes UNITÁRIOS do módulo de feature flags (base da pirâmide).
 // Funções puras de estado — sem Express, sem rede.
 // TAG: @unitario
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { listarFlags, flagAtiva, flagExiste, definirFlag, resetFlags } from "./flags.js";
 
 beforeEach(() => resetFlags());
@@ -48,5 +48,23 @@ describe("@unitario flags: ligar/desligar", () => {
     expect(flagAtiva("modo_manutencao")).toBe(true);
     resetFlags();
     expect(flagAtiva("modo_manutencao")).toBe(false);
+  });
+});
+
+describe("@unitario flags: sobrescrita por variável de ambiente", () => {
+  afterEach(() => { vi.unstubAllEnvs(); resetFlags(); });
+
+  it("FLAG_<NOME>=true liga uma flag que vem desligada por padrão", () => {
+    vi.stubEnv("FLAG_MODO_MANUTENCAO", "true");
+    resetFlags();
+    expect(flagAtiva("modo_manutencao")).toBe(true);
+  });
+  it("FLAG_<NOME> com qualquer valor diferente de \"true\" desliga a flag", () => {
+    vi.stubEnv("FLAG_NOTIFICACAO_EMAIL", "false");
+    resetFlags();
+    expect(flagAtiva("notificacao_email")).toBe(false);
+    vi.stubEnv("FLAG_NOTIFICACAO_EMAIL", "sim");
+    resetFlags();
+    expect(flagAtiva("notificacao_email")).toBe(false);
   });
 });

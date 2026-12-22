@@ -282,8 +282,7 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
   // ---- roda do mouse (listener próprio: o onWheel do React é passivo e não deixa
   //      cancelar a rolagem da página) ----
   useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return undefined;
+    const svg = svgRef.current; // o <svg> é sempre renderizado: existe já na montagem
     const roda = (e) => { e.preventDefault(); zoomNoPonto(e.deltaY < 0 ? 1.2 : 1 / 1.2, pontoDaTela(e)); };
     svg.addEventListener("wheel", roda, { passive: false });
     return () => svg.removeEventListener("wheel", roda);
@@ -350,7 +349,6 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
   }
 
   function escolherCidade(id) {
-    if (!id) { verBrasil(); return; }
     if (id === cidade) { escolherEstado(uf); return; } // 2º clique: volta para o estado
     const c = CIDADE_POR_ID[id];
     setCidade(id); setUf(c.uf);
@@ -417,7 +415,7 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
             onClick={() => escolherArea(a.id)}
           >
             <span aria-hidden="true">{a.emoji}</span> {a.rotulo}
-            <span className="chip-total">{numeroBR(contagemAreas[a.id] ?? 0)}</span>
+            <span className="chip-total">{numeroBR(contagemAreas[a.id]) /* contarPorArea traz todas as chaves */}</span>
           </button>
         ))}
       </div>

@@ -89,7 +89,7 @@ export default function Dashboard({ user, aoNavegar }) {
               <dt>Sua reputação 360</dt>
               <dd>
                 <span className="numero-valor">
-                  {reputacao ? reputacao.media : 0}
+                  {reputacao.media /* chega junto com os contratos */}
                   <span className="unidade"> / 5</span>
                 </span>
                 <Estrelas valor={reputacao?.media || 0} somenteLeitura />

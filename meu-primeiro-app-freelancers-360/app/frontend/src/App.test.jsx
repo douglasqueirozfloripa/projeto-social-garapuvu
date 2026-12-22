@@ -36,14 +36,23 @@ vi.mock("./pages/Dashboard.jsx", () => ({
 }));
 vi.mock("./pages/Projetos.jsx", () => ({ default: () => <div>projetos-mock</div> }));
 vi.mock("./pages/Perfil.jsx", () => ({ default: () => <div>perfil-mock</div> }));
+vi.mock("./pages/MapaVagas.jsx", () => ({ default: () => <div>vagas-mock</div> }));
+vi.mock("./pages/Flags.jsx", () => ({ default: () => <div>flags-mock</div> }));
 // api.js mockado: o logout avisa o servidor (api.logout) antes de limpar a sessão.
-vi.mock("./api.js", () => ({ api: { logout: vi.fn().mockResolvedValue({ ok: true }) } }));
+// listarFlags alimenta o useFlags (flag novo_dashboard); por padrão, nenhuma ligada.
+vi.mock("./api.js", () => ({ api: { logout: vi.fn(), listarFlags: vi.fn() } }));
 import { api } from "./api.js";
 
 import App from "./App.jsx";
 
 const CHAVE = "freelavalia_user";
-beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); api.logout.mockResolvedValue({ ok: true }); });
+beforeEach(() => {
+  localStorage.clear(); vi.clearAllMocks(); vi.restoreAllMocks();
+  api.logout.mockResolvedValue({ ok: true });
+  // Flags nunca chegam por padrão (todas desligadas): nenhuma atualização de
+  // estado acontece depois de um teste síncrono terminar (aviso de act do React).
+  api.listarFlags.mockReturnValue(new Promise(() => {}));
+});
 
 describe("@interface App (auth + logout)", () => {
   it("inicia deslogado na Landing e navega até a tela de login", async () => {
@@ -236,5 +245,65 @@ describe("@interface App (botão Voltar do navegador)", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByText("fazer-login")).not.toBeInTheDocument();
     expect(screen.getByText("dashboard-mock")).toBeInTheDocument();
+  });
+});
+
+describe("@interface App (módulos, flag novo_dashboard e histórico)", () => {
+  const entrar = () => {
+    localStorage.setItem(CHAVE, JSON.stringify({ id: 3, nome: "Carla", papel: "freelancer" }));
+    return render(<App />);
+  };
+
+  it("abre os módulos Vagas no Brasil e Flags pelo menu", async () => {
+    entrar();
+    await userEvent.click(screen.getByTestId("nav-vagas"));
+    expect(screen.getByText("vagas-mock")).toBeInTheDocument();
+    expect(screen.getByTestId("aviso-secao")).toHaveTextContent("Seção atual: Vagas no Brasil");
+
+    await userEvent.click(screen.getByTestId("nav-flags"));
+    expect(screen.getByText("flags-mock")).toBeInTheDocument();
+    expect(screen.queryByText("vagas-mock")).not.toBeInTheDocument();
+  });
+
+  it("flag novo_dashboard DESLIGADA: sem banner e sem o tema novo", async () => {
+    api.listarFlags.mockResolvedValue([{ nome: "novo_dashboard", descricao: "x", ativa: false }]);
+    const { container } = entrar();
+    await act(async () => {});
+    await waitFor(() => expect(api.listarFlags).toHaveBeenCalled());
+    expect(screen.queryByTestId("banner-novo-dashboard")).not.toBeInTheDocument();
+    expect(container.querySelector(".app-shell")).not.toHaveClass("tema-novo");
+  });
+
+  it("flag novo_dashboard LIGADA: mostra o banner e aplica o tema novo", async () => {
+    api.listarFlags.mockResolvedValue([{ nome: "novo_dashboard", descricao: "x", ativa: true }]);
+    const { container } = entrar();
+    expect(await screen.findByTestId("banner-novo-dashboard")).toHaveTextContent("novo painel");
+    expect(container.querySelector(".app-shell")).toHaveClass("tema-novo");
+  });
+
+  it("clicar no módulo que já está aberto não empilha entrada no histórico", async () => {
+    entrar();
+    const antes = window.history.length;
+    await userEvent.click(screen.getByTestId("nav-inicio"));
+    expect(window.history.length).toBe(antes);
+    expect(screen.getByText("dashboard-mock")).toBeInTheDocument();
+  });
+
+  it("ignora o Voltar para entradas que não são do app (ex.: #conteudo)", async () => {
+    entrar();
+    await userEvent.click(screen.getByTestId("nav-projetos"));
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+      window.dispatchEvent(new PopStateEvent("popstate", { state: { outraCoisa: 1 } }));
+    });
+    expect(screen.getByText("projetos-mock")).toBeInTheDocument();
+  });
+
+  it("sem History API (pushState lança), a navegação pelos botões continua", async () => {
+    vi.spyOn(window.history, "pushState").mockImplementation(() => { throw new Error("SecurityError"); });
+    entrar();
+    await userEvent.click(screen.getByTestId("nav-perfil"));
+    expect(window.history.pushState).toHaveBeenCalled();
+    expect(screen.getByText("perfil-mock")).toBeInTheDocument();
   });
 });

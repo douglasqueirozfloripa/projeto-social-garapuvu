@@ -191,3 +191,46 @@ describe("@unitario proximoPasso (freelancer) — a ordem é a prioridade", () =
     expect(proximoPasso([], null)).toBeNull();
   });
 });
+
+describe("@unitario proximoPasso (dados incompletos e plurais)", () => {
+  it("contratante: candidatos/avaliadores ausentes não quebram e caem no 'em andamento'", () => {
+    const passo = proximoPasso([
+      { id: 1, titulo: "A", contratanteId: 1, freelancerId: 9, status: "em_andamento" },
+      { id: 2, titulo: "B", contratanteId: 1, status: "aberto" },
+    ], contratante);
+    expect(passo.rotuloAcao).toBe("Acompanhar projetos");
+  });
+
+  it("contratante: conta os candidatos somando vários projetos (plural de projetos)", () => {
+    const passo = proximoPasso([
+      contrato({ id: 1, candidatos: [9] }),
+      contrato({ id: 2, candidatos: [10, 11] }),
+    ], contratante);
+    expect(passo.texto).toMatch(/3 candidatos esperam sua escolha em 2 projetos\./);
+  });
+
+  it("contratante: só projetos concluídos → sugere publicar um novo", () => {
+    const passo = proximoPasso([contrato({ status: "concluido", freelancerId: 9, avaliadores: [1, 9] })], contratante);
+    expect(passo.texto).toMatch(/Nenhuma candidatura por enquanto/);
+    expect(passo.rotuloAcao).toBe("Publicar projeto");
+  });
+
+  it("freelancer: avaliadores ausentes contam como feedback ainda não enviado", () => {
+    const passo = proximoPasso([{ id: 2, titulo: "Logo", contratanteId: 1, freelancerId: 9, status: "em_andamento" }], freela);
+    expect(passo.rotuloAcao).toBe("Finalizar trabalho");
+  });
+
+  it("freelancer: vaga sem lista de candidatos conta como disponível (plural de vagas)", () => {
+    const passo = proximoPasso([
+      { id: 1, titulo: "A", contratanteId: 1, status: "aberto" },
+      contrato({ id: 2 }),
+    ], freela);
+    expect(passo.texto).toMatch(/2 vagas abertas esperam sua candidatura/);
+  });
+
+  it("freelancer: resumo trata vaga sem lista de candidatos como sem candidatura", () => {
+    const resumo = resumoDoPainel([{ id: 1, contratanteId: 1, status: "aberto" }], freela);
+    expect(valor(resumo, "candidaturas")).toBe(0);
+    expect(valor(resumo, "vagas")).toBe(1);
+  });
+});

@@ -257,7 +257,8 @@ function ProjetoForm({ user, projeto, aoSalvar }) {
   function trocarUf(nova) {
     setUf(nova);
     // a cidade passa a ser a maior do estado (CIDADES vem da maior para a menor)
-    setCidade(CIDADES.find((c) => c.uf === nova)?.id || "");
+    // (todo estado do seletor tem ao menos uma cidade em CIDADES)
+    setCidade(CIDADES.find((c) => c.uf === nova).id);
   }
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);

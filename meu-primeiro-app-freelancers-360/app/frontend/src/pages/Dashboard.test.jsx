@@ -197,4 +197,26 @@ describe("@interface Dashboard (API fora do ar)", () => {
     await userEvent.click(await screen.findByTestId("atalho-perfil"));
     expect(aoNavegar).toHaveBeenCalledWith("perfil");
   });
+
+  it("sem nome cadastrado, cumprimenta sem quebrar", async () => {
+    montar({ user: { id: 1, papel: "contratante" } });
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/^Olá,\s*👋$/);
+  });
+
+  it("sair da tela antes da API responder não aplica a resposta atrasada", async () => {
+    let responder;
+    api.listarContratos.mockReturnValue(new Promise((r) => { responder = r; }));
+    api.buscarUsuario.mockResolvedValue({ ...contratante, media: 4, totalAvaliacoes: 2 });
+    const erroConsole = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { unmount } = render(<Dashboard user={contratante} aoNavegar={vi.fn()} />);
+    expect(screen.getByTestId("painel-carregando")).toBeInTheDocument();
+
+    unmount();
+    responder([contrato({})]);
+    await Promise.resolve();
+
+    expect(screen.queryByTestId("painel")).not.toBeInTheDocument();
+    expect(erroConsole).not.toHaveBeenCalled();
+    erroConsole.mockRestore();
+  });
 });

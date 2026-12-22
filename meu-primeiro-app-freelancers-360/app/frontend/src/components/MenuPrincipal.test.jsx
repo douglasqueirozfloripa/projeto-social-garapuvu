@@ -15,7 +15,7 @@
 //  • emojis decorativos ficam fora do nome acessível
 // TAG: @interface
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MenuPrincipal from "./MenuPrincipal.jsx";
 
@@ -172,5 +172,15 @@ describe("@interface MenuPrincipal (teclado)", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(aoNavegar).toHaveBeenCalledWith("projetos");
+  });
+
+  it("setas não mexem no foco quando ele não está num item do menu", () => {
+    montar();
+    // Foco fora dos itens (no corpo da página): a seta chega à nav e é ignorada,
+    // sem roubar o foco nem impedir a rolagem padrão.
+    expect(document.body).toHaveFocus();
+    const evento = fireEvent.keyDown(screen.getByRole("navigation", { name: "Menu principal" }), { key: "ArrowDown" });
+    expect(evento).toBe(true); // preventDefault NÃO foi chamado
+    expect(document.body).toHaveFocus();
   });
 });

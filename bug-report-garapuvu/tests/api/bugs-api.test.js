@@ -161,3 +161,40 @@ describe('API /api/bugs', () => {
     });
   });
 });
+
+describe('API /api/bugs — falhas inesperadas do repositório', () => {
+  // Só erros de VALIDAÇÃO viram 400. Qualquer outra falha (disco, bug no
+  // código...) precisa subir para o Express e virar 500 — nunca ser
+  // mascarada como "Bug inválido".
+  let app;
+
+  beforeEach(() => {
+    jest.isolateModules(() => {
+      jest.doMock('../../backend/bugs-repo.js', () => ({
+        criarRepositorio: () => {
+          const falha = () => {
+            throw new Error('Falha inesperada no armazenamento');
+          };
+          return { criar: falha, atualizar: falha };
+        }
+      }));
+      app = require('../../backend/app.js').criarApp();
+    });
+  });
+
+  afterEach(() => {
+    jest.dontMock('../../backend/bugs-repo.js');
+  });
+
+  test('POST responde 500 (e não 400) quando o erro não é de validação', async () => {
+    const res = await request(app).post('/api/bugs').send(corpoValido());
+    expect(res.status).toBe(500);
+    expect(res.body).not.toHaveProperty('erro', 'Bug inválido.');
+  });
+
+  test('PUT responde 500 (e não 400) quando o erro não é de validação', async () => {
+    const res = await request(app).put('/api/bugs/1').send({ status: 'fechado' });
+    expect(res.status).toBe(500);
+    expect(res.body).not.toHaveProperty('erro', 'Bug inválido.');
+  });
+});

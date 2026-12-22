@@ -3,6 +3,13 @@
 // src/i18n/locales/*.js, nas mesmas chaves (número do encontro, slug do módulo,
 // id do case) — o teste src/i18n/i18n.test.js confere que nada ficou sem texto.
 
+// Vídeo de apresentação do projeto, exibido ao lado do texto no topo da página.
+// É só o ID do vídeo — o trecho final da URL do YouTube.
+// https://youtu.be/9oAqu7JxWo8  →  "9oAqu7JxWo8"
+// Deixe "" para tirar o vídeo do ar: com a string vazia o bloco não é renderizado
+// e o topo volta a ocupar a largura toda.
+export const YOUTUBE_ID = "9oAqu7JxWo8";
+
 export const LINKEDIN_URL = "https://br.linkedin.com/in/douglas-adriano-queiroz-ctfl-680b1978";
 
 // Os textos de cada encontro (título, aulas, resumo, tópicos) ficam nos arquivos

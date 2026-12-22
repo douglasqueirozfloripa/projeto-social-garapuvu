@@ -7,8 +7,8 @@
 // No jsdom não há matchMedia → o componente trata como "menos movimento": sem
 // giro automático e sem animação (o globo pula direto para o destino).
 // TAG: @interface  → rodar: vitest -t "@interface"
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render as renderRTL, screen, within, fireEvent } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render as renderRTL, screen, within, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MapaVagas, { ZOOM_CIDADE, ZOOM_MAX } from "./MapaVagas.jsx";
 import { VAGAS_FAKE } from "../vagas/vagasFake.js";
@@ -376,5 +376,344 @@ describe("@interface MapaVagas (projetos publicados)", () => {
     expect(screen.getByText("Vaga salva")).toBeInTheDocument();
     // não existe no backend: não dá para se candidatar, só demonstrar interesse
     expect(screen.getByTestId("interesse-proj-7")).toBeInTheDocument();
+  });
+});
+
+// ---- O que o jsdom não tem: matchMedia, PointerEvent, tamanho real do <svg> e
+//      quadros de animação sob controle do teste. ----
+
+// PointerEvent de verdade (com clientX/pointerId): sem ele o fireEvent cria um
+// Event genérico e as coordenadas se perdem.
+if (typeof window.PointerEvent === "undefined") {
+  window.PointerEvent = class PointerEvent extends MouseEvent {
+    constructor(tipo, init = {}) {
+      super(tipo, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  };
+}
+
+/** Simula a preferência do sistema: `reduzir=false` = animações liberadas. */
+function preferirMovimento(reduzir) {
+  window.matchMedia = vi.fn(() => ({ matches: reduzir }));
+}
+
+/** Fila de quadros: o teste decide quando cada quadro roda. */
+function controlarQuadros() {
+  let fila = [];
+  vi.stubGlobal("requestAnimationFrame", vi.fn((cb) => { fila.push(cb); return fila.length; }));
+  vi.stubGlobal("cancelAnimationFrame", vi.fn(() => { fila = []; }));
+  return {
+    rodar(n = 1) {
+      for (let i = 0; i < n; i += 1) {
+        const agora = fila;
+        fila = [];
+        act(() => agora.forEach((cb) => cb()));
+      }
+    },
+    pendentes: () => fila.length,
+  };
+}
+
+/** Dá ao <svg> um tamanho na tela (o jsdom devolve tudo zerado). */
+function darTamanhoAoGlobo(largura = 400) {
+  const globo = screen.getByTestId("globo");
+  globo.getBoundingClientRect = () => ({ left: 0, top: 0, width: largura, height: largura, right: largura, bottom: largura, x: 0, y: 0 });
+  return globo;
+}
+
+const lonLat = () => screen.getByText(/^LAT .* · LON .*°$/).textContent;
+
+afterEach(() => {
+  delete window.matchMedia;
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("@interface MapaVagas (animação com movimento liberado)", () => {
+  it("com matchMedia permitindo movimento, o giro automático começa ligado e gira o globo", () => {
+    preferirMovimento(false);
+    const quadros = controlarQuadros();
+    render(<MapaVagas />);
+    const giro = screen.getByTestId("giro-automatico");
+    expect(giro).toHaveAttribute("aria-pressed", "true");
+    expect(giro).toHaveAccessibleName("Pausar giro automático");
+    expect(giro).toHaveTextContent("❚❚");
+
+    const antes = lonLat();
+    quadros.rodar(5);
+    expect(lonLat()).not.toBe(antes);
+  });
+
+  it("quem pede menos movimento no sistema não vê o giro automático", () => {
+    preferirMovimento(true);
+    render(<MapaVagas />);
+    expect(screen.getByTestId("giro-automatico")).toHaveAttribute("aria-pressed", "false");
+    expect(window.matchMedia).toHaveBeenCalledWith("(prefers-reduced-motion: reduce)");
+  });
+
+  it("o botão pausa e religa o giro (WCAG 2.2.2)", async () => {
+    preferirMovimento(false);
+    const quadros = controlarQuadros();
+    render(<MapaVagas />);
+    const giro = screen.getByTestId("giro-automatico");
+
+    await userEvent.click(giro);
+    expect(giro).toHaveAttribute("aria-pressed", "false");
+    expect(giro).toHaveTextContent("▶");
+    expect(quadros.pendentes()).toBe(0); // animação cancelada
+    const parado = lonLat();
+    quadros.rodar(3);
+    expect(lonLat()).toBe(parado);
+
+    await userEvent.click(giro);
+    expect(giro).toHaveAttribute("aria-pressed", "true");
+    quadros.rodar(3);
+    expect(lonLat()).not.toBe(parado);
+  });
+
+  it("no limite do giro, o globo inverte o sentido (vai e volta)", async () => {
+    preferirMovimento(false);
+    const quadros = controlarQuadros();
+    render(<MapaVagas />);
+    const globo = screen.getByTestId("globo");
+    // arrasta MUITO para a esquerda: a longitude bate no limite e para lá
+    fireEvent.pointerDown(globo, { pointerId: 1, clientX: 300, clientY: 200 });
+    fireEvent.pointerMove(globo, { pointerId: 1, clientX: -5000, clientY: 200 });
+    fireEvent.pointerUp(globo, { pointerId: 1 });
+    const lonDe = (t) => Number(t.match(/LON (-?[\d.]+)/)[1]);
+    const noLimite = lonDe(lonLat());
+
+    await userEvent.click(screen.getByTestId("giro-automatico")); // religa
+    quadros.rodar(1); // tentaria passar do limite: fica nele e inverte
+    expect(lonDe(lonLat())).toBe(noLimite);
+    quadros.rodar(10); // agora volta
+    expect(lonDe(lonLat())).toBeLessThan(noLimite);
+  });
+
+  it("escolher uma cidade faz o globo VOAR até ela, quadro a quadro", async () => {
+    preferirMovimento(false);
+    const quadros = controlarQuadros();
+    render(<MapaVagas />);
+    await userEvent.click(screen.getByTestId("cidade-sao-paulo"));
+    const globo = screen.getByTestId("globo");
+    expect(globo).toHaveAttribute("data-animando", "sim");
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1)); // ainda não chegou
+
+    quadros.rodar(5);
+    const meioDoCaminho = Number(zoomHud().textContent.match(/[\d.]+/)[0]);
+    expect(meioDoCaminho).toBeGreaterThan(1);
+    expect(meioDoCaminho).toBeLessThan(ZOOM_CIDADE);
+
+    for (let i = 0; i < 200 && globo.getAttribute("data-animando") === "sim"; i += 1) quadros.rodar(1);
+    expect(globo).toHaveAttribute("data-animando", "nao");
+    expect(zoomHud()).toHaveTextContent(zoomTexto(ZOOM_CIDADE));
+  });
+});
+
+describe("@interface MapaVagas (mouse e toque no globo)", () => {
+  it("arrastar com um dedo/mouse gira o globo; mover sem ter apertado não faz nada", () => {
+    render(<MapaVagas />);
+    const globo = darTamanhoAoGlobo(800); // tela 2× maior que o viewBox
+    const antes = lonLat();
+    fireEvent.pointerMove(globo, { pointerId: 7, clientX: 10, clientY: 10 });
+    expect(lonLat()).toBe(antes);
+
+    fireEvent.pointerDown(globo, { pointerId: 1, clientX: 400, clientY: 400 });
+    fireEvent.pointerMove(globo, { pointerId: 1, clientX: 340, clientY: 430 });
+    fireEvent.pointerUp(globo, { pointerId: 1 });
+    expect(lonLat()).not.toBe(antes);
+  });
+
+  it("arrasto de verdade não conta como clique no ponto; tremida mínima conta", () => {
+    render(<MapaVagas />);
+    const globo = screen.getByTestId("globo");
+    fireEvent.pointerDown(globo, { pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(globo, { pointerId: 1, clientX: 150, clientY: 200 });
+    fireEvent.pointerUp(globo, { pointerId: 1 });
+    fireEvent.click(screen.getByTestId("pino-manaus"));
+    expect(screen.getByRole("heading", { level: 2, name: "Todo o Brasil" })).toBeInTheDocument();
+
+    fireEvent.pointerDown(globo, { pointerId: 2, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(globo, { pointerId: 2, clientX: 200.1, clientY: 200.1 });
+    fireEvent.pointerUp(globo, { pointerId: 2 });
+    fireEvent.click(screen.getByTestId("pino-manaus"));
+    expect(screen.getByRole("heading", { level: 2, name: "Manaus · AM" })).toBeInTheDocument();
+  });
+
+  it("pinça com dois dedos dá zoom proporcional à abertura", () => {
+    render(<MapaVagas />);
+    const globo = screen.getByTestId("globo");
+    fireEvent.pointerDown(globo, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerDown(globo, { pointerId: 2, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(globo, { pointerId: 2, clientX: 300, clientY: 200 }); // distância 100 → 200
+    expect(zoomHud()).toHaveTextContent(zoomTexto(2));
+    fireEvent.pointerCancel(globo, { pointerId: 2 });
+    fireEvent.pointerLeave(globo, { pointerId: 1 });
+    // sem dedos na tela, mover não muda nada
+    fireEvent.pointerMove(globo, { pointerId: 1, clientX: 0, clientY: 0 });
+    expect(zoomHud()).toHaveTextContent(zoomTexto(2));
+  });
+
+  it("com três dedos não há pinça: o movimento vira giro, mesmo depois de soltar um", () => {
+    render(<MapaVagas />);
+    const globo = screen.getByTestId("globo");
+    fireEvent.pointerDown(globo, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerDown(globo, { pointerId: 2, clientX: 200, clientY: 200 });
+    fireEvent.pointerDown(globo, { pointerId: 3, clientX: 300, clientY: 200 });
+    fireEvent.pointerUp(globo, { pointerId: 3 }); // sobram 2, mas sem gesto de pinça
+    const antes = lonLat();
+    fireEvent.pointerMove(globo, { pointerId: 2, clientX: 260, clientY: 200 });
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1));
+    expect(lonLat()).not.toBe(antes);
+  });
+
+  it("roda do mouse aproxima NA DIREÇÃO do cursor; fora do globo só dá zoom", () => {
+    render(<MapaVagas />);
+    const globo = darTamanhoAoGlobo(400);
+    const antes = lonLat();
+    fireEvent.wheel(globo, { deltaY: -100, clientX: 0, clientY: 0 }); // canto: fora do disco
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1.2));
+    expect(lonLat()).toBe(antes);
+
+    fireEvent.wheel(globo, { deltaY: -100, clientX: 320, clientY: 120 }); // sobre o globo, a nordeste
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1.44));
+    expect(lonLat()).not.toBe(antes);
+  });
+
+  it("duplo clique sobre o globo aproxima 2× e recentra para o ponto clicado", () => {
+    render(<MapaVagas />);
+    const globo = darTamanhoAoGlobo(400);
+    const antes = lonLat();
+    fireEvent.doubleClick(globo, { clientX: 120, clientY: 260 });
+    expect(zoomHud()).toHaveTextContent(zoomTexto(2));
+    expect(lonLat()).not.toBe(antes);
+  });
+
+  it("passar o mouse no ponto destaca o balão da cidade", () => {
+    render(<MapaVagas />);
+    const balao = screen.getByTestId("balao-sao-paulo");
+    expect(balao).not.toHaveClass("ativo");
+    fireEvent.pointerEnter(screen.getByTestId("pino-sao-paulo"));
+    expect(balao).toHaveClass("ativo");
+    fireEvent.pointerLeave(screen.getByTestId("pino-sao-paulo"));
+    expect(balao).not.toHaveClass("ativo");
+  });
+});
+
+describe("@interface MapaVagas (teclado, seleção e bordas)", () => {
+  it("todas as setas giram, '=' também aproxima e outras teclas são ignoradas", async () => {
+    render(<MapaVagas />);
+    screen.getByTestId("globo-palco").focus();
+    const passos = [];
+    for (const tecla of ["{ArrowLeft}", "{ArrowUp}", "{ArrowDown}"]) {
+      const antes = lonLat();
+      await userEvent.keyboard(tecla);
+      passos.push(lonLat() !== antes);
+    }
+    expect(passos).toEqual([true, true, true]);
+
+    const antes = lonLat();
+    await userEvent.keyboard("x");
+    expect(lonLat()).toBe(antes);
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1));
+
+    await userEvent.keyboard("=");
+    expect(zoomHud()).toHaveTextContent("ZOOM 1.3×");
+  });
+
+  it("'−' no zoom mínimo não faz nada (já está no Brasil inteiro)", async () => {
+    render(<MapaVagas />);
+    screen.getByTestId("globo-palco").focus();
+    const antes = lonLat();
+    await userEvent.keyboard("-");
+    expect(zoomHud()).toHaveTextContent(zoomTexto(1));
+    expect(lonLat()).toBe(antes);
+  });
+
+  it("clicar de novo na cidade escolhida volta para o estado dela", async () => {
+    render(<MapaVagas />);
+    await userEvent.click(screen.getByTestId("cidade-sao-paulo"));
+    await userEvent.click(screen.getByTestId("cidade-sao-paulo"));
+    expect(screen.getByTestId("cidade-sao-paulo")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("estado-SP")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { level: 2, name: "São Paulo" })).toBeInTheDocument();
+    expect(contagem()).toHaveTextContent(`${numeroBR(contar(naUf("SP")))} vagas`);
+  });
+
+  it("estado + área sem vaga mostra a mensagem de vazio com o nome do estado", async () => {
+    const tec = VAGAS_FAKE.find((v) => v.area === "tecnologia" && CIDADE_POR_ID[v.cidade].uf === "SP");
+    const eventosRj = VAGAS_FAKE.find((v) => v.area === "eventos" && CIDADE_POR_ID[v.cidade].uf === "RJ");
+    render(<MapaVagas vagas={[tec, eventosRj]} />);
+    await userEvent.click(screen.getByTestId("estado-SP"));
+    await userEvent.click(screen.getByTestId("filtro-area-eventos"));
+    expect(screen.getByTestId("vagas-vazio")).toHaveTextContent("Nenhuma vaga de Eventos em São Paulo por enquanto.");
+  });
+
+  it("sem History API, o filtro de área funciona do mesmo jeito (só não vai para a URL)", async () => {
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => { throw new Error("SecurityError"); });
+    render(<MapaVagas />);
+    await userEvent.click(screen.getByTestId("filtro-area-vendas"));
+    expect(screen.getByTestId("filtro-area-vendas")).toHaveAttribute("aria-pressed", "true");
+    expect(window.location.search).toBe("");
+    expect(contagem()).toHaveTextContent(`${numeroBR(contar((v) => v.area === "vendas"))} vagas · Vendas`);
+  });
+
+  it("se a URL não puder ser lida, abre com 'Todas' as áreas", () => {
+    vi.stubGlobal("URLSearchParams", class { constructor() { throw new Error("sem URL"); } });
+    render(<MapaVagas />);
+    expect(screen.getByTestId("filtro-area-todas")).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("@interface MapaVagas (projetos publicados — bordas)", () => {
+  it("projetos publicados vêm antes das fictícias (e, entre eles, os abertos primeiro)", async () => {
+    const publicados = [
+      projeto({ id: 51, titulo: "Já fechado", status: "em_andamento", freelancerId: 3 }),
+      projeto({ id: 50, titulo: "Festival de Inverno" }),
+    ];
+    render(<MapaVagas user={freela} vagas={VAGAS_FAKE.slice(0, 5)} carregarProjetos={() => Promise.resolve(publicados)} />);
+    await screen.findByText("Festival de Inverno");
+    const lista = cards();
+    expect(lista).toHaveLength(7);
+    expect(lista[0]).toHaveTextContent("Festival de Inverno");
+    expect(lista[1]).toHaveTextContent("Já fechado");
+    lista.slice(0, 2).forEach((c) => expect(within(c).getByTestId("selo-publicada")).toBeInTheDocument());
+    lista.slice(2).forEach((c) => expect(within(c).queryByTestId("selo-publicada")).toBeNull());
+  });
+
+  it("resposta da API que não é lista é tratada como 'nenhum projeto'", async () => {
+    const carregar = vi.fn(() => Promise.resolve({ erro: "formato inesperado" }));
+    render(<MapaVagas user={freela} vagas={[VAGAS_FAKE[0]]} carregarProjetos={carregar} />);
+    await act(async () => {});
+    expect(carregar).toHaveBeenCalled();
+    expect(cards()).toHaveLength(1);
+    expect(screen.queryByTestId("aviso-api")).not.toBeInTheDocument();
+  });
+
+  it("projeto em cidade fora do mapa aparece na lista como 'Local a definir', sem ponto nem estado", async () => {
+    const semLocal = projeto({ cidade: "", endereco: "Rua Sem Nome, 123" });
+    render(<MapaVagas user={freela} vagas={[]} carregarProjetos={() => Promise.resolve([semLocal])} />);
+    const card = (await screen.findByText("Festival de Inverno")).closest("li");
+    expect(card).toHaveTextContent("Local a definir");
+    expect(screen.queryAllByTestId(/^pino-/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^estado-[A-Z]{2}$/)).toHaveLength(0);
+  });
+
+  it("cidade com UMA vaga sem área: balão no singular e com o ícone padrão", async () => {
+    const antigo = projeto({ area: "", cidade: "manaus" });
+    render(<MapaVagas user={freela} vagas={[]} carregarProjetos={() => Promise.resolve([antigo])} />);
+    await screen.findByText("Festival de Inverno");
+    await userEvent.click(screen.getByTestId("cidade-manaus")); // a escolhida sempre ganha balão
+    const balao = screen.getByTestId("balao-manaus");
+    expect(balao).toHaveTextContent(/1 vaga · 100% abertas/);
+    expect(balao).toHaveTextContent("💻");
+  });
+
+  it("falha ao se candidatar mostra a mensagem da API", async () => {
+    api.candidatar.mockRejectedValue(new Error("Você já se candidatou a esta vaga."));
+    render(<MapaVagas user={freela} vagas={[]} carregarProjetos={() => Promise.resolve([projeto()])} />);
+    await userEvent.click(await screen.findByTestId("candidatar-proj-50"));
+    expect(await screen.findByTestId("aviso-api")).toHaveTextContent("Você já se candidatou a esta vaga.");
   });
 });

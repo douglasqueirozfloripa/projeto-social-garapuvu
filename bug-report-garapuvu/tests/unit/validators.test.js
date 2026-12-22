@@ -113,4 +113,34 @@ describe('normalizarBug', () => {
     const bug = normalizarBug(bugValido());
     expect(bug.evidencia).toBeNull();
   });
+
+  test('campos de texto ausentes viram texto vazio', () => {
+    const bug = normalizarBug({ severidade: 'baixa', prioridade: 'baixa' });
+    expect(bug).toMatchObject({
+      titulo: '',
+      prerequisitos: '',
+      passos: '',
+      esperado: '',
+      obtido: '',
+      ambiente: '',
+      bdd: '',
+      status: 'aberto',
+      evidencia: null,
+      evidenciaTipo: null,
+      evidenciaNome: null
+    });
+  });
+
+  test('evidência sem tipo informado é tratada como imagem', () => {
+    const bug = normalizarBug(bugValido({ evidencia: 'data:image/png;base64,AAAA' }));
+    expect(bug.evidenciaTipo).toBe('imagem');
+  });
+
+  test('mantém o tipo e o nome da evidência quando informados', () => {
+    const bug = normalizarBug(
+      bugValido({ evidencia: 'data:video/webm;base64,AAAA', evidenciaTipo: 'video', evidenciaNome: 'bug.webm' })
+    );
+    expect(bug.evidenciaTipo).toBe('video');
+    expect(bug.evidenciaNome).toBe('bug.webm');
+  });
 });

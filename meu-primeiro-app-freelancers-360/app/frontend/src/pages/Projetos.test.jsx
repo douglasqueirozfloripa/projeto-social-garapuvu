@@ -18,6 +18,8 @@ vi.mock("../api.js", () => ({
     candidatar: vi.fn(),
     concluirContrato: vi.fn(),
     avaliar: vi.fn(),
+    listarFlags: vi.fn(),
+    destacarContrato: vi.fn(),
   },
 }));
 import { api } from "../api.js";
@@ -26,7 +28,10 @@ import Projetos from "./Projetos.jsx";
 const contratante = { id: 10, nome: "Bruno", papel: "contratante", email: "bruno@x.com", telefone: "(48) 90000-0000", endereco: "Floripa/SC" };
 const freelancer = { id: 20, nome: "Ana", papel: "freelancer", email: "ana@x.com" };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.listarFlags.mockResolvedValue([]); // nenhuma flag ligada por padrão
+});
 
 describe("@interface Projetos — contratante", () => {
   const projetos = [
@@ -391,5 +396,81 @@ describe("@interface Projetos — freelancer", () => {
     await screen.findByText("JaAvaliei");
     expect(screen.getByText(/Feedback enviado/)).toBeInTheDocument();  // jaAvaliei
     expect(screen.getByText(/Projeto concluído/)).toBeInTheDocument(); // concluido
+  });
+});
+
+describe("@interface Projetos — destaque e local da vaga no cartão", () => {
+  it("projeto destacado ganha o selo e a classe de destaque; os demais não", async () => {
+    api.listarContratos.mockResolvedValue([
+      { id: 1, titulo: "VIP", status: "aberto", contratanteId: 10, candidatos: [], destaque: true },
+      { id: 2, titulo: "Comum", status: "aberto", contratanteId: 10, candidatos: [] },
+    ]);
+    render(<Projetos user={contratante} />);
+    const [vip, comum] = await screen.findAllByTestId("projeto-card");
+    expect(vip).toHaveClass("destacado");
+    expect(within(vip).getByTestId("selo-destaque")).toHaveTextContent("Destaque");
+    expect(comum).not.toHaveClass("destacado");
+    expect(within(comum).queryByTestId("selo-destaque")).not.toBeInTheDocument();
+  });
+
+  it("flag pagamento_destaque LIGADA: oferece Destacar só a quem ainda não é destaque e chama a API", async () => {
+    api.listarFlags.mockResolvedValue([{ nome: "pagamento_destaque", descricao: "x", ativa: true }]);
+    api.listarContratos.mockResolvedValue([
+      { id: 1, titulo: "VIP", status: "aberto", contratanteId: 10, candidatos: [], destaque: true },
+      { id: 2, titulo: "Comum", status: "aberto", contratanteId: 10, candidatos: [] },
+    ]);
+    api.destacarContrato.mockResolvedValue({});
+    render(<Projetos user={contratante} />);
+    const botao = await screen.findByTestId("destacar-projeto");
+    expect(screen.getAllByTestId("destacar-projeto")).toHaveLength(1);
+    expect(within(screen.getAllByTestId("projeto-card")[1]).getByTestId("destacar-projeto")).toBe(botao);
+
+    await userEvent.click(botao);
+    expect(api.destacarContrato).toHaveBeenCalledWith(2);
+    await waitFor(() => expect(api.listarContratos).toHaveBeenCalledTimes(2)); // recarregou
+  });
+
+  it("flag pagamento_destaque DESLIGADA: não há botão Destacar", async () => {
+    api.listarContratos.mockResolvedValue([{ id: 2, titulo: "Comum", status: "aberto", contratanteId: 10, candidatos: [] }]);
+    render(<Projetos user={contratante} />);
+    await screen.findByText("Comum");
+    await waitFor(() => expect(api.listarFlags).toHaveBeenCalled());
+    expect(screen.queryByTestId("destacar-projeto")).not.toBeInTheDocument();
+  });
+
+  it("mostra área e cidade da vaga, com textos de 'a definir' para o que falta ou não existe", async () => {
+    api.listarContratos.mockResolvedValue([
+      { id: 1, titulo: "Completo", status: "aberto", contratanteId: 10, candidatos: [], area: "marketing", cidade: "recife" },
+      { id: 2, titulo: "SoArea", status: "aberto", contratanteId: 10, candidatos: [], area: "area-extinta" },
+      { id: 3, titulo: "SoCidade", status: "aberto", contratanteId: 10, candidatos: [], cidade: "cidade-removida" },
+      { id: 4, titulo: "SemLocal", status: "aberto", contratanteId: 10, candidatos: [] },
+    ]);
+    render(<Projetos user={contratante} />);
+    const cards = await screen.findAllByTestId("projeto-card");
+    const local = (card) => within(card).queryByTestId("projeto-vaga-local");
+
+    expect(local(cards[0])).toHaveTextContent("Marketing · Recife");
+    expect(local(cards[1])).toHaveTextContent("Área a definir · Local a definir");
+    expect(local(cards[2])).toHaveTextContent("Área a definir · Local a definir");
+    expect(local(cards[3])).toBeNull();
+  });
+
+  it("editar projeto com cidade que saiu do mapa: o estado volta ao primeiro da lista", async () => {
+    api.listarContratos.mockResolvedValue([
+      { id: 3, titulo: "Antigo", status: "aberto", contratanteId: 10, candidatos: [], area: "vendas", cidade: "cidade-removida" },
+    ]);
+    render(<Projetos user={contratante} />);
+    await screen.findByText("Antigo");
+    await userEvent.click(screen.getByTestId("editar-projeto"));
+    expect(screen.getByTestId("input-area-projeto")).toHaveValue("vendas");
+    expect(screen.getByTestId("input-estado-projeto")).toHaveValue("AC");
+  });
+
+  it("trocar o estado no formulário escolhe a maior cidade dele", async () => {
+    api.listarContratos.mockResolvedValue([]);
+    render(<Projetos user={contratante} />);
+    await userEvent.click(await screen.findByTestId("novo-projeto"));
+    await userEvent.selectOptions(screen.getByTestId("input-estado-projeto"), "PE");
+    expect(screen.getByTestId("input-cidade-projeto")).toHaveValue("recife");
   });
 });

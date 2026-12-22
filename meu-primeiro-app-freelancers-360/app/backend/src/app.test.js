@@ -512,6 +512,12 @@ describe("@integracao Feature flag: modo_manutencao (ON x OFF)", () => {
     expect((await request(app).get("/flags")).status).toBe(200); // dá pra desligar a flag
     expect((await request(app).get("/health")).status).toBe(200);
   });
+  it("ON: a raiz \"/\" também é bloqueada (503) — não está na lista de rotas liberadas", async () => {
+    await setFlag("modo_manutencao", true);
+    const raiz = await request(app).get("/");
+    expect(raiz.status).toBe(503);
+    expect(raiz.body.manutencao).toBe(true);
+  });
 });
 
 describe("@integracao Feature flag: pagamento_destaque (ON x OFF)", () => {
@@ -529,6 +535,12 @@ describe("@integracao Feature flag: pagamento_destaque (ON x OFF)", () => {
     expect(r.status).toBe(200);
     expect(r.body.destaque).toBe(true);
   });
+  it("ON: destacar projeto inexistente retorna 404", async () => {
+    await setFlag("pagamento_destaque", true);
+    const r = await request(app).patch("/contratos/9999/destacar");
+    expect(r.status).toBe(404);
+    expect(r.body.erro).toBe("projeto não encontrado");
+  });
 });
 
 describe("@integracao Feature flag: login_google (ON x OFF)", () => {
@@ -543,6 +555,12 @@ describe("@integracao Feature flag: login_google (ON x OFF)", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.senha).toBeUndefined();
     expect((await request(app).post("/login/google").send({ email: "naoexiste@x.com" })).status).toBe(404);
+  });
+  it("ON: recusa e-mail do Google malformado (400) antes de buscar a conta", async () => {
+    await setFlag("login_google", true);
+    const r = await request(app).post("/login/google").send({ email: "sem-arroba" });
+    expect(r.status).toBe(400);
+    expect(r.body.erro).toBe("e-mail do Google inválido");
   });
 });
 

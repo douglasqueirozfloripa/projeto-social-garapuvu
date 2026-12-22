@@ -223,6 +223,12 @@ describe("@unitario estados, status e percentuais", () => {
     { cidade: "salvador", area: "vendas", status: "fechada" },
   ];
 
+  it("filtro por estado sem o tradutor cidade→UF não casa nenhuma vaga", () => {
+    const lista = [{ id: "a", cidade: "recife", area: "tecnologia", status: "aberta" }];
+    expect(filtrarVagas(lista, { uf: "PE" })).toEqual([]);
+    expect(filtrarVagas(lista, { uf: "PE", ufDaCidade: () => "PE" })).toHaveLength(1);
+  });
+
   it("filtra por status e por estado", () => {
     expect(filtrarVagas(lista, { status: "fechada" })).toHaveLength(2);
     expect(filtrarVagas(lista, { uf: "BA", ufDaCidade: ufDe })).toHaveLength(3);
@@ -320,5 +326,15 @@ describe("@unitario geografia gerada", () => {
 
   it("cidades vêm da maior para a menor (o form e a busca por endereço contam com isso)", () => {
     for (let i = 1; i < CIDADES.length; i += 1) expect(CIDADES[i - 1].vagas).toBeGreaterThanOrEqual(CIDADES[i].vagas);
+  });
+});
+
+// Regra de dados que o formulário de projetos usa ao trocar de estado (ele
+// escolhe a 1ª cidade do novo estado): todo estado do seletor precisa ter cidade.
+describe("@unitario dados do Brasil", () => {
+  it("todo estado tem ao menos uma cidade cadastrada", () => {
+    const semCidade = ESTADOS.filter((e) => !CIDADES.some((c) => c.uf === e.uf));
+    expect(semCidade).toEqual([]);
+    expect(ESTADOS).toHaveLength(27);
   });
 });
