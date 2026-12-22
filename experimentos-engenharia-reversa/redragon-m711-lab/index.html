@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Redragon M711</title>
+<style>
+  :root { --bg:#111318; --card:#1b1e25; --line:#2b2f39; --txt:#e8e9ec; --dim:#9aa0ab; --acc:#ff4500; --ok:#30a46c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:18px; margin:0; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:var(--line); color:var(--dim); }
+  .pill.ok { background:#16372a; color:#6ee7a8; } .pill.err { background:#3b1719; color:#ff8a8f; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:18px; padding:18px 24px; max-width:1250px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 12px; }
+  .presets { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+  .preset { border-radius:12px; padding:18px; color:#fff; font-weight:600; font-size:17px; border:3px solid transparent; cursor:pointer; text-align:left; }
+  .preset small { display:block; font-weight:400; font-size:13px; opacity:.9; margin-top:4px; }
+  .preset.on { border-color:#fff; box-shadow:0 0 0 3px #ffffff33; }
+  .p-clin { background:#ff4500; }
+  .p-pink { background:#ff0080; box-shadow:0 0 18px #ff008066; }
+  .p-luz { background:radial-gradient(circle at 50% 40%, #3a1aff, #0a0420 75%); box-shadow:0 0 18px #3a1aff88; }
+  .p-avai { background:repeating-linear-gradient(180deg,#0047ab 0 14px,#ffffff 14px 28px); text-shadow:0 1px 3px #000c, 0 0 2px #000; }
+  .p-br { background:linear-gradient(120deg,#009c3b 0 30%,#ffdf00 30% 55%,#002776 55% 85%,#ffffff 85%); text-shadow:0 1px 3px #000a; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  label { color:var(--dim); font-size:13px; min-width:80px; }
+  input, select { background:#0d0f13; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; }
+  input[type=number] { width:70px; } input[type=color] { padding:2px; width:48px; height:36px; }
+  button { background:#2b2f39; color:var(--txt); border:0; border-radius:8px; padding:8px 13px; font:inherit; cursor:pointer; }
+  button:hover { background:#363b47; }
+  button.dark { background:#000; border:1px solid #444; padding:12px 16px; font-weight:600; }
+  button.atual { background:#16372a; color:#6ee7a8; box-shadow:inset 0 0 0 1.5px #6ee7a8; font-weight:600; }
+  button.atual:hover { background:#1b4433; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--dim); font-weight:500; font-size:12px; }
+  tr.sel { background:#252a35; } tbody tr { cursor:pointer; }
+  .sw { width:20px; height:20px; border-radius:6px; border:1px solid #0006; display:inline-block; vertical-align:middle; }
+  .hint { color:var(--dim); font-size:13px; }
+  code, .mono { font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
+  #log { height:220px; overflow:auto; background:#0b0c10; border-radius:8px; padding:10px; font-size:12px; white-space:pre-wrap; }
+  .l-tx { color:#7aa7ff; } .l-rx { color:#9aa0ab; } .l-ok { color:#6ee7a8; } .l-ERRO { color:#ff8a8f; } .l-NOTA { color:#ffd479; } .l-teste { color:#f0abfc; }
+  .anim { display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:#10251a; color:#9be8bb; font-size:14px; align-items:center; gap:10px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .anim .grow { flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .anim .cnum { display:inline-block; min-width:5ch; text-align:right; }
+  .anim .cname { display:inline-block; min-width:7ch; font-weight:600; }
+  #loading { position:fixed; inset:0; background:#0b0c10d9; backdrop-filter:blur(3px); display:none; place-items:center; z-index:50; }
+  #loading.on { display:grid; }
+  .ld-box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 34px; width:340px; text-align:center; }
+  .spinner { width:46px; height:46px; margin:0 auto 14px; border-radius:50%; border:4px solid #2b2f39; border-top-color:var(--ld,#ff4500); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .ld-title { font-weight:600; font-size:16px; }
+  .ld-sub { color:var(--dim); font-size:13px; margin:4px 0 14px; min-height:18px; }
+  .ld-bar { height:6px; background:#2b2f39; border-radius:99px; overflow:hidden; }
+  .ld-fill { height:100%; width:0; background:var(--ld,#ff4500); border-radius:99px; }
+  .toast { position:fixed; bottom:20px; right:20px; background:#252a35; border:1px solid var(--line); padding:12px 16px; border-radius:10px; display:none; max-width:420px; }
+  details summary { cursor:pointer; color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🖱️ Redragon M711</h1>
+  <span id="status" class="pill">conectando…</span>
+  <span class="hint" style="margin-left:auto">perfil ativo: <b id="activeLbl">–</b></span>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Perfis</h2>
+      <div class="presets">
+        <button id="pClin" class="preset p-clin" onclick="clinicorp()">🟠 Clinicorp<small>laranja #FF4500 fixo · perfil 0</small></button>
+        <button id="pBr" class="preset p-br" onclick="brasil()">🇧🇷 Brasil<small>verde → amarelo → azul → branco · perfil 1</small></button>
+        <button id="pAvai" class="preset p-avai" onclick="avai()">🦁 Avaí FC<small>azul ↔ branco · perfil 2</small></button>
+        <button id="pPink" class="preset p-pink" onclick="pink()">💗 Pink<small>rosa fluorescente #FF0080 fixo · perfil 3</small></button>
+        <button id="pLuz" class="preset p-luz" onclick="luznegra()">🖤 Luz negra<small>violeta #1800FF fixo, brilho baixo · perfil 4</small></button>
+      </div>
+      <div class="row"><label>Animação: troca a cada</label>
+        <select id="brInt"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option></select>
+        <span class="hint">a animação roda pelo app (precisa dele aberto) e grava na memória do mouse a cada troca — intervalos maiores desgastam menos</span>
+      </div>
+      <div class="anim" id="animBox"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="dark" id="offBtn" onclick="toggleLights()">⚫ Desligar todas as luzes</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ajuste fino do LED</h2>
+      <table>
+        <thead><tr><th>Perfil</th><th>Cor</th><th>Efeito</th><th>Vel.</th><th>Brilho</th></tr></thead>
+        <tbody id="leds"></tbody>
+      </table>
+      <div class="row"><label>Perfil</label><b id="edProf">0</b>
+        <input type="color" id="color" value="#ff4500">
+        <select id="effect">
+          <option value="fixo">fixo</option><option value="respirar">respirar</option><option value="piscar">piscar</option>
+          <option value="arco-iris">arco-íris</option><option value="respirar-arco-iris">respirar arco-íris</option>
+          <option value="alternando">alternando</option><option value="onda">onda</option><option value="desligado">desligado</option>
+        </select>
+      </div>
+      <div class="row"><label>Velocidade</label><input type="number" id="speed" min="1" max="8">
+        <label style="min-width:auto">Brilho</label><input type="number" id="bright" min="0" max="3">
+        <button onclick="applyLed()">Aplicar</button>
+        <button onclick="useProfile()">Tornar ativo</button>
+      </div>
+      <p class="hint">Confirmado nos testes: fixo, respirar, alternando e desligado. Os outros efeitos vêm do mapa do projeto mouse_m908.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>🖱️ Sensibilidade (DPI) — vale para todos os perfis</h2>
+      <p class="hint" style="margin-top:0">Maior = cursor mais rápido. O DPI real é estimado (valor × 25); o que importa é a sensação.</p>
+      <div id="dpiRows"></div>
+      <p class="hint">Solte o controle para gravar. "usar" torna o nível o atual; o botão de DPI do mouse alterna entre eles.</p>
+    </div>
+
+    <div class="card">
+      <h2>Registro</h2>
+      <div id="log" class="mono"></div>
+    </div>
+
+    <div class="card">
+      <details><summary>Segurança: backup e restauração</summary>
+        <div class="row"><button onclick="doBackup()">💾 Fazer backup agora</button></div>
+        <div class="row"><select id="backups" style="flex:1"></select><button onclick="restore()">↩︎ Restaurar</button></div>
+        <p class="hint">O backup de fábrica é o mais antigo da lista (20261218-134348).</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div id="loading"><div class="ld-box"><div class="spinner"></div><div class="ld-title" id="ldTitle">Aplicando…</div><div class="ld-sub" id="ldSub"></div><div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const hex2 = n => n.toString(16).padStart(2,'0');
+let S = null, cur = 0, DPI = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json', 'X-M711-Lab':'1'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) { toast('⚠️ ' + j.error); setStatus(false, j.error); throw new Error(j.error); }
+  setStatus(true); return j;
+}
+function toast(t) { const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none', 4000); }
+function setStatus(ok, msg) { const s=$('status'); s.className='pill '+(ok?'ok':'err'); s.textContent= ok ? 'mouse conectado' : 'sem conexão'; s.title=msg||''; }
+
+function render(j) {
+  S = j;
+  $('activeLbl').textContent = j.active + (j.active===0?' (Clinicorp)': j.active===1?' (Brasil)': j.active===2?' (Avaí)': j.active===3?' (Pink)': j.active===4?' (Luz negra)':'');
+  $('pClin').classList.toggle('on', j.active===0 && !j.lights_off);
+  $('pBr').classList.toggle('on', j.active===1 && !j.lights_off);
+  $('pAvai').classList.toggle('on', j.active===2 && !j.lights_off);
+  $('pPink').classList.toggle('on', j.active===3 && !j.lights_off);
+  $('pLuz').classList.toggle('on', j.active===4 && !j.lights_off);
+  $('offBtn').textContent = j.lights_off ? '💡 Religar as luzes' : '⚫ Desligar todas as luzes';
+  $('leds').innerHTML = j.leds.map(l => `<tr class="${l.profile===cur?'sel':''}" onclick="pick(${l.profile})">
+    <td>${l.profile}${l.profile===j.active?' <b style="color:#6ee7a8">●</b>':''}</td>
+    <td><span class="sw" style="background:#${hex2(l.r)}${hex2(l.g)}${hex2(l.b)}"></span> <code>#${hex2(l.r)}${hex2(l.g)}${hex2(l.b)}</code></td>
+    <td>${l.effect}</td><td>${l.speed}</td><td>${l.brightness}</td></tr>`).join('');
+  renderAnim(j.anim);
+}
+function renderAnim(a) {
+  const box = $('animBox');
+  if (!(a && a.running)) { box.style.display='none'; box.dataset.name=''; return; }
+  box.style.display='flex';
+  if (box.dataset.name !== a.name) {
+    box.dataset.name = a.name;
+    box.innerHTML = `<span class="grow">${a.name==='avai'?'🦁 Avaí':'🇧🇷 Brasil'} — cor: <span class="cname" id="aColor"></span> · a cada <span id="aInt"></span>s · <span class="cnum" id="aWrites"></span> gravações</span><button onclick="stopAnim()">⏹ Parar</button>`;
+  }
+  $('aColor').textContent = a.color || '…'; $('aInt').textContent = a.interval; $('aWrites').textContent = a.writes;
+}
+function pick(p) {
+  cur = p; const l = S.leds[p];
+  $('edProf').textContent = p; $('color').value = `#${hex2(l.r)}${hex2(l.g)}${hex2(l.b)}`;
+  if ([...$('effect').options].some(o=>o.value===l.effect)) $('effect').value = l.effect;
+  $('speed').value = l.speed; $('bright').value = l.brightness; render(S);
+}
+async function load() { render(await api('/api/state', {})); pick(cur); loadDpi(); }
+const LOAD_MS = 6000;
+let busy = false;
+async function withLoading(title, color, fn) {
+  if (busy) return; busy = true;
+  const ov = $('loading'), fill = $('ldFill');
+  ov.style.setProperty('--ld', color); $('ldTitle').textContent = title; $('ldSub').textContent = 'gravando no mouse…';
+  fill.style.transition = 'none'; fill.style.width = '0'; ov.classList.add('on');
+  requestAnimationFrame(() => { fill.style.transition = `width ${LOAD_MS}ms linear`; fill.style.width = '100%'; });
+  const wait = new Promise(r => setTimeout(r, LOAD_MS));
+  try {
+    const res = await fn();
+    $('ldSub').textContent = 'aguardando o mouse aplicar…';
+    await wait; return res;
+  } catch (e) { await new Promise(r => setTimeout(r, 400)); throw e; }
+  finally { ov.classList.remove('on'); busy = false; }
+}
+async function clinicorp() { await withLoading('🟠 Aplicando Clinicorp', '#ff4500', async () => render(await api('/api/clinicorp', {}))); toast('🟠 Clinicorp ativo'); loadDpi(); refreshLog(); }
+async function brasil() { await withLoading('🇧🇷 Aplicando Brasil', '#009c3b', async () => render(await api('/api/brasil', {interval:+$('brInt').value}))); toast('🇧🇷 Brasil ativo — animação iniciada'); loadDpi(); refreshLog(); }
+async function pink() { await withLoading('💗 Aplicando Pink', '#ff0080', async () => render(await api('/api/pink', {}))); toast('💗 Pink ativo'); loadDpi(); refreshLog(); }
+async function luznegra() { await withLoading('🖤 Aplicando Luz negra', '#3a1aff', async () => render(await api('/api/luznegra', {}))); toast('🖤 Luz negra ativa'); loadDpi(); refreshLog(); }
+async function avai() { await withLoading('🦁 Aplicando Avaí', '#0047ab', async () => render(await api('/api/avai', {interval:+$('brInt').value}))); toast('🦁 Avaí ativo — azul e branco'); loadDpi(); refreshLog(); }
+async function stopAnim() { render(await api('/api/anim_stop', {})); toast('Animação parada'); }
+async function toggleLights() {
+  const off = S && S.lights_off;
+  await withLoading(off ? '💡 Religando as luzes' : '⚫ Desligando as luzes', off ? '#ffd479' : '#666', async () => render(await api(off ? '/api/lights_on' : '/api/lights_off', {})));
+  toast(off ? '💡 Luzes religadas' : '⚫ Luzes desligadas'); refreshLog();
+}
+async function applyLed() {
+  await withLoading('Aplicando ajuste no perfil ' + cur, $('color').value, async () => render(await api('/api/set_led', {profile:cur, color:$('color').value, effect:$('effect').value, speed:+$('speed').value, brightness:+$('bright').value})));
+  toast('✅ Perfil ' + cur + ' gravado'); refreshLog();
+}
+async function useProfile() { await withLoading('Trocando de perfil', '#7aa7ff', async () => render(await api('/api/set_active', {profile:cur}))); loadDpi(); refreshLog(); }
+
+async function loadDpi() { DPI = await api('/api/dpi', {}); renderDpi(); }
+function renderDpi() {
+  if (!DPI) return; const f = 25;
+  $('dpiRows').innerHTML = DPI.stages.map((st, i) => `<div class="row">
+    <label>Nível ${i+1} ${i===DPI.current?'<b style="color:#6ee7a8">●</b>':''}</label>
+    <input type="range" min="1" max="400" value="${st.x}" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+' (≈'+(this.value*${f})+' DPI)'" onchange="setDpi(${i}, +this.value)">
+    <span class="mono" style="min-width:150px">${st.x} (≈${st.x*f} DPI)</span>
+    <button class="${i===DPI.current?'atual':''}" onclick="useStage(${i})">${i===DPI.current?'✓ atual':'usar'}</button></div>`).join('');
+}
+async function setDpi(stage, x) { DPI = await api('/api/set_dpi', {stage, x}); renderDpi(); refreshLog(); toast('✅ Nível ' + (stage+1) + ' gravado'); }
+async function useStage(stage) { DPI = await api('/api/set_dpi_stage', {stage}); renderDpi(); refreshLog(); }
+
+async function doBackup() { const j = await api('/api/backup', {}); toast('Backup: ' + j.file); loadBackups(); }
+async function loadBackups() { const j = await api('/api/backups'); const sel = $('backups'); sel.replaceChildren(...j.files.map(f => { const o = document.createElement('option'); o.textContent = f; return o; })); }
+async function restore() { const f=$('backups').value; if(!f || !confirm('Restaurar '+f+' no mouse?')) return; const j = await api('/api/restore',{file:f}); toast(`Restaurado (${j.changed} bytes)`); load(); }
+async function refreshLog() {
+  const j = await api('/api/log'); const el = $('log');
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
+  el.innerHTML = j.log.filter(l=>!/\[(tx|rx)\]/.test(l)).map(l => { const k=(l.match(/\[(\w+)\]/)||[])[1]; return `<div class="l-${k}">${l.replace(/</g,'&lt;')}</div>`; }).join('');
+  if (atBottom) el.scrollTop = el.scrollHeight;
+  renderAnim(j.anim);
+}
+load().catch(()=>{}); loadBackups(); refreshLog(); setInterval(refreshLog, 2000);
+</script>
+</body>
+</html>

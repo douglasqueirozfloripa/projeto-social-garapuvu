@@ -1,0 +1,31 @@
+[project]
+name = "redragon-m711-lab"
+version = "0.2.0"
+description = "Laboratório didático de engenharia reversa do mouse Redragon M711 no macOS (Projeto Social Garapuvu)"
+requires-python = ">=3.9"
+dependencies = ["hidapi==0.15.0"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py39"
+
+[tool.ruff.lint]
+# E/W/F: erros e estilo · B: bugs comuns · S: regras de segurança (bandit) · I: imports
+select = ["E", "W", "F", "B", "S", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Testes usam assert e um servidor HTTP local de propósito.
+"tests/*" = ["S101", "S104"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_also = ['if __name__ == "__main__":']
