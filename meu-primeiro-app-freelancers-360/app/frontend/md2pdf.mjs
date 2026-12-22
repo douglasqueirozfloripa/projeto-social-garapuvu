@@ -3,10 +3,25 @@
 // creme, terminais escuros, callouts coloridos (✔ verde, 🏗️ âmbar, ⚠️ alerta, ℹ️ azul),
 // rodapé com "Página X / Y". Uso (de dentro de frontend/): node md2pdf.mjs <in.md> <out.pdf>
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
+import path from "node:path";
 import { chromium } from "@playwright/test";
 
-const [, , mdPath, pdfPath] = process.argv;
-if (!mdPath || !pdfPath) { console.error("uso: node md2pdf.mjs <entrada.md> <saida.pdf>"); process.exit(1); }
+const [, , mdArg, pdfArg] = process.argv;
+if (!mdArg || !pdfArg) { console.error("uso: node md2pdf.mjs <entrada.md> <saida.pdf>"); process.exit(1); }
+
+// Entrada e saída ficam dentro do repositório do app: um caminho como
+// ../../.ssh/config é recusado antes de ler ou gravar qualquer coisa.
+const RAIZ = path.resolve(import.meta.dirname, "..");
+function dentroDoApp(arg) {
+  const abs = path.resolve(arg);
+  if (abs !== RAIZ && !abs.startsWith(RAIZ + path.sep)) {
+    console.error(`caminho fora do app recusado: ${arg}`);
+    process.exit(1);
+  }
+  return abs;
+}
+const mdPath = dentroDoApp(mdArg);
+const pdfPath = dentroDoApp(pdfArg);
 
 const src = readFileSync(mdPath, "utf8");
 
@@ -17,7 +32,7 @@ function inline(t) {
     .replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    .replace(/\[([^[\]]+)\]\(([^()\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
 // Bloco interno (dentro de callouts): listas + texto.
@@ -48,10 +63,19 @@ function quoteClass(text) {
   return "info";
 }
 
+// "| a | b |" (com espaços nas pontas) é linha de tabela.
+function ehLinhaDeTabela(linha) {
+  const t = linha.trim();
+  return t.length >= 2 && t.startsWith("|") && t.endsWith("|");
+}
+
 // Divide "1 · Título" / "5.3 · Título" em { num, rest }.
 function splitNum(text) {
-  const m = text.match(/^(\d+(?:\.\d+)?)\s*·\s*(.*)$/);
-  return m ? { num: m[1], rest: m[2] } : { num: null, rest: text };
+  const ponto = text.indexOf("·");
+  const num = ponto < 0 ? "" : text.slice(0, ponto).trim();
+  return /^\d+(?:\.\d+)?$/.test(num)
+    ? { num, rest: text.slice(ponto + 1).trimStart() }
+    : { num: null, rest: text };
 }
 
 const lines = src.split("\n");
@@ -92,7 +116,7 @@ while (i < lines.length) {
   }
 
   // tabela
-  if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes("-")) {
+  if (ehLinhaDeTabela(line) && i + 1 < lines.length && /^[\s:|-]+$/.test(lines[i + 1]) && lines[i + 1].includes("-")) {
     const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
     const head = parseRow(line); i += 2;
     const rows = [];
@@ -104,10 +128,10 @@ while (i < lines.length) {
   }
 
   // headings
-  const h = line.match(/^(#{1,6})\s+(.*)$/);
+  const h = line.match(/^(#{1,6})\s(.*)$/);
   if (h) {
     const lvl = h[1].length;
-    const { num, rest } = splitNum(h[2]);
+    const { num, rest } = splitNum(h[2].trimStart());
     if (lvl === 2) {
       html += `<h2 class="section">${num ? `<span class="section-num">${num}</span>` : ""}<span>${inline(rest)}</span></h2>`;
     } else if (lvl === 3) {

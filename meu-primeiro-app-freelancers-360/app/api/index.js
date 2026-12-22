@@ -19,6 +19,7 @@ semearUsuarios();
 
 const backend = criarApp();
 const servidor = express();
+servidor.disable("x-powered-by"); // não anuncia o framework nas respostas
 
 // A Vercel preserva a URL original na reescrita (a requisição chega como
 // /api/login), por isso montamos a app do backend sob /api. O segundo use()

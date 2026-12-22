@@ -19,7 +19,7 @@ test('get started link', async ({ page }) => {
 });
 
 
-test.only('Acessar o site principal do saucedemo, logar no sistema', async ({ page }) => {
+test('Acessar o site principal do saucedemo, logar no sistema', async ({ page }) => {
   await page.goto('https://www.saucedemo.com/');
   await page.getByPlaceholder('Username').fill('standard_user');
   await page.getByPlaceholder('Password').fill('secret_sauce');

@@ -23,7 +23,7 @@ export default function Avaliar({ contrato, deId, paraId, aoConcluir }) {
   return (
     <form onSubmit={enviar}>
       <p className="meta">Contrato: <b>{contrato.titulo}</b></p>
-      <label>Sua nota</label>
+      <p className="rotulo" id="rotulo-nota">Sua nota</p>
       <Estrelas valor={nota} onChange={setNota} />
       <label htmlFor="coment">Comentário</label>
       <textarea id="coment" data-testid="input-comentario" rows={3} value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder="Como foi a experiência?" />

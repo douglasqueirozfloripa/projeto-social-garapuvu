@@ -229,7 +229,7 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
         setRot(([lon, lat]) => {
           const prox = lon + 0.06 * sentido.current;
           const [limitado] = limitarRotacao([prox, lat]);
-          if (limitado !== prox) sentido.current *= -1;
+          if (Math.abs(limitado - prox) > 1e-9) sentido.current *= -1;
           return [limitado, lat + (CENTRO_BRASIL[1] - lat) * 0.01];
         });
       }
@@ -394,7 +394,7 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
   return (
     <div className="vagas" data-testid="mapa-vagas">
       <header className="vagas-topo">
-        <p className="vagas-sobretitulo" aria-hidden="true">// radar de oportunidades</p>
+        <p className="vagas-sobretitulo" aria-hidden="true">{"// radar de oportunidades"}</p>
         <h1 className="vagas-titulo">Vagas no Brasil</h1>
         <p className="vagas-sub">
           Freelas em <b>tecnologia, marketing, vendas, eventos e publicidade</b>. Gire o globo, dê zoom e
@@ -456,9 +456,9 @@ export default function MapaVagas({ user = null, vagas: vagasFake = VAGAS_FAKE, 
         <section className="holo" aria-labelledby="titulo-globo">
           <h2 id="titulo-globo" className="sr-only">Globo de vagas</h2>
 
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
           <div
             className="holo-palco"
+            role="application"
             tabIndex={0}
             aria-label="Área do globo: setas giram, mais e menos dão zoom"
             onKeyDown={aoTeclar}

@@ -981,6 +981,15 @@ function SeletorIdioma() {
     lista[j]?.focus();
   };
 
+  // Setas, Home, End e Esc só valem com o menu aberto. O ouvinte fica no
+  // contêiner (não no JSX) porque a div não é um elemento interativo.
+  useEffect(() => {
+    const el = raiz.current;
+    if (!aberto || !el) return undefined;
+    el.addEventListener("keydown", teclas);
+    return () => el.removeEventListener("keydown", teclas);
+  });
+
   const escolher = (codigo) => {
     definirIdioma(codigo);
     track("idioma_" + codigo);
@@ -996,7 +1005,7 @@ function SeletorIdioma() {
   });
 
   return (
-    <div ref={raiz} style={{ position: "relative" }} onKeyDown={aberto ? teclas : undefined}>
+    <div ref={raiz} style={{ position: "relative" }}>
       <button
         ref={botao}
         type="button"
@@ -1518,7 +1527,7 @@ function GarapuvuLanding() {
                     </h3>
 
                     {/* aulas do módulo — só o aberto aparece */}
-                    <div className="gp-card gp-modpainel" id={`modulo-painel-${m.slug}`} role="region" tabIndex={0}
+                    <div className="gp-card gp-modpainel" id={`modulo-painel-${m.slug}`} role="region" tabIndex={0} /* NOSONAR: painel rolável precisa de foco pelo teclado (axe scrollable-region-focusable) */
                       aria-labelledby={`modulo-botao-${m.slug}`}
                       hidden={!active}
                       style={{ padding: "30px 32px", background: COLORS.surface, color: COLORS.text }}>

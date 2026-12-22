@@ -290,7 +290,7 @@ function tabelaChecks(checks) {
 }
 
 function tabelaMetricas(metrics, filtro) {
-  const nomes = Object.keys(metrics).filter(filtro).sort();
+  const nomes = Object.keys(metrics).filter((nome) => filtro(nome)).sort((a, b) => a.localeCompare(b));
   if (!nomes.length) return `<p class="vazio">Nenhuma métrica nesta categoria.</p>`;
   const trs = nomes
     .map((nome) => {
@@ -341,7 +341,7 @@ function guiaMetricas(metrics, gates = [], checks = []) {
   // Ordena: métricas REPROVADAS primeiro (é o que o aluno precisa estudar),
   // depois a ordem didática, depois o resto em ordem alfabética.
   const ordenadas = ORDEM_GUIA.filter((n) => presentes.has(n))
-    .concat([...presentes].filter((n) => !ORDEM_GUIA.includes(n)).sort())
+    .concat([...presentes].filter((n) => !ORDEM_GUIA.includes(n)).sort((a, b) => a.localeCompare(b)))
     .sort((a, b) => (cartaoReprovado(b) ? 1 : 0) - (cartaoReprovado(a) ? 1 : 0));
 
   const itens = ordenadas

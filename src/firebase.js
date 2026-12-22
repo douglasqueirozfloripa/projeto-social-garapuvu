@@ -48,5 +48,5 @@ export function track(eventName, params = {}) {
   }
 }
 
-export { app, analytics, db };
+export { app, db };
 export default app;

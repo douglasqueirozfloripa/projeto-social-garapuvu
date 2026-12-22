@@ -2448,7 +2448,11 @@ def main() -> None:
     args = parser.parse_args()
     html_text = build_html()
     if args.html:
-        args.html.write_text(html_text, encoding="utf-8")
+        # O HTML só pode ser gravado dentro do repositório (nada de ../../ fora dele).
+        destino = args.html.resolve()
+        if not destino.is_relative_to(ROOT.parent):
+            parser.error(f"caminho fora do repositório: {args.html}")
+        destino.write_text(html_text, encoding="utf-8")
         print(f"HTML gravado em {args.html}")
         return
     pdf = ROOT / f"{OUTPUT_STEM}.pdf"
