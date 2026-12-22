@@ -88,24 +88,33 @@ jobs:
     name: SonarQube Cloud
     needs: laboratorio
     runs-on: ubuntu-latest
+    # Mesmo padrão do Garapuvu Catch Request: secret SONAR_TOKEN e as variáveis
+    # SONAR_ORGANIZATION e SONAR_PROJECT_KEY (Settings › Secrets and variables › Actions).
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+      SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY_REDRAGON }}
     steps:
-      - name: Sem SONAR_TOKEN, o Sonar é pulado
-        if: env.SONAR_TOKEN == ''
-        run: echo "::notice::Cadastre o secret SONAR_TOKEN para ligar a análise do Sonar (veja SEGURANCA.md)."
+      - name: Sem configuração, o Sonar é pulado
+        if: env.SONAR_TOKEN == '' || env.SONAR_ORGANIZATION == '' || env.SONAR_PROJECT_KEY == ''
+        run: echo "::notice::Configure SONAR_TOKEN, SONAR_ORGANIZATION e SONAR_PROJECT_KEY_REDRAGON para ligar o Sonar (veja SEGURANCA.md)."
       - uses: actions/checkout@v7
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != ''
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v8
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != ''
         with:
           name: cobertura-redragon
           path: ${{ env.LAB }}
       - uses: SonarSource/sonarqube-scan-action@v9.0.0
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != ''
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io
         with:
           projectBaseDir: ${{ env.LAB }}
-          args: -Dsonar.qualitygate.wait=true
+          args: >
+            -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
+            -Dsonar.qualitygate.wait=true

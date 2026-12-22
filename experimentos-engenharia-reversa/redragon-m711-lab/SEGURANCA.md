@@ -69,13 +69,18 @@ Actions vai repetir tudo no PR.
 
 ### Ligar o Sonar
 
-1. Entre em [sonarcloud.io](https://sonarcloud.io) com a conta GitHub dona do repositório e importe o repo.
-2. Confira a organização e a chave em `sonar-project.properties`.
-3. Em *Administration › Analysis Method*, desligue a *Automatic Analysis*.
-4. Gere um token e cadastre como secret `SONAR_TOKEN` em *Settings › Secrets and variables › Actions*.
-5. Opcional: em *Settings › Branches › Branch protection*, exija os checks "Segurança" antes do merge.
+Mesmo padrão do [Garapuvu Catch Request](https://github.com/douglasqueirozfloripa/garapuvu-catch-request):
 
-Enquanto o secret não existir, o job do Sonar só deixa um aviso e não falha.
+1. Em [sonarcloud.io](https://sonarcloud.io), com a conta GitHub dona do repositório, crie um projeto para
+   este laboratório e anote a *Organization Key* e a *Project Key*.
+2. Em *Administration › Analysis Method*, desligue a *Automatic Analysis* (a análise vem da Actions,
+   que envia a cobertura).
+3. No GitHub, em *Settings › Secrets and variables › Actions*, cadastre o secret `SONAR_TOKEN` e as
+   variáveis `SONAR_ORGANIZATION` e `SONAR_PROJECT_KEY_REDRAGON`.
+4. Opcional: em *Settings › Branches*, exija os checks "Segurança" antes do merge.
+
+Enquanto faltar alguma dessas três configurações, o job do Sonar só deixa um aviso e não falha.
+O `coverage.xml` (100%) é gerado pelo job do laboratório e entregue ao Sonar como artefato.
 
 ## Riscos que continuam (aceitos para um laboratório)
 

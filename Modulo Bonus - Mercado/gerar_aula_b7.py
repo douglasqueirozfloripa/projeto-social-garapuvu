@@ -87,10 +87,10 @@ PAGES = [
         "title": "Linha do tempo de uma tarde",
         "lead": "Cerca de 2h50 entre a primeira pergunta e o app instalado com cinco perfis.",
         "cards": [
-            card("16h38 · Só leitura", "Identificamos o mouse no USB (04d9:fc62, chip Holtek) e salvamos os 8 KB da memória dele."),
-            card("16h55 · Cor fixa", "O efeito é um par de bytes, e mexíamos em um só. Com 01,02 o laranja #FF4500 ficou parado."),
-            card("17h06 · App instalado", "Serviço do macOS que sobe no login e um atalho na Mesa que abre a interface no navegador."),
-            card("17h08–18h17 · Ampliação", "Perfis Avaí, Pink e Luz negra. Tentativa no teclado HyperX, encerrada por segurança."),
+            card("13h38 · Só leitura", "Identificamos o mouse no USB (04d9:fc62, chip Holtek) e salvamos os 8 KB da memória dele."),
+            card("13h55 · Cor fixa", "O efeito é um par de bytes, e mexíamos em um só. Com 01,02 o laranja #FF4500 ficou parado."),
+            card("14h06 · App instalado", "Serviço do macOS que sobe no login e um atalho na Mesa que abre a interface no navegador."),
+            card("14h08–15h17 · Ampliação", "Perfis Avaí, Pink e Luz negra. Tentativa no teclado HyperX, encerrada por segurança."),
         ],
     },
     {
@@ -199,7 +199,7 @@ PAGES = [
             "QUANDO        PERFIL  REGISTRO                  O QUE É\n"
             "18/12 14:59   0       80 ff 45 00 01 02 02 03   laranja, fixo (app)\n"
             "18/12 15:08   0       80 ff 45 00 02 08 00 03   onda, vel. 8 (mouse)\n"
-            "18/12 17:14   0       80 ff 45 00 01 08 02 03   fixo de novo (app)\n"
+            "18/12 15:12   0       80 ff 45 00 01 08 02 03   fixo de novo (app)\n"
             "21/12 11:56   0       80 ff 45 00 02 08 00 03   onda, vel. 8 (mouse)\n"
             "22/12 leitura 2       80 ff ff ff 02 08 00 03   onda, vel. 8 (mouse)\n"
             "\n"
@@ -270,7 +270,7 @@ PAGES = [
         "lead": "O Claude Code também opera com permissões. Quem decide o limite é você.",
         "cards": [
             card("A senha nunca foi para a IA", "O agente tentou sudo sem senha e falhou. Eu rodei o comando no meu Terminal e digitei a senha."),
-            card("Perguntar antes de agir", "Foram 48 perguntas durante a sessão, uma antes de cada gravação arriscada no mouse."),
+            card("Pessoa no circuito", "Foram 48 perguntas: depois de cada teste, eu dizia o que o mouse fez antes do próximo passo."),
             card("Modos de permissão", "Configure o que o agente pode fazer sem pedir e o que sempre exige aprovação humana."),
             card("Revisar o que ele diz", "O agente admitiu o erro do modo exclusivo. Confira as conclusões dele com evidência."),
         ],
@@ -278,18 +278,18 @@ PAGES = [
     {
         "section": "Parte D · Governança",
         "title": "Permissões do Claude Code no experimento",
-        "lead": "Modo auto: um classificador decide cada ação. Nenhuma regra fixa salva. 237 ações aceitas, 0 recusadas.",
+        "lead": "Modo auto: um classificador decide cada ação. Nenhuma regra fixa salva. 236 ações aceitas, nenhuma recusada.",
         "cards": [
             card("Liberado pelo classificador", "162 comandos Bash, 7 arquivos escritos, 6 buscas na web e 4 subagentes de pesquisa."),
             card("Liberado sem perguntar", "3 leituras de arquivo, 4 paradas de processo do próprio agente e 2 notas na memória dele."),
-            card("Ficou com a pessoa", "48 respostas sobre o que o mouse fez, uma por vez, antes de cada gravação arriscada."),
+            card("Ficou com a pessoa", "48 respostas sobre o que o mouse fez depois de cada teste, antes do próximo passo."),
             card("Não liberado", "Senha de admin: sudo -n falhou. Mas o classificador aceitou criar os scripts com sudo."),
         ],
     },
     {
         "section": "Parte D · Governança",
         "title": "O que cada permissão permitiu fazer",
-        "lead": "A mesma sessão, ferramenta por ferramenta. O freio real foi a pergunta antes de gravar.",
+        "lead": "A mesma sessão, ferramenta por ferramenta. O freio real foi a pessoa conferindo cada teste.",
         "prompt": (
             "Bash            162  achar o mouse (ioreg), criar o venv, testar a API\n"
             "                     com curl, instalar o serviço com launchctl\n"
@@ -393,7 +393,7 @@ PAGES = [
     {
         "section": "Parte D · Custo e CodeBurn",
         "title": "Quanto custou o experimento",
-        "lead": "Números calculados a partir do log da sessão de 18/12 (16h27–19h19), não pelo CodeBurn.",
+        "lead": "Números calculados a partir do log da sessão de 18/12 (13h27–16h19), não pelo CodeBurn.",
         "cards": [
             card("254 respostas do modelo", "Claude Opus em uma única sessão de cerca de 2h50."),
             card("190 mil tokens gerados", "Código, explicações e o post do LinkedIn. É a parte mais cara por token."),

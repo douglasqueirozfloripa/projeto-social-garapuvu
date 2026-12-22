@@ -24,6 +24,7 @@ exclude_dirs = ["tests", ".venv"]
 branch = true
 source = ["."]
 omit = ["tests/*"]
+relative_files = true
 
 [tool.coverage.report]
 fail_under = 100
