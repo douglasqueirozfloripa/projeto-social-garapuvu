@@ -14,7 +14,7 @@ Produção Musical com QA e Salesforce com QA.
   **português (Brasil e Guiné-Bissau), criolo da Guiné-Bissau, português de Portugal, inglês, espanhol, chinês e hindi**
 - **Instagram:** [@projetogarapuvu](https://www.instagram.com/projetogarapuvu/)
 
-**464 testes automatizados** distribuídos em 6 projetos: os 284 dos cinco projetos de código e
+**497 testes automatizados** distribuídos em 6 projetos: os 317 dos cinco projetos de código e
 os 180 da landing page (traduções e interface/acessibilidade). Veja [Testes e cobertura](#testes-e-cobertura).
 
 ---
