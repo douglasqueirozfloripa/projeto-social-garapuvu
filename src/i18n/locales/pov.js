@@ -367,6 +367,7 @@ export default {
         "abertura i documentason di bugs",
         "siguransa di software",
         "Introduson à feramenta Salesforce",
+        "Engenharia reversa, siguransa i permisons di macOS",
       ],
     },
   },

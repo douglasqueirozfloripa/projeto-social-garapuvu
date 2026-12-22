@@ -362,6 +362,7 @@ export default {
         "Reporte y documentación de bugs",
         "Seguridad de software",
         "Introducción a la herramienta Salesforce",
+        "Ingeniería inversa, seguridad y permisos en macOS",
       ],
     },
   },

@@ -182,7 +182,7 @@ export const LESSON_CITATIONS = {
 };
 
 // Números dos cartões do topo; os rótulos ficam em locales/*.js → `stats.itens`.
-export const STATS = ["50+", "37", "06", "02"];
+export const STATS = ["50+", "38", "06", "02"];
 
 // Balanço da turma de 2026 e próximos passos. Os estados distinguem entregas,
 // acompanhamento, pendências e itens que ainda precisam de confirmação. Os textos

@@ -362,6 +362,7 @@ export default {
         "缺陷的提交与记录",
         "软件安全",
         "Salesforce 工具入门",
+        "逆向工程、安全与 macOS 权限",
       ],
     },
   },

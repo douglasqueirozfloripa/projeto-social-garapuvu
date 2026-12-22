@@ -83,7 +83,7 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
       await expect(botao).toHaveAttribute('aria-expanded', 'true');
       await expect(painel).toBeVisible();
       const aulas = painel.locator('ol > li');
-      await expect(aulas).toHaveCount(6);
+      await expect(aulas).toHaveCount(7);
       for (const texto of [
         'SQL e validação de dados — previsto para 2027',
         'Ferramentas de mercado',
@@ -91,6 +91,7 @@ funcionalidade('Conteúdo das novas trilhas e balanço de 2026', () => {
         'Abertura e documentação de bugs',
         'Segurança de software',
         'Introdução à ferramenta Salesforce',
+        'Engenharia reversa, segurança e permissões no macOS',
       ]) await expect(painel).toContainText(texto);
 
       const sql = aulas.nth(0);

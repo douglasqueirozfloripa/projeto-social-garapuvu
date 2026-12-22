@@ -367,6 +367,7 @@ export default {
         "Abertura e documentação de erros",
         "Segurança de software",
         "Introdução à ferramenta Salesforce",
+        "Engenharia inversa, segurança e permissões no macOS",
       ],
     },
   },

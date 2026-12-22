@@ -359,6 +359,7 @@ export default {
         "Reporting and documenting bugs",
         "Software security",
         "Introduction to Salesforce",
+        "Reverse engineering, security and macOS permissions",
       ],
     },
   },
