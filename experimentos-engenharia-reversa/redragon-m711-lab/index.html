@@ -40,7 +40,7 @@
   .hint { color:var(--dim); font-size:13px; }
   code, .mono { font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
   #log { height:220px; overflow:auto; background:#0b0c10; border-radius:8px; padding:10px; font-size:12px; white-space:pre-wrap; }
-  .l-tx { color:#7aa7ff; } .l-rx { color:#9aa0ab; } .l-ok { color:#6ee7a8; } .l-ERRO { color:#ff8a8f; } .l-NOTA { color:#ffd479; } .l-teste { color:#f0abfc; }
+  .l-tx { color:#7aa7ff; } .l-rx { color:#9aa0ab; } .l-ok { color:#6ee7a8; } .l-ERRO { color:#ff8a8f; } .l-NOTA { color:#ffd479; } .l-teste { color:#f0abfc; } .l-GUARDA { color:#ffb86b; }
   .anim { display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:#10251a; color:#9be8bb; font-size:14px; align-items:center; gap:10px; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .anim .grow { flex:1; overflow:hidden; text-overflow:ellipsis; }
   .anim .cnum { display:inline-block; min-width:5ch; text-align:right; }
@@ -117,6 +117,17 @@
       <p class="hint">Solte o controle para gravar. "usar" torna o nível o atual; o botão de DPI do mouse alterna entre eles.</p>
     </div>
 
+    <div class="card" id="guardCard">
+      <h2>🛡️ Guardião de cores</h2>
+      <div class="row">
+        <span id="guardLbl" class="pill">–</span>
+        <button id="guardBtn" onclick="toggleGuard()">Desligar guardião</button>
+        <button id="guardCheckBtn" onclick="guardCheck()">🔍 Conferir agora</button>
+      </div>
+      <p class="hint" id="guardInfo"></p>
+      <p class="hint">O botão de LED do mouse troca o efeito do perfil ativo e o mouse salva a troca. O guardião relê a memória
+        a cada 30 s e regrava a cor escolhida aqui. Desligue se quiser usar os efeitos do próprio mouse.</p>
+    </div>
     <div class="card">
       <h2>Registro</h2>
       <div id="log" class="mono"></div>
@@ -162,7 +173,22 @@ function render(j) {
     <td>${l.profile}${l.profile===j.active?' <b style="color:#6ee7a8">●</b>':''}</td>
     <td><span class="sw" style="background:#${hex2(l.r)}${hex2(l.g)}${hex2(l.b)}"></span> <code>#${hex2(l.r)}${hex2(l.g)}${hex2(l.b)}</code></td>
     <td>${l.effect}</td><td>${l.speed}</td><td>${l.brightness}</td></tr>`).join('');
-  renderAnim(j.anim);
+  renderAnim(j.anim); renderGuard(j.guard);
+}
+function renderGuard(g) {
+  if (!g) return;
+  const lbl = $('guardLbl');
+  lbl.className = 'pill ' + (g.enabled ? 'ok' : ''); lbl.textContent = g.enabled ? 'ligado' : 'desligado';
+  $('guardBtn').textContent = g.enabled ? 'Desligar guardião' : 'Ligar guardião';
+  $('guardInfo').textContent = `${g.checks} conferências · ${g.fixes} correções · última: ${g.last || '—'}` + (g.error ? ' · ⚠️ ' + g.error : '');
+}
+async function toggleGuard() {
+  const on = !(S && S.guard && S.guard.enabled);
+  render(await api('/api/guard', {enabled: on})); toast(on ? '🛡️ Guardião ligado' : 'Guardião desligado'); refreshLog();
+}
+async function guardCheck() {
+  const j = await api('/api/guard_check', {}); render(j);
+  toast(j.fixed ? `🛡️ ${j.fixed} perfil(is) corrigido(s)` : '🛡️ Tudo certo: nada mudou no mouse'); refreshLog();
 }
 function renderAnim(a) {
   const box = $('animBox');
@@ -234,7 +260,7 @@ async function refreshLog() {
   const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
   el.innerHTML = j.log.filter(l=>!/\[(tx|rx)\]/.test(l)).map(l => { const k=(l.match(/\[(\w+)\]/)||[])[1]; return `<div class="l-${k}">${l.replace(/</g,'&lt;')}</div>`; }).join('');
   if (atBottom) el.scrollTop = el.scrollHeight;
-  renderAnim(j.anim);
+  renderAnim(j.anim); renderGuard(j.guard);
 }
 load().catch(()=>{}); loadBackups(); refreshLog(); setInterval(refreshLog, 2000);
 </script>

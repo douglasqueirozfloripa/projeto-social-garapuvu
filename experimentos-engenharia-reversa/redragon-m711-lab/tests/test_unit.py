@@ -77,7 +77,10 @@ class LogEEstadoTest(BaseUnit):
         self.srv.lights_on()
         efeitos = [led["effect"] for led in self.srv.leds()[:3]]
         self.assertEqual(efeitos, ["respirar", "fixo", "fixo"])
-        self.assertEqual(self.srv.load_state(), {"outro": 1})
+        st = self.srv.load_state()
+        self.assertNotIn("saved_effects", st)
+        self.assertEqual(st["outro"], 1)
+        self.assertEqual(st["desired"]["0"][3:6], [0x01, 0x02, 0x04])  # o guardião passa a manter "respirar"
 
 
 class HidTest(BaseUnit):
@@ -289,6 +292,10 @@ class DpiTest(BaseUnit):
 
 
 class MainTest(BaseUnit):
+    def tearDown(self):
+        self.srv.guard_stop()
+        self.srv.anim_cancel()
+
     def test_main_sobe_o_servidor_em_localhost(self):
         chamado = {}
 
@@ -301,6 +308,7 @@ class MainTest(BaseUnit):
 
         self.srv.main(ServidorFalso)
         self.assertEqual(chamado, {"endereco": ("127.0.0.1", 8711), "handler": self.srv.H, "serve": True})
+        self.assertIsNotNone(self.srv.guard["thread"])  # o guardião sobe junto com o servidor
 
 
 class ProbeTest(unittest.TestCase):

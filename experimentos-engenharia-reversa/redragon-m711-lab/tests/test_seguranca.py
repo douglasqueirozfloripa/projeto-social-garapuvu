@@ -61,6 +61,15 @@ class SegurancaTest(unittest.TestCase):
         self.assertEqual(r.status, 403)
         self.assertEqual(self.writes(), [])
 
+    def test_guardiao_tambem_exige_cabecalho_proprio(self):
+        for path in ("/api/guard", "/api/guard_check"):
+            with self.subTest(path=path):
+                conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+                conn.request("POST", path, body=b'{"enabled": false}', headers={"Host": self.host, "Content-Type": "application/json"})
+                self.assertEqual(conn.getresponse().status, 403)
+                conn.close()
+        self.assertEqual(self.writes(), [])
+
     def test_recusa_post_sem_cabecalho_proprio(self):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         conn.request("POST", "/api/clinicorp", body=b"{}", headers={"Host": self.host, "Content-Type": "application/json"})
@@ -110,6 +119,9 @@ class SegurancaTest(unittest.TestCase):
             ("/api/read", {"addr": "../etc", "size": 1}),
             ("/api/restore", {"file": "../../etc/passwd"}),
             ("/api/rota-inexistente", {}),
+            ("/api/guard", {"enabled": "sim"}),
+            ("/api/guard", {"enabled": 1}),
+            ("/api/guard", {}),
         ]
         for path, body in casos:
             with self.subTest(path=path, body=body):

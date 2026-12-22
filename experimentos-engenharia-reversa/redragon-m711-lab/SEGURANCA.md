@@ -38,6 +38,19 @@ Comparado ao protótipo de 18/12/2026:
 10. **Código testável:** `server.py` e `probe.py` têm a entrada em `main()`, o que permite testar tudo
     sem o mouse. Cobertura atual: **100% das linhas e dos desvios** (440 linhas, 160 desvios).
 
+## O que mudou na versão 0.3.0 (guardião de cores)
+
+1. **O guardião só lê, e grava só o que mudou.** A cada 30 s lê 40 bytes; grava apenas o registro de LED
+   que divergir, pelo mesmo `write_mem` (lista de comandos, limite de memória e backup antes da 1ª gravação).
+2. **`estado.json` não é confiável às cegas.** Cada registro guardado passa por `valid_record` (perfil 0–4,
+   7 bytes de 0 a 255); registro inválido é ignorado e vai para o log, sem chegar ao mouse.
+3. **Rotas novas com as mesmas barreiras.** `/api/guard` aceita só `true`/`false` (outro valor recebe 400)
+   e `/api/guard_check` exige `Host`, `Origin` e o cabeçalho `X-M711-Lab`, como as demais.
+4. **Testes de interface** no Chrome conferem que o log não executa HTML (nota com `<img onerror>`) e que a
+   página não tem erros de JavaScript.
+5. **Efeito colateral aceito:** com o guardião ligado, um efeito escolhido nos botões do mouse é desfeito em
+   até 30 s. A interface permite desligar o guardião.
+
 ## Verificações automáticas
 
 | Ferramenta | O que procura | Onde roda |
@@ -47,7 +60,8 @@ Comparado ao protótipo de 18/12/2026:
 | **Bandit** | análise estática de segurança em Python (SAST) | Husky e Actions |
 | **pip-audit** | dependências com vulnerabilidade publicada | Husky e Actions |
 | **Semgrep** | regras da comunidade para Python, JavaScript e segredos | Actions |
-| **Testes** (75) | unitários (`test_unit.py`), de integração com o servidor HTTP real (`test_integracao.py`) e de segurança (`test_seguranca.py`: CSRF, DNS rebinding, entradas inválidas, path traversal, backup truncado, injeção no log), todos com um mouse simulado | Husky e Actions |
+| **Testes** (100) | unitários (`test_unit.py`), de integração com o servidor HTTP real (`test_integracao.py`), de segurança (`test_seguranca.py`: CSRF, DNS rebinding, entradas inválidas, path traversal, backup truncado, injeção no log) e do guardião (`test_guardiao.py`), todos com um mouse simulado | Husky e Actions |
+| **Testes de interface** (8) | `tests_ui/`: a página real no Chrome (Playwright) com servidor e mouse simulados, incluindo o bug do efeito trocado pelo firmware e XSS no log | Actions (fora do pre-commit `--rapido`) |
 | **coverage.py** | cobertura de linhas e de desvios; **abaixo de 100% a verificação falha** | Husky e Actions; o `coverage.xml` vai para o Sonar |
 | **SonarQube Cloud** | bugs, vulnerabilidades, *security hotspots*, duplicação e cobertura, com *quality gate* | Actions, quando o secret `SONAR_TOKEN` existe |
 

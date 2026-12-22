@@ -178,6 +178,37 @@ class MemoriaTest(ServidorBase):
         self.post("/api/note", {"text": "   "}, status=400)
 
 
+class GuardiaoTest(ServidorBase):
+    def test_conferencia_manual_corrige_o_efeito_trocado_pelo_firmware(self):
+        self.post("/api/clinicorp")
+        self.mouse.mem[0x44C:0x44F] = bytes([0x02, 0x08, 0x00])  # botão de LED do mouse
+        j = self.post("/api/guard_check")
+        self.assertEqual(j["fixed"], 1)
+        self.assertEqual(j["leds"][0]["effect"], "fixo")
+        self.assertEqual(j["guard"]["fixes"] >= 1, True)
+
+    def test_desligar_e_religar_o_guardiao(self):
+        self.post("/api/clinicorp")
+        self.assertFalse(self.post("/api/guard", {"enabled": False})["guard"]["enabled"])
+        self.mouse.mem[0x44C:0x44F] = bytes([0x02, 0x08, 0x00])
+        self.assertEqual(self.post("/api/guard_check")["fixed"], 0)
+        self.assertTrue(self.post("/api/guard", {"enabled": True})["guard"]["enabled"])
+        self.assertEqual(self.post("/api/guard_check")["fixed"], 1)
+
+    def test_estado_e_log_mostram_o_guardiao(self):
+        self.assertIn("guard", self.post("/api/state"))
+        code, j = self.call("GET", "/api/log")
+        self.assertEqual(code, 200)
+        self.assertEqual(set(j["guard"]), {"enabled", "interval", "checks", "fixes", "last", "error"})
+
+    def test_restaurar_backup_vira_a_configuracao_protegida(self):
+        self.post("/api/pink")
+        nome = self.post("/api/backup")["file"]
+        self.post("/api/clinicorp")
+        self.post("/api/restore", {"file": nome})
+        self.assertEqual(self.srv.load_state()["desired"]["3"][:3], [0xFF, 0x00, 0x80])
+
+
 class ErrosTest(ServidorBase):
     def test_corpo_invalido(self):
         casos = [

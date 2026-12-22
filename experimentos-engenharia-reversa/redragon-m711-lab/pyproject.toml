@@ -1,6 +1,6 @@
 [project]
 name = "redragon-m711-lab"
-version = "0.2.0"
+version = "0.3.0"
 description = "Laboratório didático de engenharia reversa do mouse Redragon M711 no macOS (Projeto Social Garapuvu)"
 requires-python = ">=3.9"
 dependencies = ["hidapi==0.15.0"]
@@ -16,14 +16,15 @@ select = ["E", "W", "F", "B", "S", "I"]
 [tool.ruff.lint.per-file-ignores]
 # Testes usam assert e um servidor HTTP local de propósito.
 "tests/*" = ["S101", "S104"]
+"tests_ui/*" = ["S101", "S104"]
 
 [tool.bandit]
-exclude_dirs = ["tests", ".venv"]
+exclude_dirs = ["tests", "tests_ui", ".venv"]
 
 [tool.coverage.run]
 branch = true
 source = ["."]
-omit = ["tests/*"]
+omit = ["tests/*", "tests_ui/*"]
 relative_files = true
 
 [tool.coverage.report]

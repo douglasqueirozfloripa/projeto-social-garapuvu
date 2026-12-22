@@ -14,6 +14,11 @@ Segurança (detalhes em SEGURANCA.md):
 - só atende 127.0.0.1, confere Host e Origin e exige o cabeçalho X-M711-Lab nos POST
   (bloqueia DNS rebinding e pedidos forjados por outros sites);
 - limita o tamanho do corpo, escapa o log e manda cabeçalhos de segurança (CSP etc.).
+
+Guardião de cores (bug de 21/12/2026): o botão de LED do mouse troca o efeito do perfil ativo
+(para "onda", 02 08 00) e o firmware salva a troca. O servidor guarda a configuração desejada em
+estado.json, relê os registros de LED a cada GUARD_INTERVAL segundos e regrava o que o firmware mudou.
+Ao subir (login, reboot), retoma a animação que estava rodando.
 """
 import datetime
 import json
@@ -82,6 +87,7 @@ DPI_STAGES, DPI_RAW_MAX = 5, 400
 SPEED_MAX, BRIGHT_MAX = 8, 3  # maiores valores usados nos testes com o M711 (velocidade 8 no efeito onda)
 ANIM_INTERVAL = (1, 60)  # segundos; cada troca é uma gravação na memória do mouse
 NOTE_MAX = 500
+GUARD_INTERVAL = 30.0  # segundos entre as conferências do guardião (só leitura; grava só se mudou)
 ALLOWED_CMDS = {0xF1, 0xF2, 0xF3, 0xF5}
 RID_LEN = {2: 16, 3: 64, 4: 256}
 
@@ -111,9 +117,19 @@ BRASIL_COLORS = [("verde", (0x00, 0xFF, 0x10)), ("amarelo", (0xFF, 0xC8, 0x00)),
 
 ANIMS["brasil"]["colors"] = BRASIL_COLORS
 
+# Configuração inicial do guardião: [R, G, B, modoA, velocidade, modoB, brilho] dos perfis aprovados.
+DEFAULT_DESIRED = {
+    "0": [*CLINICORP["color"], 0x01, 0x02, 0x02, 0x03],
+    "1": [*BRASIL_COLORS[0][1], 0x01, 0x02, 0x02, 0x03],
+    "2": [*ANIMS["avai"]["colors"][0][1], 0x01, 0x02, 0x02, 0x03],
+    "3": [*PINK["color"], 0x01, 0x02, 0x02, 0x03],
+    "4": [*LUZNEGRA["color"], 0x01, 0x02, 0x02, LUZNEGRA["brightness"]],
+}
+
 lock = threading.Lock()
 state = {"dev": None, "backup_done": False, "log": []}
 anim = {"thread": None, "stop": threading.Event(), "interval": 2.0, "writes": 0, "color": None, "name": None}
+guard = {"thread": None, "stop": threading.Event(), "checks": 0, "fixes": 0, "last": None, "error": None}
 
 
 def log(kind, text):
@@ -139,12 +155,13 @@ def save_state(s):
 
 def lights_on():
     """Religa os perfis apagados pelo botão 'apagar', com os efeitos que tinham antes."""
-    st = load_state()
-    saved = st.pop("saved_effects", None)
+    saved = load_state().get("saved_effects")
     if not saved:
         return
     for prof, eff in saved.items():
         set_led(int(prof), effect=eff if eff in EFFECTS and eff != "desligado" else "fixo")
+    st = load_state()  # set_led atualizou a configuração desejada; relê antes de salvar
+    st.pop("saved_effects", None)
     save_state(st)
     log("info", "luzes religadas com os efeitos anteriores")
 
@@ -281,7 +298,16 @@ def set_led(profile, color=None, effect=None, speed=None, brightness=None, quiet
     if not quiet:
         cor = f"#{rec[1]:02x}{rec[2]:02x}{rec[3]:02x}"
         log("teste", f"LED perfil {profile}: {cor} efeito={effect_name(rec[4], rec[6])} vel={rec[5]} brilho={rec[7]}")
-    return write_mem(addr + 1, rec[1:], quiet=quiet, verify=verify)
+    ok = write_mem(addr + 1, rec[1:], quiet=quiet, verify=verify)
+    remember(profile, rec[1:])
+    return ok
+
+
+def remember(profile, rec):
+    """Guarda o registro de LED escolhido no app: é o que o guardião vai manter no mouse."""
+    st = load_state()
+    st.setdefault("desired", {})[str(profile)] = list(rec)
+    save_state(st)
 
 
 def active():
@@ -324,6 +350,9 @@ def anim_cancel():
     anim["stop"].set()
     anim["thread"] = None
     anim["color"] = None
+    st = load_state()
+    if st.pop("anim", None) is not None:
+        save_state(st)
 
 
 def anim_start(interval, name="brasil"):
@@ -334,12 +363,117 @@ def anim_start(interval, name="brasil"):
     anim["stop"] = stop = threading.Event()
     anim["thread"] = threading.Thread(target=anim_loop, args=(stop, name, spec["profile"], spec["colors"]), daemon=True)
     anim["thread"].start()
+    st = load_state()
+    st["anim"] = {"name": name, "interval": anim["interval"]}  # para retomar depois de reiniciar
+    save_state(st)
     log("info", f"animação {name} iniciada (troca a cada {anim['interval']:.0f}s)")
 
 
 def anim_status():
     return {"running": bool(anim["thread"] and anim["thread"].is_alive() and not anim["stop"].is_set()), "interval": anim["interval"],
             "writes": anim["writes"], "color": anim["color"], "name": anim["name"]}
+
+
+# ---------- Guardião de cores ----------
+
+def valid_record(key, rec):
+    return (isinstance(key, str) and key.isdigit() and int(key) < PROFILES and isinstance(rec, list) and len(rec) == 7
+            and all(isinstance(b, int) and not isinstance(b, bool) and 0 <= b <= 0xFF for b in rec))
+
+
+def guard_check_locked():
+    """Relê os 5 registros de LED e regrava os que o firmware mudou. Chame com o lock em mãos."""
+    st = load_state()
+    desired = st.get("desired") or {}
+    if not st.get("guard", True) or not desired:
+        return 0
+    raw = read_mem(LED_BASE, LED_STRIDE * PROFILES)
+    busy = ANIMS[anim["name"]]["profile"] if anim_status()["running"] else None
+    fixed = 0
+    for key, want in sorted(desired.items()):
+        if not valid_record(key, want):
+            log("ERRO", f"guardião: registro inválido em estado.json para o perfil {key!r}; ignorado")
+            continue
+        p = int(key)
+        if p == busy:
+            continue  # a animação já regrava este perfil
+        cur = list(raw[p * LED_STRIDE + 1 : (p + 1) * LED_STRIDE])
+        if cur == want:
+            continue
+        log("GUARDA", f"perfil {p}: o firmware trocou para {bytes(cur).hex(' ')}; regravando {bytes(want).hex(' ')}")
+        write_mem(LED_BASE + p * LED_STRIDE + 1, want, quiet=True)
+        fixed += 1
+    guard["checks"] += 1
+    guard["fixes"] += fixed
+    guard["last"] = f"{datetime.datetime.now():%H:%M:%S}"
+    return fixed
+
+
+def guard_check():
+    with lock:
+        return guard_check_locked()
+
+
+def guard_loop(stop):
+    """Confere logo ao iniciar e depois a cada GUARD_INTERVAL. Erro (mouse fora) só é logado quando muda."""
+    while True:
+        try:
+            guard_check()
+            if guard["error"]:
+                log("info", "guardião: mouse respondendo de novo")
+                guard["error"] = None
+        except Exception as e:  # noqa: BLE001 - o guardião nunca derruba o servidor
+            msg = f"{type(e).__name__}: {e}"
+            if msg != guard["error"]:
+                log("ERRO", f"guardião: {msg}")
+                guard["error"] = msg
+        if stop.wait(GUARD_INTERVAL):
+            break
+
+
+def guard_start():
+    guard["stop"].set()
+    guard["stop"] = stop = threading.Event()
+    guard["thread"] = threading.Thread(target=guard_loop, args=(stop,), daemon=True)
+    guard["thread"].start()
+    log("info", f"guardião de cores ligado (confere a cada {GUARD_INTERVAL:.0f}s)")
+
+
+def guard_stop():
+    guard["stop"].set()
+    t, guard["thread"] = guard["thread"], None
+    if t is not None:
+        t.join(5)  # espera a conferência em andamento terminar
+
+
+def guard_status():
+    st = load_state()
+    return {"enabled": st.get("guard", True), "interval": GUARD_INTERVAL, "checks": guard["checks"],
+            "fixes": guard["fixes"], "last": guard["last"], "error": guard["error"]}
+
+
+def desired_from_memory():
+    """Depois de restaurar um backup, a memória restaurada vira a configuração desejada."""
+    raw = read_mem(LED_BASE, LED_STRIDE * PROFILES)
+    st = load_state()
+    st["desired"] = {str(p): list(raw[p * LED_STRIDE + 1 : (p + 1) * LED_STRIDE]) for p in range(PROFILES)}
+    save_state(st)
+
+
+def startup():
+    """Ao subir (login ou reboot): configuração inicial, retomar a animação e ligar o guardião."""
+    st = load_state()
+    if "desired" not in st:
+        st["desired"] = {k: list(v) for k, v in DEFAULT_DESIRED.items()}
+        save_state(st)
+        log("info", "guardião: configuração inicial com os 5 perfis aprovados")
+    resume = st.get("anim")
+    if isinstance(resume, dict) and resume.get("name") in ANIMS:
+        try:
+            anim_start(resume.get("interval", 2), resume["name"])
+        except BadRequest as e:
+            log("ERRO", f"não deu para retomar a animação: {e}")
+    guard_start()
 
 
 # ---------- DPI ----------
@@ -395,7 +529,7 @@ class H(BaseHTTPRequestHandler):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if self.path == "/api/log":
-            return self.send(200, {"log": state["log"][-200:], "anim": anim_status()})
+            return self.send(200, {"log": state["log"][-200:], "anim": anim_status(), "guard": guard_status()})
         if self.path == "/api/backups":
             return self.send(200, {"files": list_backups()})
         self.send(404, {"error": "não encontrado"})
@@ -442,7 +576,7 @@ class H(BaseHTTPRequestHandler):
             self.send(500, {"error": "falha ao falar com o mouse; veja o log"})
 
     def snapshot(self):
-        return {"leds": leds(), "active": active(), "anim": anim_status(),
+        return {"leds": leds(), "active": active(), "anim": anim_status(), "guard": guard_status(),
                 "lights_off": bool(load_state().get("saved_effects"))}
 
     def route(self, b):
@@ -545,7 +679,21 @@ class H(BaseHTTPRequestHandler):
             lo, hi = min(diffs), max(diffs) + 1
             log("info", f"restaurando {name}: {len(diffs)} bytes em 0x{lo:04x}-0x{hi:04x}")
             write_mem(lo, data[lo:hi], refresh=((0x02, 0x01), (0x02, 0x02), (0x02, 0x04), (0x02, 0x08), (0x02, 0x10)))
+            desired_from_memory()
             return {"changed": len(diffs)}
+        if p == "/api/guard":
+            enabled = b.get("enabled")
+            if not isinstance(enabled, bool):
+                raise BadRequest("enabled deve ser true ou false")
+            st = load_state()
+            st["guard"] = enabled
+            save_state(st)
+            log("info", f"guardião de cores {'ligado' if enabled else 'desligado'}")
+            return self.snapshot()
+        if p == "/api/guard_check":
+            fixed = guard_check_locked()
+            log("info", f"guardião: conferência manual, {fixed} perfil(is) corrigido(s)")
+            return {"fixed": fixed, **self.snapshot()}
         if p == "/api/note":
             text = b.get("text")
             if not isinstance(text, str) or not text.strip():
@@ -557,6 +705,7 @@ class H(BaseHTTPRequestHandler):
 
 def main(server_cls=ThreadingHTTPServer):
     log("info", f"servidor iniciado em http://{HOST}:{PORT}")
+    startup()
     server_cls((HOST, PORT), H).serve_forever()
 
 

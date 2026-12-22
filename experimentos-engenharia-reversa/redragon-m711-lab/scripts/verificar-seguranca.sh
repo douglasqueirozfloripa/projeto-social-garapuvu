@@ -3,7 +3,7 @@
 # Usado pelo hook do Husky (pre-commit) e pela GitHub Actions.
 #
 #   sh scripts/verificar-seguranca.sh          # tudo
-#   sh scripts/verificar-seguranca.sh --rapido # sem Semgrep (pre-commit)
+#   sh scripts/verificar-seguranca.sh --rapido # sem Semgrep e sem testes de interface (pre-commit)
 #
 # Ferramentas: usa `uvx` quando existe (baixa cada ferramenta sob demanda).
 # Sem `uvx`, usa a ferramenta instalada no PATH. Na CI, ferramenta ausente é falha;
@@ -49,6 +49,18 @@ if command -v uvx >/dev/null 2>&1; then
 else
   python3 -m unittest discover -s tests -q || FALHOU=1
   echo "  ⚠ sem uv: testes rodaram, mas a cobertura não foi medida"
+fi
+
+if [ "$RAPIDO" -eq 0 ]; then
+  echo "▶ Testes de interface: página real no Chrome (Playwright) + servidor + mouse simulado"
+  if command -v uv >/dev/null 2>&1; then
+    uv run --no-project --quiet --python 3.12 --with playwright \
+      python -m unittest discover -s tests_ui -q || FALHOU=1
+  elif [ -n "${CI:-}" ]; then
+    echo "  ✗ uv não encontrado na CI"; FALHOU=1
+  else
+    echo "  ⚠ sem uv: testes de interface pulados (brew install uv)"
+  fi
 fi
 
 if [ "$FALHOU" -ne 0 ]; then

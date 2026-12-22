@@ -16,7 +16,7 @@ descobrimos como o mouse guarda a configuração e criamos um app local para con
 - [Como foi o experimento](#como-foi-o-experimento)
 - [Protocolo descoberto](#protocolo-descoberto)
 - [Resultado](#resultado)
-- [Bug conhecido: o mouse volta ao efeito de fábrica](#bug-conhecido-o-mouse-volta-ao-efeito-de-fábrica)
+- [Bug conhecido: o mouse volta ao efeito de fábrica](#bug-conhecido-o-mouse-volta-ao-efeito-de-fábrica) (corrigido pelo guardião)
 - [Permissões do Claude Code](#permissões-do-claude-code)
 - [Travas de segurança no código](#travas-de-segurança-no-código)
 - [Como rodar (macOS)](#como-rodar-macos)
@@ -29,12 +29,13 @@ descobrimos como o mouse guarda a configuração e criamos um app local para con
 | Arquivo | Para que serve |
 |---|---|
 | `server.py` | Servidor local (Python + `hidapi`) que fala com o mouse e serve a interface em `http://127.0.0.1:8711` |
-| `index.html` | Interface do laboratório: perfis, desligar/religar luzes, DPI, backups e log |
+| `index.html` | Interface do laboratório: perfis, desligar/religar luzes, guardião de cores, DPI, backups e log |
 | `probe.py` | Primeiro teste só de leitura: abre o mouse e lê dois trechos da memória |
 | `macos/abrir-laboratorio.applescript` | Script do atalho "Redragon M711" da Mesa: liga o serviço e abre o navegador |
 | `macos/com.local.m711lab.plist` | Modelo do LaunchAgent que mantém o servidor rodando (troque `__PASTA_DO_LAB__`) |
 | `requirements.txt` | Dependência Python (`hidapi`) |
-| `tests/` | 75 testes com um mouse simulado: unitários, de integração (HTTP real) e de segurança |
+| `tests/` | 100 testes com um mouse simulado: unitários, de integração (HTTP real), de segurança e do guardião |
+| `tests_ui/` | 8 testes de interface: a página real no Chrome (Playwright), com servidor e mouse simulados |
 | `scripts/verificar-seguranca.sh` | lint, análise de segurança, dependências, testes e cobertura (usado pelo Husky e pela CI) |
 | `pyproject.toml` · `sonar-project.properties` | configuração do Ruff, Bandit, cobertura (mínimo 100%) e Sonar |
 | [`SEGURANCA.md`](SEGURANCA.md) | defesas do app, verificações automáticas e riscos que continuam |
@@ -60,6 +61,8 @@ e o arquivo de estado (`.gitignore`).
 3. O mouse guarda tudo na própria memória. **Cores e efeitos fixos continuam valendo com o app
    desligado e em outro computador.** Só as animações Brasil e Avaí dependem do app rodando: quem troca
    a cor a cada 2 s é o servidor.
+4. O **guardião de cores** roda junto com o servidor: a cada 30 s relê os registros de LED e regrava o
+   perfil que o firmware tiver mudado (veja o [bug conhecido](#bug-conhecido-o-mouse-volta-ao-efeito-de-fábrica)).
 
 Arquivos de dados, criados com permissão só do dono (`umask 077`):
 
@@ -67,7 +70,7 @@ Arquivos de dados, criados com permissão só do dono (`umask 077`):
 |---|---|
 | `backups/AAAAMMDD-HHMMSS-<motivo>.bin` | cópia dos 8 KB da memória; um por processo do servidor, antes da 1ª gravação |
 | `sessao.log` | cada pacote enviado e recebido, testes, notas e erros (as gravações da animação não entram) |
-| `estado.json` | efeitos guardados quando você apaga as luzes, para religar depois |
+| `estado.json` | configuração desejada de cada perfil (o que o guardião mantém), animação para retomar, guardião ligado ou não e efeitos guardados quando você apaga as luzes |
 
 ## Como foi o experimento
 
@@ -121,13 +124,13 @@ DPI único para todos os perfis e loading de 6 s enquanto o mouse aplica a troca
 - teclado HyperX Mars RGB: as cores são controladas só pelo firmware, pelas teclas Fn.
 
 > Os cinco perfis ficam na memória do mouse, mas só três são **fixos de verdade** (Clinicorp, Pink e
-> Luz negra). Sem o app rodando, Brasil e Avaí ficam parados na última cor que o app gravou. E todos
-> podem ser trocados pelo próprio mouse: veja o bug abaixo.
+> Luz negra). Sem o app rodando, Brasil e Avaí ficam parados na última cor que o app gravou. E o firmware
+> pode trocar o efeito sozinho: veja o bug abaixo e o guardião que o corrige.
 
 ## Bug conhecido: o mouse volta ao efeito de fábrica
 
-**Status:** aberto · **Severidade:** média (não estraga o mouse, mas a configuração se perde) ·
-**Encontrado em:** 21/12/2026, confirmado com os backups e com uma leitura em 22/12/2026.
+**Status:** corrigido na versão 0.3.0 pelo **guardião de cores** · **Severidade:** média (não estraga o
+mouse, mas a configuração se perde) · **Encontrado em:** 21/12/2026 · **Validado no mouse real:** 22/12/2026.
 
 ### Sintoma
 
@@ -138,81 +141,75 @@ do mouse**.
 ### O que as evidências mostram
 
 O registro de LED de cada perfil tem 8 bytes: `[?] [R] [G] [B] [modoA] [velocidade] [modoB] [brilho]`.
-Comparando os backups automáticos (um por reinício do servidor) com o `sessao.log`:
+Comparando os backups automáticos (um por reinício do servidor) com o `sessao.log` (horário local):
 
-| Quando | Perfil ativo | Registro do perfil afetado | O que o app tinha gravado |
+| Quando | Perfil | Registro | Quem mudou |
 |---|---|---|---|
-| 18/12 14:59 | 0 | `80 ff 45 00 01 02 02 03` (laranja, fixo) | isso mesmo, releitura conferida |
-| 18/12 15:08 | 0 | `80 ff 45 00 02 08 00 03` (onda, velocidade 8) | nada: o log não tem gravação entre 14:59 e 15:08 |
-| 18/12 17:14 | 0 | app grava de novo `01 08 02 03` (fixo), releitura conferida | — |
-| 21/12 11:56 | 0 | `80 ff 45 00 02 08 00 03` (onda, velocidade 8) | nada: nenhuma gravação desde 17:14 do dia 18 |
-| 22/12 (leitura) | 2 | `80 ff ff ff 02 08 00 03` (onda, velocidade 8) | `01 02 02 03` (fixo), na animação Avaí de 21/12 |
+| 18/12 14:59 | 0 | `80 ff 45 00 01 02 02 03` (laranja, fixo) | o app, releitura conferida |
+| 18/12 15:02–15:08 | 0 | `80 ff 45 00 02 08 00 03` (onda, velocidade 8) | a pessoa, **pelos botões do mouse**, de propósito ("deixei nesse modo") |
+| 18/12 17:14 | 0 | `80 ff 45 00 01 08 02 03` (fixo) | o app, releitura conferida |
+| 21/12 11:56 | 0 | `80 ff 45 00 02 08 00 03` (onda, velocidade 8) | **o firmware**: nenhuma gravação do app desde 17:14 do dia 18 |
+| 22/12 09:46 | 0 e 2 | `… 02 08 00 03` (onda, velocidade 8) nos dois | **o firmware**: o app tinha gravado fixo |
 
 O que isso quer dizer:
 
-1. **A memória não foi apagada.** As cores (RGB) e os outros perfis continuam lá. Só mudaram os bytes de
-   efeito (`modoA`, `velocidade`, `modoB`).
-2. **Só muda o perfil ativo**, e sempre para o mesmo valor: `02 08 00`, o efeito "onda" com velocidade 8.
-   É o mesmo efeito que o perfil 4 tinha de fábrica, no primeiro backup. No modo onda o firmware ignora
-   a cor gravada e usa a própria paleta. Por isso parece que "perdeu as cores".
-3. **Quem grava é o firmware, não o app.** Nas três vezes não há gravação do app no log. Em 18/12 entre
-   14:59 e 15:08 o Mac **não** foi reiniciado (só o servidor), então o gatilho não pode ser só o reboot.
+1. **A memória não é apagada.** As cores (RGB) e os outros perfis continuam lá. Só mudam os bytes de efeito
+   (`modoA`, `velocidade`, `modoB`), sempre para o mesmo valor: `02 08 00`, o efeito "onda". No modo onda o
+   firmware ignora a cor gravada e usa a própria paleta. Por isso parece que "perdeu as cores".
+2. **Quem grava é o firmware, não o app.** Nas trocas de 21/12 e 22/12 não há gravação do app no log.
 
-### Causa provável
+### O que os testes no mouse real mostraram (22/12/2026)
 
-O botão de LED do mouse (o primeiro abaixo do scroll, o mesmo que fazia a cor "piscar" no início do
-experimento) troca o efeito **do perfil ativo** e o firmware salva essa troca na memória. Um toque, ou um
-toque sem querer ao mexer no mouse, já muda o efeito para "onda". O app não percebe porque:
+| Teste | Resultado | Memória (`0x0448`) |
+|---|---|---|
+| Um toque no botão de LED, guardião ligado | a luz mudou e **voltou sozinha** em menos de 40 s | não mudou: o guardião não precisou regravar |
+| Um toque no botão de LED, **guardião desligado** (controle) | a luz mudou e **voltou sozinha** | não mudou |
 
-- só relê a memória logo depois de gravar (`write_mem`), nunca depois;
-- `main()` não reaplica nada quando o servidor sobe, e `estado.json` não guarda a configuração desejada;
-- as animações Brasil e Avaí não voltam sozinhas depois de reiniciar o serviço.
+Conclusão: **um toque simples no botão de LED é só uma prévia** e não é a causa. A troca que fica gravada
+acontece quando o modo é trocado de propósito nos botões do mouse (18/12) ou por um gatilho ainda não
+isolado: o reboot ou o sono do Mac (o mouse perde e recupera a energia do USB) são os candidatos para 21/12
+e 22/12. Para confirmar, falta o teste: ler `0x0448`, reiniciar o Mac sem tocar no mouse e ler de novo
+(com o guardião desligado, senão ele corrige antes da leitura).
 
-**Ainda não confirmado:** se reiniciar o Mac, sozinho, também causa a troca. Os dados de 21/12 não
-separam o reboot do uso dos botões. Outra pista em aberto: o serviço instalado (`~/Dev/m711-lab`) roda o
-protótipo de 18/12, que é diferente do código desta pasta.
+Seja qual for o gatilho, o app antigo não percebia porque só relia a memória logo depois de gravar, não
+reaplicava nada ao subir e não guardava a configuração desejada.
 
-### Como reproduzir (teste de 3 passos, sem gravar nada)
+### A correção: guardião de cores
 
-1. No app, escolha Clinicorp. Depois leia o registro de LED do perfil 0 (só leitura):
+- **Configuração desejada em `estado.json`.** Cada gravação de LED feita pelo app (presets, ajuste fino,
+  desligar/religar luzes) fica guardada. Restaurar um backup faz da memória restaurada a nova referência.
+- **Conferência a cada 30 s.** O servidor lê os 40 bytes de LED (só leitura). Se algum perfil divergir,
+  regrava aquele perfil e registra no log uma linha `[GUARDA]` com os bytes antes e depois. Só grava
+  quando muda, então não desgasta o chip. O perfil da animação em andamento é pulado.
+- **Ao subir (login, reboot):** confere na hora, retoma a animação Brasil ou Avaí que estava rodando e, na
+  primeira vez, usa os 5 perfis aprovados como referência.
+- **Na interface:** cartão "🛡️ Guardião de cores" com estado, contadores, botão **Conferir agora** e botão
+  para desligar. Desligue se quiser usar os efeitos do próprio mouse: senão o guardião os desfaz.
+- **Mouse desconectado:** o erro aparece uma vez no log e o guardião volta sozinho quando o mouse responde.
 
-   ```bash
-   curl -s -X POST http://127.0.0.1:8711/api/read -H 'X-M711-Lab: 1' \
-        -H 'Content-Type: application/json' -d '{"addr":"0448","size":8}'
-   ```
+**Validação no mouse real (22/12 09:46):** ao instalar a versão nova, a primeira conferência encontrou o
+perfil 0 e o perfil 2 em onda e o perfil 1 com a última cor da animação, regravou os três e a releitura
+mostrou os 5 perfis em fixo com as cores aprovadas.
 
-   O resultado deve terminar em `01 08 02 03` ou `01 02 02 03` (fixo).
-2. Aperte **uma vez** o botão de LED do mouse.
-3. Leia de novo. Se virou `02 08 00 03`, o bug está reproduzido.
+### Como reproduzir sem o mouse
 
-Para isolar o reboot: leia o registro, reinicie o Mac **sem tocar no mouse** e leia de novo.
+`tests/test_guardiao.py` simula o firmware trocando o registro para `02 08 00` e confere que o guardião
+corrige, loga e não mexe no que não mudou. `tests_ui/test_interface.py` faz o mesmo pela interface, no Chrome.
 
-### Contorno
+### Contorno (se o guardião estiver desligado)
 
-Clique de novo no perfil no app (Clinicorp, Pink, Luz negra...). Ele regrava o registro inteiro e a cor
-volta. Evite o botão de LED do mouse enquanto usa os perfis do app.
-
-### Correção proposta (não implementada)
-
-- **Guardião no servidor:** guardar a configuração desejada em `estado.json` e, a cada 30–60 s, ler os
-  40 bytes de LED. Se o perfil ativo divergir, regravar e registrar no log ("firmware alterou o efeito do
-  perfil X"). É leitura barata; só grava quando muda, então não desgasta o chip.
-- **Reaplicar ao iniciar:** quando o serviço sobe (login, reboot), conferir e reaplicar o perfil ativo e
-  retomar a animação que estava rodando.
-- **Teste automatizado:** no mouse simulado de `tests/`, simular o firmware trocando `02 08 00` e verificar
-  que o guardião corrige e loga. A cobertura precisa continuar em 100%.
-- **Instalar a versão nova:** apontar o LaunchAgent para esta pasta em vez do protótipo.
+Clique de novo no perfil no app (Clinicorp, Pink, Luz negra...). Ele regrava o registro inteiro e a cor volta.
 
 ## Permissões do Claude Code
 
 O laboratório foi construído com o Claude Code. Há dois conjuntos de permissões diferentes, e não se
 deve confundir um com o outro.
 
-### 1. Na sessão do experimento (18/12/2026, 16h27–19h19)
+### 1. Na sessão do experimento (18/12/2026, 13h27–16h19)
 
 A sessão rodou no **modo auto**: cada ação do agente passa por um classificador que decide se ela pode
 seguir sem perguntar. **Nenhuma regra fixa foi salva**: o `settings.json` da pasta onde a sessão rodou
-estava vazio, e o global não tem bloco de permissões. Resultado: **237 ações aceitas, 0 recusadas.**
+estava vazio, e o global não tem bloco de permissões. Resultado: **236 ações aceitas, nenhuma recusada.**
 
 | Ferramenta | Vezes | Quem liberou | O que ela permitiu fazer |
 |---|---|---|---|
@@ -234,7 +231,7 @@ estava vazio, e o global não tem bloco de permissões. Resultado: **237 ações
 - **Permissões do macOS.** Nenhuma foi pedida. O mouse abriu como usuário comum; o teclado foi negado
   sem root (`0xE00002C1`).
 
-**Lição:** o modo auto deixou 237 ações seguirem sem pausa. Os freios reais foram as 48 perguntas antes
+**Lição:** o modo auto deixou 236 ações seguirem sem pausa. Os freios reais foram as 48 perguntas antes
 de cada gravação, o backup e a senha que nunca foi para a IA.
 
 ### 2. Regras salvas no repositório (`.claude/settings.json`)
@@ -292,15 +289,18 @@ python3 -m venv .venv
 **Testes e verificações** (não precisam do mouse):
 
 ```bash
-python3 -m unittest discover -s tests -v   # 75 testes
-npm run seguranca:redragon                 # na raiz do repo: tudo, com cobertura (exige uv)
+python3 -m unittest discover -s tests -v   # 100 testes
+uv run --no-project --python 3.12 --with playwright \
+  python -m unittest discover -s tests_ui -v   # 8 testes de interface (usa o Google Chrome)
+npm run seguranca:redragon                 # na raiz do repo: tudo, com cobertura e interface (exige uv)
 ```
 
 O mouse funciona como usuário comum, sem `sudo`: a interface `0xFFA0` não é de teclado. Já as
 interfaces de teclado são protegidas pelo macOS (veja a Aula B7).
 
 **Serviço permanente (opcional).** Copie `macos/com.local.m711lab.plist` para `~/Library/LaunchAgents/`,
-troque `__PASTA_DO_LAB__` pelo caminho desta pasta e rode
+troque `__PASTA_DO_LAB__` pelo caminho desta pasta (em `M711_DATA_DIR` você pode apontar outra pasta
+para backups, log e estado, fora do repositório) e rode
 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.m711lab.plist`.
 O serviço sobe no login e reinicia se cair (`RunAtLoad` e `KeepAlive`).
 
@@ -326,14 +326,17 @@ Só `GET /` (a interface), `GET /api/log` e `GET /api/backups` não gravam nada.
 | `/api/read` | `addr` (hex), `size` (1–1024) | lê um trecho da memória | não |
 | `/api/backup` · `/api/restore` | — / `file` | salva backup / restaura um backup da lista | só o restore |
 | `/api/note` | `text` | escreve uma nota no log | não |
+| `/api/guard` | `{"enabled": true}` ou `false` | liga ou desliga o guardião de cores | não |
+| `/api/guard_check` | — | confere agora e regrava o que o firmware mudou | só se mudou |
 
 ## Solução de problemas
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| A cor voltou para um efeito de fábrica | o firmware trocou o efeito do perfil ativo | veja o [bug conhecido](#bug-conhecido-o-mouse-volta-ao-efeito-de-fábrica); clique no perfil de novo |
+| A cor voltou para um efeito de fábrica | o firmware trocou o efeito do perfil | o guardião corrige em até 30 s; ou clique em **Conferir agora**. Veja o [bug conhecido](#bug-conhecido-o-mouse-volta-ao-efeito-de-fábrica) |
+| Um efeito escolhido nos botões do mouse some sozinho | o guardião está ligado e regrava a cor do app | desligue o guardião no cartão "🛡️ Guardião de cores" |
 | "Mouse não encontrado" | mouse desconectado, outro app usando a interface ou Mac acabou de acordar | reconecte o mouse e recarregue a página; o servidor reconecta sozinho |
-| Brasil/Avaí parados numa cor | o serviço reiniciou e a animação não volta sozinha | clique no perfil de novo |
+| Brasil/Avaí parados numa cor | o app ficou fechado ou o mouse estava fora quando o serviço subiu | clique no perfil de novo; o serviço retoma a animação sozinho a cada início |
 | A página não abre | o serviço não está rodando | `launchctl list \| grep m711` e, se faltar, `launchctl bootstrap ...` |
 | HTTP 403 em `curl` | faltou o cabeçalho `X-M711-Lab: 1` ou o `Host` não é local | inclua o cabeçalho e use `127.0.0.1:8711` |
 | O teclado parou de responder | `hidapi` abriu o teclado em modo exclusivo (só com root) | encerre o processo com `Ctrl+C`; o app normal nunca abre o teclado |

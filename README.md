@@ -451,8 +451,9 @@ Números da última execução local completa — **verificados, não estimados*
 | Desafio Churn (pytest + pytest-cov) | ✅ 23 | **97%** | — | — | — |
 | Landing — traduções e detecção de idioma (Vitest) | ✅ 108 | — | — | — | — |
 | Landing — interface, acessibilidade e idiomas (Playwright) | ✅ 72 | — | — | — | — |
-| Laboratório Redragon M711 (unittest + coverage) | ✅ 75 | **100%** | **100%** | — | **100%** |
-| **Total** | **464** | | | | |
+| Laboratório Redragon M711 (unittest + coverage) | ✅ 100 | **100%** | **100%** | — | **100%** |
+| Laboratório Redragon M711 — interface (Playwright + Chrome) | ✅ 8 | — | — | — | — |
+| **Total** | **497** | | | | |
 
 > As duas linhas da landing page são da execução de 02/12/2026, com o seletor de idiomas.
 

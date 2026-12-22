@@ -182,31 +182,42 @@ PAGES = [
     },
     {
         "section": "Parte C · Segurança",
-        "title": "Bug em aberto: o mouse volta ao efeito de fábrica",
-        "lead": "Depois de reiniciar o Mac ou usar os botões do mouse, a cor escolhida some de vez em quando.",
+        "title": "Bug: o mouse volta ao efeito de fábrica",
+        "lead": "De vez em quando a cor escolhida some e o mouse passa a rodar um efeito de cores do próprio chip.",
         "cards": [
-            card("Sintoma", "O mouse sai da cor fixa e passa a rodar um efeito de cores do chip, como se tivesse resetado."),
-            card("Evidência", "Os backups mostram: memória intacta, só o efeito do perfil ativo virou onda (02 08 00)."),
-            card("Causa provável", "O botão de LED do mouse troca o efeito do perfil ativo e o firmware salva. O app não relê."),
-            card("Contorno e correção", "Clicar no perfil de novo. Proposta: um guardião que relê a memória e regrava se mudar."),
+            card("Evidência", "Os backups mostram memória intacta: só o efeito do perfil virou onda (02 08 00). A cor continua lá."),
+            card("Quem grava", "O firmware. Em 21/12 e 22/12 não havia gravação do app no log desde a última escolha."),
+            card("Teste no mouse real", "Um toque no botão de LED é só prévia: volta sozinho, mesmo sem o guardião. Causa: outro gatilho."),
+            card("Ainda em aberto", "Candidatos: reboot ou sono do Mac. Teste: ler, reiniciar sem tocar no mouse, ler de novo."),
         ],
     },
     {
         "section": "Parte C · Segurança",
         "title": "A prova estava nos backups",
-        "lead": "Registro de LED: [?] [R] [G] [B] [modoA] [velocidade] [modoB] [brilho]. Nenhuma gravação do app entre as leituras.",
+        "lead": "Registro de LED: [?] [R] [G] [B] [modoA] [velocidade] [modoB] [brilho]. Horário local.",
         "prompt": (
-            "QUANDO        PERFIL  REGISTRO                  O QUE É\n"
-            "18/12 14:59   0       80 ff 45 00 01 02 02 03   laranja, fixo (app)\n"
-            "18/12 15:08   0       80 ff 45 00 02 08 00 03   onda, vel. 8 (mouse)\n"
-            "18/12 15:12   0       80 ff 45 00 01 08 02 03   fixo de novo (app)\n"
-            "21/12 11:56   0       80 ff 45 00 02 08 00 03   onda, vel. 8 (mouse)\n"
-            "22/12 leitura 2       80 ff ff ff 02 08 00 03   onda, vel. 8 (mouse)\n"
+            "QUANDO        PERFIL  REGISTRO                  QUEM MUDOU\n"
+            "18/12 14:59   0       80 ff 45 00 01 02 02 03   app (fixo)\n"
+            "18/12 15:02   0       80 ff 45 00 02 08 00 03   pessoa, botões do mouse\n"
+            "18/12 17:14   0       80 ff 45 00 01 08 02 03   app (fixo)\n"
+            "21/12 11:56   0       80 ff 45 00 02 08 00 03   firmware\n"
+            "22/12 09:46   0 e 2   .. .. .. .. 02 08 00 03   firmware\n"
             "\n"
             "• a cor (RGB) continua gravada: o modo onda só a ignora\n"
-            "• 18/12 entre 14:59 e 15:08 não houve reboot: o gatilho é o mouse\n"
-            "• ainda falta isolar o reboot: ler, reiniciar sem tocar, ler de novo"
+            "• toque no botão de LED com o guardião desligado: volta sozinho\n"
+            "• falta isolar o reboot: ler, reiniciar sem tocar, ler de novo"
         ),
+    },
+    {
+        "section": "Parte C · Segurança",
+        "title": "A correção: guardião de cores",
+        "lead": "Não depende de saber o gatilho: o app guarda o que você escolheu e confere a memória.",
+        "cards": [
+            card("Lembrar", "Cada cor gravada pelo app vai para estado.json. É a referência do que o mouse deve ter."),
+            card("Conferir", "A cada 30 s lê 40 bytes (só leitura). Se um perfil divergir, regrava só ele e loga [GUARDA]."),
+            card("Ao ligar o Mac", "Confere na hora e retoma a animação. No mouse real, corrigiu 3 perfis na 1ª conferência."),
+            card("Testado", "100 testes (100% de cobertura) e 8 de interface no Chrome reproduzem o bug e a correção."),
+        ],
     },
     {
         "section": "Parte C · Permissões do sistema",
