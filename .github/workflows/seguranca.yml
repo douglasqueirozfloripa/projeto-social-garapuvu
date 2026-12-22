@@ -1,0 +1,111 @@
+name: Segurança
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LAB: experimentos-engenharia-reversa/redragon-m711-lab
+  GITLEAKS_VERSION: 8.30.1
+
+jobs:
+  segredos:
+    name: Segredos (gitleaks) nos commits novos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tgz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf gitleaks.tgz gitleaks && sudo mv gitleaks /usr/local/bin/
+      - name: Varrer só os commits deste PR ou push
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            gitleaks git --redact --no-banner --log-opts="-1 $HEAD"
+          else
+            gitleaks git --redact --no-banner --log-opts="$BASE..$HEAD"
+          fi
+
+  mudancas:
+    name: O laboratório mudou?
+    runs-on: ubuntu-latest
+    outputs:
+      lab: ${{ steps.filtro.outputs.lab }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filtro
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$BASE" ] \
+             || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || git diff --name-only "$BASE" HEAD -- "$LAB" .github/workflows/seguranca.yml | grep -q .; then
+            echo "lab=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "lab=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  laboratorio:
+    name: Lab Redragon — lint, SAST, dependências e testes
+    needs: mudancas
+    if: needs.mudancas.outputs.lab == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10
+      - name: Ruff, Bandit, pip-audit, Semgrep, testes e cobertura (mínimo 100%)
+        run: sh "$LAB/scripts/verificar-seguranca.sh"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-redragon
+          path: ${{ env.LAB }}/coverage.xml
+
+  sonar:
+    name: SonarQube Cloud
+    needs: laboratorio
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Sem SONAR_TOKEN, o Sonar é pulado
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::Cadastre o secret SONAR_TOKEN para ligar a análise do Sonar (veja SEGURANCA.md)."
+      - uses: actions/checkout@v7
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: env.SONAR_TOKEN != ''
+        with:
+          name: cobertura-redragon
+          path: ${{ env.LAB }}
+      - uses: SonarSource/sonarqube-scan-action@v9.0.0
+        if: env.SONAR_TOKEN != ''
+        with:
+          projectBaseDir: ${{ env.LAB }}
+          args: -Dsonar.qualitygate.wait=true

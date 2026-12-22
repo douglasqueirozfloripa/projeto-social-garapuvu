@@ -1,0 +1,13 @@
+# Hook local do Husky. A GitHub Actions repete estas verificações em cada PR.
+
+# 1. Segredos nos arquivos que vão entrar no commit (qualquer pasta do repo).
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner || exit 1
+else
+  echo "⚠ gitleaks não instalado: varredura de segredos pulada (brew install gitleaks)"
+fi
+
+# 2. Laboratório Redragon: lint, análise de segurança, dependências e testes.
+if git diff --cached --name-only | grep -q '^experimentos-engenharia-reversa/redragon-m711-lab/'; then
+  sh experimentos-engenharia-reversa/redragon-m711-lab/scripts/verificar-seguranca.sh --rapido || exit 1
+fi
