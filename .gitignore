@@ -42,3 +42,7 @@ acessibilidade-garapuvu/videos/
 .env
 .env.*
 !.env.example
+
+# Cobertura gerada para o Sonar (CI e testes locais)
+cobertura-local/
+cobertura-ci/

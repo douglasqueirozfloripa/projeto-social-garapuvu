@@ -23,8 +23,14 @@ async function pedir(caminho, opcoes) {
   return dado;
 }
 
-// Cada pedaço variável da URL vai codificado: um id como "1/../flags" não muda o caminho.
-const seg = (valor) => encodeURIComponent(String(valor));
+// Pedaço variável da URL (id, nome de flag): só letras, números, _ e -.
+// Um valor como "1/../flags" é recusado antes de qualquer requisição.
+const SEGMENTO_SEGURO = /^[\w-]{1,64}$/;
+function seg(valor) {
+  const texto = String(valor);
+  if (!SEGMENTO_SEGURO.test(texto)) throw new Error("Identificador inválido.");
+  return encodeURIComponent(texto);
+}
 
 const jsonPost = (body) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 

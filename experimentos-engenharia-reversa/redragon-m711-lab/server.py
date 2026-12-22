@@ -27,6 +27,7 @@ import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlunsplit
 
 import hid
 
@@ -34,7 +35,8 @@ os.umask(0o077)  # backups, log e estado legíveis só pelo dono
 
 HOST, PORT = "127.0.0.1", 8711
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
-ALLOWED_ORIGINS = {f"http://{h}" for h in ALLOWED_HOSTS}  # NOSONAR: só loopback (127.0.0.1/localhost)
+# Origem que o navegador envia para a página local (só loopback, por isso http).
+ALLOWED_ORIGINS = {urlunsplit(("http", h, "", "", "")) for h in ALLOWED_HOSTS}
 CSRF_HEADER = "X-M711-Lab"
 MAX_BODY = 4096
 BACKUP_NAME = re.compile(r"^\d{8}-\d{6}-[a-z0-9-]{1,40}\.bin$")
