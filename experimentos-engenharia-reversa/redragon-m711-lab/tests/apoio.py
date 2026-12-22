@@ -2,7 +2,11 @@
 import importlib
 import os
 import sys
+import tempfile
+import threading
 import types
+import unittest
+from http.server import ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.dirname(HERE)
@@ -76,3 +80,24 @@ def load_module(name, data_dir, mouse):
     if hasattr(mod, "time"):
         mod.time = types.SimpleNamespace(sleep=lambda s: None)  # sem esperas nos testes
     return mod
+
+
+class ServidorReal(unittest.TestCase):
+    """Base dos testes com HTTP de verdade: sobe o servidor numa porta livre, com mouse simulado."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.mouse = FakeMouse()
+        cls.srv = load_module("server", cls.tmp.name, cls.mouse)
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), cls.srv.H)
+        cls.port = cls.httpd.server_address[1]
+        cls.host = f"127.0.0.1:{cls.srv.PORT}"  # o Host que o navegador mandaria
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.anim_cancel()
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.tmp.cleanup()

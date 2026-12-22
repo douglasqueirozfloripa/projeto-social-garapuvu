@@ -24,7 +24,7 @@
   .p-avai { background:repeating-linear-gradient(180deg,#0047ab 0 14px,#ffffff 14px 28px); text-shadow:0 1px 3px #000c, 0 0 2px #000; }
   .p-br { background:linear-gradient(120deg,#009c3b 0 30%,#ffdf00 30% 55%,#002776 55% 85%,#ffffff 85%); text-shadow:0 1px 3px #000a; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
-  label { color:var(--dim); font-size:13px; min-width:80px; }
+  label, .rotulo { color:var(--dim); font-size:13px; min-width:80px; }
   input, select { background:#0d0f13; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; }
   input[type=number] { width:70px; } input[type=color] { padding:2px; width:48px; height:36px; }
   button { background:#2b2f39; color:var(--txt); border:0; border-radius:8px; padding:8px 13px; font:inherit; cursor:pointer; }
@@ -76,7 +76,7 @@
         <button id="pPink" class="preset p-pink" onclick="pink()">💗 Pink<small>rosa fluorescente #FF0080 fixo · perfil 3</small></button>
         <button id="pLuz" class="preset p-luz" onclick="luznegra()">🖤 Luz negra<small>violeta #1800FF fixo, brilho baixo · perfil 4</small></button>
       </div>
-      <div class="row"><label>Animação: troca a cada</label>
+      <div class="row"><label for="brInt">Animação: troca a cada</label>
         <select id="brInt"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option></select>
         <span class="hint">a animação roda pelo app (precisa dele aberto) e grava na memória do mouse a cada troca — intervalos maiores desgastam menos</span>
       </div>
@@ -92,16 +92,16 @@
         <thead><tr><th>Perfil</th><th>Cor</th><th>Efeito</th><th>Vel.</th><th>Brilho</th></tr></thead>
         <tbody id="leds"></tbody>
       </table>
-      <div class="row"><label>Perfil</label><b id="edProf">0</b>
-        <input type="color" id="color" value="#ff4500">
-        <select id="effect">
+      <div class="row"><span class="rotulo">Perfil</span><b id="edProf">0</b>
+        <input type="color" id="color" value="#ff4500" aria-label="Cor do perfil">
+        <select id="effect" aria-label="Efeito do perfil">
           <option value="fixo">fixo</option><option value="respirar">respirar</option><option value="piscar">piscar</option>
           <option value="arco-iris">arco-íris</option><option value="respirar-arco-iris">respirar arco-íris</option>
           <option value="alternando">alternando</option><option value="onda">onda</option><option value="desligado">desligado</option>
         </select>
       </div>
-      <div class="row"><label>Velocidade</label><input type="number" id="speed" min="1" max="8">
-        <label style="min-width:auto">Brilho</label><input type="number" id="bright" min="0" max="3">
+      <div class="row"><label for="speed">Velocidade</label><input type="number" id="speed" min="1" max="8">
+        <label for="bright" style="min-width:auto">Brilho</label><input type="number" id="bright" min="0" max="3">
         <button onclick="applyLed()">Aplicar</button>
         <button onclick="useProfile()">Tornar ativo</button>
       </div>
@@ -136,7 +136,7 @@
     <div class="card">
       <details><summary>Segurança: backup e restauração</summary>
         <div class="row"><button onclick="doBackup()">💾 Fazer backup agora</button></div>
-        <div class="row"><select id="backups" style="flex:1"></select><button onclick="restore()">↩︎ Restaurar</button></div>
+        <div class="row"><select id="backups" style="flex:1" aria-label="Backups salvos"></select><button onclick="restore()">↩︎ Restaurar</button></div>
         <p class="hint">O backup de fábrica é o mais antigo da lista (20261218-134348).</p>
       </details>
     </div>

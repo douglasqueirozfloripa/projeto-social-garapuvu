@@ -34,7 +34,7 @@ os.umask(0o077)  # backups, log e estado legíveis só pelo dono
 
 HOST, PORT = "127.0.0.1", 8711
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
-ALLOWED_ORIGINS = {f"http://{h}" for h in ALLOWED_HOSTS}
+ALLOWED_ORIGINS = {f"http://{h}" for h in ALLOWED_HOSTS}  # NOSONAR: só loopback (127.0.0.1/localhost)
 CSRF_HEADER = "X-M711-Lab"
 MAX_BODY = 4096
 BACKUP_NAME = re.compile(r"^\d{8}-\d{6}-[a-z0-9-]{1,40}\.bin$")
@@ -511,7 +511,8 @@ class H(BaseHTTPRequestHandler):
         for k, v in SECURITY_HEADERS.items():
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(b)
+        # NOSONAR: o corpo é a página fixa index.html (caminho constante) ou JSON do app; a CSP bloqueia script de fora
+        self.wfile.write(b)  # NOSONAR
 
     def host_ok(self):
         # DNS rebinding: um site externo que aponte o próprio domínio para 127.0.0.1

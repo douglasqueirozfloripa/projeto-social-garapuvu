@@ -5,32 +5,12 @@ Exercitam o caminho completo navegador → HTTP → validação → protocolo HI
 import http.client
 import json
 import os
-import tempfile
-import threading
 import unittest
-from http.server import ThreadingHTTPServer
 
-from apoio import MEM_SIZE, FakeMouse, load_module
+from apoio import MEM_SIZE, ServidorReal
 
 
-class ServidorBase(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.mouse = FakeMouse()
-        cls.srv = load_module("server", cls.tmp.name, cls.mouse)
-        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), cls.srv.H)
-        cls.port = cls.httpd.server_address[1]
-        cls.host = f"127.0.0.1:{cls.srv.PORT}"
-        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.srv.anim_cancel()
-        cls.httpd.shutdown()
-        cls.httpd.server_close()
-        cls.tmp.cleanup()
-
+class ServidorBase(ServidorReal):
     def setUp(self):
         self.mouse.reset()
         self.srv.anim_cancel()

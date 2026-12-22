@@ -6,31 +6,12 @@ Rodam sem o mouse e sem a biblioteca hidapi:
 import http.client
 import json
 import os
-import tempfile
-import threading
 import unittest
-from http.server import ThreadingHTTPServer
 
-from apoio import MEM_SIZE, FakeMouse, load_module
+from apoio import MEM_SIZE, ServidorReal
 
 
-class SegurancaTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.mouse = FakeMouse()
-        cls.srv = load_module("server", cls.tmp.name, cls.mouse)
-        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), cls.srv.H)
-        cls.port = cls.httpd.server_address[1]
-        cls.host = f"127.0.0.1:{cls.srv.PORT}"  # o que o navegador mandaria
-        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.httpd.shutdown()
-        cls.httpd.server_close()
-        cls.tmp.cleanup()
-
+class SegurancaTest(ServidorReal):
     def setUp(self):
         self.mouse.sent.clear()
 

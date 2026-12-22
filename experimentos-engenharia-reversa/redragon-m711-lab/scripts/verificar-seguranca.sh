@@ -54,7 +54,7 @@ fi
 if [ "$RAPIDO" -eq 0 ]; then
   echo "▶ Testes de interface: página real no Chrome (Playwright) + servidor + mouse simulado"
   if command -v uv >/dev/null 2>&1; then
-    uv run --no-project --quiet --python 3.12 --with playwright \
+    uv run --no-project --no-build --quiet --python 3.12 --with playwright \
       python -m unittest discover -s tests_ui -q || FALHOU=1
   elif [ -n "${CI:-}" ]; then
     echo "  ✗ uv não encontrado na CI"; FALHOU=1
