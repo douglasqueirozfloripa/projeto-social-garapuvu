@@ -73,7 +73,8 @@ funcionalidade('Site em cinco idiomas', () => {
     }),
     Entao('vejo português, inglês, espanhol, chinês e hindi, cada um com bandeira e no próprio idioma', async ({ page }) => {
       const opcoes = page.locator('#menu-idiomas [data-opcao-idioma]:not([data-opcao-idioma="local"])');
-      await expect(opcoes).toHaveCount(5);
+      // 8 opções: as 5 abaixo + português da Guiné-Bissau, kriol e português de Portugal.
+      await expect(opcoes).toHaveCount(8);
       for (const [codigo, { bcp47, nome }] of Object.entries(IDIOMAS)) {
         const opcao = page.locator(`[data-opcao-idioma="${codigo}"]`);
         await expect(opcao).toHaveAttribute('lang', bcp47);
@@ -112,8 +113,11 @@ funcionalidade('Site em cinco idiomas', () => {
       await expect(page.locator('[data-opcao-idioma="pt"]')).toBeFocused();
     }),
     E('as setas percorrem as opções', async ({ page }) => {
+      // A ordem segue src/i18n/idiomas.js: depois do português vem o da Guiné-Bissau.
       await page.keyboard.press('ArrowDown');
-      await expect(page.locator('[data-opcao-idioma="en"]')).toBeFocused();
+      await expect(page.locator('[data-opcao-idioma="pt-gw"]')).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(page.locator('[data-opcao-idioma="pt"]')).toBeFocused();
       await page.keyboard.press('End');
       await expect(page.locator('[data-opcao-idioma="local"]')).toBeFocused();
       await page.keyboard.press('Home');
@@ -129,7 +133,8 @@ funcionalidade('Site em cinco idiomas', () => {
     }),
     Quando('escolho 中文 com as setas e Enter', async ({ page }) => {
       await page.keyboard.press('Enter');
-      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+      // pt → pt-gw → pov → pt-pt → en → es → zh: seis setas para baixo.
+      for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
     }),
     Entao('a página fica em chinês', async ({ page }) => {
