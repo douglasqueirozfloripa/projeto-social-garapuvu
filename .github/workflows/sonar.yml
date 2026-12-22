@@ -3,6 +3,8 @@ name: Sonar (qualidade e cobertura)
 # Roda os testes de unidade de cada projeto com cobertura e manda tudo para o
 # SonarQube Cloud numa análise só. Configuração em sonar-project.properties.
 # Precisa do secret SONAR_TOKEN (Settings › Secrets and variables › Actions).
+# Ferramentas: só os binários já instalados pelo npm ci (sem npx) e pacotes
+# Python com versão fixa e --no-build (só wheels, nenhum setup.py roda).
 
 on:
   push:
@@ -39,44 +41,44 @@ jobs:
       - name: Landing (Vitest)
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx vitest run --coverage --coverage.provider=v8 --coverage.include='src/**' \
+          ./node_modules/.bin/vitest run --coverage --coverage.provider=v8 --coverage.include='src/**' \
             --coverage.exclude='src/main.jsx' --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
 
       - name: FreelaAvalia — backend (Vitest)
         working-directory: meu-primeiro-app-freelancers-360/app/backend
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
+          ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
 
       - name: FreelaAvalia — frontend (Vitest)
         working-directory: meu-primeiro-app-freelancers-360/app/frontend
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
+          ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
 
       - name: Bug report (Jest — unidade e API)
         working-directory: bug-report-garapuvu
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx jest tests/unit tests/api --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
+          ./node_modules/.bin/jest tests/unit tests/api --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
 
       - name: Cobertura Garapuvu (Jest)
         working-directory: cobertura-garapuvu
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx jest --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
+          ./node_modules/.bin/jest --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
 
       - name: Desafio Churn (pytest)
         working-directory: "Modulo 4 - Data Science e Testes/Desafio Churn - Python"
         run: |
-          uvx --python 3.12 --with-requirements requirements.txt --from pytest \
+          uvx --no-build --python 3.12 --from pytest==9.2.0 --with pytest-cov==7.1.0 \
             pytest -q --cov=src --cov-report=xml:cobertura-local/coverage.xml
 
       - name: Laboratório Redragon (unittest)
         working-directory: experimentos-engenharia-reversa/redragon-m711-lab
         run: |
-          uvx --python 3.12 --from 'coverage[toml]' coverage run -m unittest discover -s tests -q
-          uvx --python 3.12 --from 'coverage[toml]' coverage xml -o cobertura-local/coverage.xml
+          uvx --no-build --python 3.12 --from 'coverage[toml]==7.18.0' coverage run -m unittest discover -s tests -q
+          uvx --no-build --python 3.12 --from 'coverage[toml]==7.18.0' coverage xml -o cobertura-local/coverage.xml
 
       - name: Juntar relatórios com caminhos da raiz
         run: |

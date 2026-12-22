@@ -12,6 +12,7 @@ aqui todos viram "pasta/do/projeto/arquivo.js".
 
 from __future__ import annotations
 
+import posixpath
 import sys
 import xml.etree.ElementTree as ET  # noqa: S405 - relatório gerado pela própria CI
 from pathlib import Path
@@ -21,10 +22,15 @@ SAIDA = RAIZ / "cobertura-ci"
 
 
 def relativo(projeto: Path, caminho: str) -> str:
-    arquivo = Path(caminho)
-    if not arquivo.is_absolute():
-        arquivo = projeto / arquivo
-    return arquivo.resolve().relative_to(RAIZ).as_posix()
+    """Caminho do relatório → caminho relativo à raiz, só manipulando texto.
+
+    Não consulta o disco (nada de resolve/exists) e recusa o que sair do repositório.
+    """
+    raiz = RAIZ.as_posix()
+    absoluto = posixpath.normpath(posixpath.join(projeto.as_posix(), caminho.replace("\\", "/")))
+    if not absoluto.startswith(raiz + "/"):
+        raise ValueError(f"caminho fora do repositório no relatório: {caminho!r}")
+    return absoluto[len(raiz) + 1 :]
 
 
 def lcov(projeto: Path, relatorio: Path, destino: Path) -> int:
@@ -59,7 +65,7 @@ def main(argumentos: list[str]) -> int:
     SAIDA.mkdir(exist_ok=True)
     for indice, argumento in enumerate(argumentos):
         tipo, pasta, arquivo = argumento.split(":", 2)
-        projeto = (RAIZ / pasta).resolve()
+        projeto = RAIZ / pasta
         relatorio = projeto / arquivo
         if not relatorio.is_file():
             print(f"✗ relatório não encontrado: {relatorio}")
