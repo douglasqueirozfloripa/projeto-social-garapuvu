@@ -31,4 +31,15 @@ describe("@interface Painel de flags", () => {
     fireEvent.click(await screen.findByTestId("toggle-login_google"));
     await waitFor(() => expect(api.definirFlag).toHaveBeenCalledWith("login_google", true));
   });
+
+  it("mostra o erro da API quando não consegue trocar a flag e não recarrega", async () => {
+    api.definirFlag.mockRejectedValueOnce(new Error("Sem permissão para mudar flags."));
+    render(<Flags />);
+    const toggle = await screen.findByTestId("toggle-modo_manutencao");
+    const cargas = api.listarFlags.mock.calls.length;
+    fireEvent.click(toggle);
+    expect(await screen.findByText("Sem permissão para mudar flags.")).toBeInTheDocument();
+    expect(api.definirFlag).toHaveBeenCalledWith("modo_manutencao", false);
+    expect(api.listarFlags).toHaveBeenCalledTimes(cargas); // não recarregou
+  });
 });

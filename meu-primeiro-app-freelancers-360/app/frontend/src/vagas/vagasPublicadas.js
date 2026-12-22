@@ -90,7 +90,7 @@ export function cidadeDoEndereco(endereco, cidades) {
   }
   if (melhor) return melhor.id;
   // plano B: sigla do estado no fim ("Floripa/SC", "Centro - PE") → maior cidade do estado
-  const uf = (endereco || "").match(/[/,-]\s*([A-Za-z]{2})\s*$/)?.[1]?.toUpperCase();
+  const uf = endereco.match(/[/,-]\s*([A-Za-z]{2})\s*$/)?.[1]?.toUpperCase();
   return (uf && cidades.find((c) => c.uf === uf)?.id) || "";
 }
 

@@ -90,4 +90,52 @@ describe("@interface api.js", () => {
     expect(url).toBe("http://localhost:3001/contratos/4");
     expect(opcoes.method).toBe("DELETE");
   });
+
+  it("expõe as rotas de flags, login social, destaque e notificações", async () => {
+    global.fetch.mockResolvedValue(respostaOk({}));
+    await api.listarFlags();
+    await api.definirFlag("login_google", true);
+    await api.loginGoogle("ana@x.com");
+    await api.destacarContrato(3);
+    await api.listarNotificacoes(7);
+    const rotas = global.fetch.mock.calls.map(([url, o]) => `${o?.method || "GET"} ${url.replace("http://localhost:3001", "")}`);
+    expect(rotas).toEqual([
+      "GET /flags",
+      "PATCH /flags/login_google",
+      "POST /login/google",
+      "PATCH /contratos/3/destacar",
+      "GET /notificacoes/7",
+    ]);
+    expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual({ ativa: true });
+    expect(JSON.parse(global.fetch.mock.calls[2][1].body)).toEqual({ email: "ana@x.com" });
+  });
+
+  it("recusa identificador com barra/ponto antes de qualquer requisição", () => {
+    expect(() => api.buscarUsuario("1/../flags")).toThrow("Identificador inválido.");
+    expect(() => api.definirFlag("a b", true)).toThrow("Identificador inválido.");
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("@interface api.js (endereço da API por ambiente)", () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+
+  it("em produção, sem VITE_API_URL, fala com /api no mesmo domínio", async () => {
+    vi.stubEnv("VITE_API_URL", "");
+    vi.stubEnv("PROD", true);
+    vi.resetModules();
+    const { api: apiProd } = await import("./api.js");
+    global.fetch.mockResolvedValueOnce(respostaOk([]));
+    await apiProd.listarContratos();
+    expect(global.fetch.mock.calls[0][0]).toBe("/api/contratos");
+  });
+
+  it("VITE_API_URL, quando definida, vence o padrão do ambiente", async () => {
+    vi.stubEnv("VITE_API_URL", "https://api.exemplo.org");
+    vi.resetModules();
+    const { api: apiExterna } = await import("./api.js");
+    global.fetch.mockResolvedValueOnce(respostaOk([]));
+    await apiExterna.listarContratos();
+    expect(global.fetch.mock.calls[0][0]).toBe("https://api.exemplo.org/contratos");
+  });
 });

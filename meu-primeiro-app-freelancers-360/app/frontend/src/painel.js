@@ -112,7 +112,9 @@ function passoFreelancer(contratos, user) {
       "Ver vagas",
     );
 
-  if (contratos.some((c) => c.status === "aberto" && (c.candidatos || []).includes(user.id)))
+  // Chegando aqui, toda vaga aberta já tem a candidatura dele (senão estaria
+  // nas disponíveis): basta existir uma vaga aberta.
+  if (contratos.some((c) => c.status === "aberto"))
     return paraProjetos("Candidaturas enviadas ✓ — aguardando a escolha dos contratantes.", "Acompanhar candidaturas");
 
   return {

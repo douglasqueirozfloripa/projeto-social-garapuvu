@@ -26,3 +26,10 @@ def test_validar_linha_invalida_falha(cliente_baixo_risco, campo, valor):
     linha[campo] = valor
     with pytest.raises(ValueError):
         dados.validar([linha])
+
+def test_validar_coluna_faltando_falha(cliente_baixo_risco):
+    # Schema errado (coluna a menos) é barrado antes das regras de cada campo.
+    linha = dict(cliente_baixo_risco)
+    del linha["uso_gb"]
+    with pytest.raises(ValueError, match="colunas inválidas na linha 2"):
+        dados.validar([linha])

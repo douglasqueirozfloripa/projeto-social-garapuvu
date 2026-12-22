@@ -177,7 +177,8 @@ export function gerarVagas(cidades = CIDADES, semente = 2026, destaque = VAGAS_D
     const quantas = Math.max(0, cidade.vagas - (jaTem[cidade.id] || 0));
     for (let i = 0; i < quantas; i += 1) {
       let r = sortear() * PESO_TOTAL;
-      const area = ORDEM_AREAS.find((id) => (r -= MODELOS[id].peso) < 0) || ORDEM_AREAS[0];
+      // r < PESO_TOTAL e os pesos são inteiros: alguma área SEMPRE zera o r.
+      const area = ORDEM_AREAS.find((id) => (r -= MODELOS[id].peso) < 0);
       const m = MODELOS[area];
       const dias = Math.floor(sortear() * 46);
       const minimo = m.faixa[0] + sortear() * (m.faixa[1] - m.faixa[0]);

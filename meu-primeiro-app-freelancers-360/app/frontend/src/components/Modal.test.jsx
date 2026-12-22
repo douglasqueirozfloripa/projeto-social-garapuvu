@@ -24,4 +24,16 @@ describe("@interface Modal", () => {
     await userEvent.click(screen.getByTestId("modal-fechar"));
     expect(aoFechar).toHaveBeenCalledTimes(1);
   });
+
+  it("fecha com Esc, mas ignora as outras teclas", async () => {
+    const aoFechar = vi.fn();
+    render(<Modal titulo="T" aoFechar={aoFechar}><p>dentro</p></Modal>);
+
+    await userEvent.keyboard("a");
+    await userEvent.keyboard("{Enter}");
+    expect(aoFechar).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Escape}");
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+  });
 });

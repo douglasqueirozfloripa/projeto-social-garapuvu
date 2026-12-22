@@ -1,6 +1,6 @@
 // Testes UNITÁRIOS: projetos publicados → vagas do mapa (localStorage + API + fake).
 // TAG: @unitario  → rodar: vitest -t "@unitario"
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   lerPublicadas, salvarPublicada, removerPublicada, cidadeDoEndereco, juntarVagas,
 } from "./vagasPublicadas.js";
@@ -14,6 +14,7 @@ const projeto = (campos) => ({
 });
 
 beforeEach(() => localStorage.clear());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("@unitario localStorage das vagas publicadas", () => {
   it("lista vazia quando não há nada (ou o dado está corrompido)", () => {
@@ -42,6 +43,28 @@ describe("@unitario localStorage das vagas publicadas", () => {
     salvarPublicada(projeto({ id: 8 }));
     removerPublicada("8");
     expect(lerPublicadas()).toEqual([]);
+  });
+  it("projeto sem área nem cidade é salvo com textos vazios (nunca undefined)", () => {
+    salvarPublicada({ id: 8, titulo: "Logo", contratanteId: 1 }, undefined, 500);
+    expect(lerPublicadas()).toEqual([{
+      contratoId: 8, titulo: "Logo", descricao: "", area: "", cidade: "",
+      contratanteId: 1, empresa: "", criadaEm: 500,
+    }]);
+  });
+
+  it("localStorage cheio (setItem lança): segue sem cópia e sem erro", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("cota excedida", "QuotaExceededError");
+    });
+    expect(() => salvarPublicada(projeto(), { nome: "D" }, 1)).not.toThrow();
+    expect(salvarPublicada(projeto(), { nome: "D" }, 1)).toHaveLength(1); // devolve a lista mesmo sem gravar
+    expect(lerPublicadas()).toEqual([]);
+  });
+
+  it("sem window (ex.: renderização no servidor): lê vazio e não tenta gravar", () => {
+    vi.stubGlobal("window", undefined);
+    expect(lerPublicadas()).toEqual([]);
+    expect(() => removerPublicada(5)).not.toThrow();
   });
 });
 

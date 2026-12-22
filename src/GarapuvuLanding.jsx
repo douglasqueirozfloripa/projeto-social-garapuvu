@@ -8,7 +8,7 @@ import { formatar, plural, duracaoCurta, duracaoExtenso } from "./i18n/formatar.
 import Bandeira from "./i18n/Bandeira.jsx";
 import {
   ENCONTROS, MODULES, PRACTICE_CASES, MEETING_RECORDS, LESSON_MEETINGS, LESSON_CITATIONS,
-  STATS, MILESTONES, LINKEDIN_URL,
+  STATS, MILESTONES, LINKEDIN_URL, YOUTUBE_ID,
 } from "./dados.js";
 
 // ─────────────────────────────────────────────────────────────
@@ -24,12 +24,7 @@ const INSTAGRAM_URL = "https://www.instagram.com/projetogarapuvu/";
 const GITHUB_URL = "https://github.com/douglasqueirozfloripa/projeto-social-garapuvu";
 const YOUTUBE_URL = "https://www.youtube.com/@ProjetoGarapuvuFloripa";
 
-// Vídeo de apresentação do projeto, exibido ao lado do texto no topo da página.
-// É só o ID do vídeo — o trecho final da URL do YouTube.
-// https://youtu.be/9oAqu7JxWo8  →  "9oAqu7JxWo8"
-// Deixe "" para tirar o vídeo do ar: com a string vazia o bloco não é renderizado
-// e o topo volta a ocupar a largura toda.
-const YOUTUBE_ID = "9oAqu7JxWo8";
+// O ID do vídeo de apresentação (YOUTUBE_ID) fica em dados.js.
 
 // ─── Encontros gravados ──────────────────────────────────────────────────
 // Playlist "Trilha de Testes e Desenvolvimento de Software com apoio da IA",
@@ -63,7 +58,6 @@ function AvisoNovaAba({ texto }) {
 
 // Respeita quem pediu menos animação no sistema: sem rolagem suave.
 function comportamentoDeRolagem() {
-  if (typeof window === "undefined") return "auto";
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
 
@@ -86,7 +80,6 @@ function openWhatsApp(eventName, mensagem) {
 function irParaSecao(event, id, tituloId, eventName) {
   event.preventDefault();
   track(eventName);
-  if (typeof document === "undefined") return;
   document.getElementById(id)?.scrollIntoView({ behavior: comportamentoDeRolagem(), block: "start" });
   document.getElementById(tituloId)?.focus({ preventScroll: true });
 }
@@ -210,7 +203,6 @@ function useReveal() {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { setShown(true); return; }
     const io = new IntersectionObserver(
@@ -223,21 +215,21 @@ function useReveal() {
   return [ref, shown, setShown];
 }
 
-function Reveal({ children, delay = 0, as: Tag = "div", style, onFocus, ...rest }) {
+function Reveal({ children, delay = 0, as: Tag = "div", style, ...rest }) {
   const [ref, shown, setShown] = useReveal();
   return (
     <Tag
+      {...rest}
       ref={ref}
       // Se o foco do teclado chegar antes da animação (Tab rápido, leitor de
       // tela), revela na hora: nada de foco num elemento ainda invisível.
-      onFocus={(e) => { setShown(true); onFocus?.(e); }}
+      onFocus={() => setShown(true)}
       style={{
         ...style,
         opacity: shown ? 1 : 0,
         transform: shown ? "translateY(0)" : "translateY(18px)",
         transition: `opacity .7s cubic-bezier(.2,.7,.2,1) ${delay}s, transform .7s cubic-bezier(.2,.7,.2,1) ${delay}s`,
       }}
-      {...rest}
     >
       {children}
     </Tag>
@@ -390,7 +382,7 @@ function SocialLinks() {
 }
 
 // Vídeo de apresentação exibido ao lado do texto no topo da página.
-// Sem YOUTUBE_ID preenchido não renderiza nada — veja a constante no topo do arquivo.
+// Sem YOUTUBE_ID preenchido não renderiza nada — veja a constante em dados.js.
 function HeroVideo() {
   const tracked = useRef(false);
   const { t } = useIdioma();
@@ -932,7 +924,7 @@ function SeletorIdioma() {
   // medidos ao abrir — ver o useLayoutEffect abaixo.
   const [posicao, setPosicao] = useState(null);
 
-  const opcoes = () => Array.from(raiz.current?.querySelectorAll("[data-opcao-idioma]") ?? []);
+  const opcoes = () => Array.from(raiz.current.querySelectorAll("[data-opcao-idioma]"));
 
   // O menu prefere alinhar a borda direita à do botão. No celular a barra do
   // topo quebra em duas linhas e o botão fica perto da borda esquerda: um menu
@@ -1115,7 +1107,6 @@ function GarapuvuLanding() {
   // para a página toda (inclusive a cor de fundo atrás do conteúdo, no bounce
   // do scroll) e a barra do navegador no celular acompanha.
   useEffect(() => {
-    if (typeof document === "undefined") return;
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", theme === "dark" ? "#0A1728" : "#0E1F38");

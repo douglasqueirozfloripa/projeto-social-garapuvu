@@ -95,6 +95,18 @@ describe("página", () => {
     expect(track).toHaveBeenCalledWith("social_instagram");
   });
 
+  it("realça o ícone da rede social ao passar o mouse e volta ao sair", () => {
+    abrir();
+    const instagram = screen.getAllByRole("link", { name: /Instagram do Projeto Garapuvu/ })[0];
+    const original = instagram.style.background;
+    fireEvent.mouseEnter(instagram);
+    expect(instagram.style.background).not.toBe(original);
+    expect(instagram.style.transform).toBe("translateY(-2px)");
+    fireEvent.mouseLeave(instagram);
+    expect(instagram.style.background).toBe(original);
+    expect(instagram.style.transform).toBe("none");
+  });
+
   it("registra só o primeiro clique no vídeo de apresentação", () => {
     abrir();
     const video = screen.getByTitle("Vídeo de apresentação do Projeto Social Garapuvu");
@@ -261,6 +273,17 @@ describe("seletor de idioma", () => {
     expect(menu.style.width).toBe("172px");
   });
 
+  it("um resize atrasado depois de a página sair não tenta medir o menu", () => {
+    const ouvintes = vi.spyOn(window, "addEventListener");
+    const { unmount } = render(<GarapuvuLanding />);
+    fireEvent.click(botaoIdioma());
+    const medir = ouvintes.mock.calls.find(([evento]) => evento === "resize")[1];
+    const caixa = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
+    unmount();
+    expect(() => medir()).not.toThrow();
+    expect(caixa).not.toHaveBeenCalled();
+  });
+
   it("detecta o idioma pela localização", async () => {
     vi.stubGlobal("navigator", {
       ...navigator,
@@ -376,6 +399,17 @@ describe("chamadas para ação", () => {
       "noopener,noreferrer",
     );
     expect(track).toHaveBeenCalledWith("hero_inscrever");
+  });
+
+  it("o botão do fim da página também abre o WhatsApp e registra o clique", async () => {
+    const usuario = abrir();
+    await usuario.click(screen.getByRole("button", { name: /Saiba mais e participe/ }));
+    expect(window.open).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/wa\.me\/5548999886724\?text=Ol%C3%A1!/),
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(track).toHaveBeenCalledWith("cta_inscrever");
   });
 
   it("'Conheça os cursos' rola até a seção e põe o foco no título", async () => {

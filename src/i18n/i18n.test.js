@@ -21,6 +21,7 @@ import {
   CODIGOS,
   IDIOMAS,
   arredondarCoordenada,
+  dadosDoIdioma,
   idiomaDoNavegador,
   idiomaDoPais,
   idiomaInicial,
@@ -328,12 +329,23 @@ describe("formatação de frases, datas e durações", () => {
     expect(duracaoCurta(47, pt)).toBe("47min");
     expect(duracaoExtenso(63, pt, "pt-BR")).toBe("1 hora e 3 minutos");
     expect(duracaoExtenso(120, pt, "pt-BR")).toBe("2 horas");
+    expect(duracaoExtenso(0, pt, "pt-BR")).toBe("");
   });
 
   it("plural segue as regras de cada idioma", () => {
     expect(plural(pt.comum.visitas, 1, "pt-BR")).toBe("visita");
     expect(plural(pt.comum.visitas, 2, "pt-BR")).toBe("visitas");
     expect(plural(en.comum.visitas, 1, "en-US")).toBe(en.comum.visitas.one);
+  });
+
+  it("plural sem a forma do idioma cai na forma 'other'", () => {
+    expect(plural({ other: "{n} itens" }, 1, "pt-BR")).toBe("1 itens");
+  });
+
+  it("plural com um código de idioma inválido usa a regra um/outros", () => {
+    const formas = { one: "{n} visita", other: "{n} visitas" };
+    expect(plural(formas, 1, "!!")).toBe("1 visita");
+    expect(plural(formas, 3, "!!")).toBe("3 visitas");
   });
 
   it("datas saem no formato de cada país e sem pular dia por fuso", () => {
@@ -350,6 +362,11 @@ describe("detecção do idioma", () => {
   it("lista os oito idiomas com bandeira", () => {
     expect(CODIGOS).toEqual(["pt", "pt-gw", "pov", "pt-pt", "en", "es", "zh", "hi"]);
     expect(IDIOMAS.map((i) => i.bandeira)).toEqual(["br", "gw", "gw", "pt", "us", "es", "cn", "in"]);
+  });
+
+  it("um código desconhecido cai nos dados do português", () => {
+    expect(dadosDoIdioma("es").bcp47).toBe("es");
+    expect(dadosDoIdioma("xx")).toBe(IDIOMAS[0]);
   });
 
   it.each([

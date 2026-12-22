@@ -79,6 +79,12 @@ describe('gerarCsv', () => {
     expect(comVideo).not.toContain('base64');
   });
 
+  it('resume como "imagem" a evidência sem tipo nem nome', () => {
+    const csv = gerarCsv([{ ...bug, evidencia: 'data:image/png;base64,AAAA' }]);
+    expect(linhas(csv)[1].endsWith(';imagem')).toBe(true);
+    expect(csv).not.toContain('base64');
+  });
+
   it('marca "sem evidencia" quando o bug não tem anexo', () => {
     expect(gerarCsv([bug])).toContain('sem evidencia');
   });
