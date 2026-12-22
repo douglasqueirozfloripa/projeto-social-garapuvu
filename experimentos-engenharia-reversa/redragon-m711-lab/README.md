@@ -37,7 +37,7 @@ descobrimos como o mouse guarda a configuração e criamos um app local para con
 | `tests/` | 100 testes com um mouse simulado: unitários, de integração (HTTP real), de segurança e do guardião |
 | `tests_ui/` | 8 testes de interface: a página real no Chrome (Playwright), com servidor e mouse simulados |
 | `scripts/verificar-seguranca.sh` | lint, análise de segurança, dependências, testes e cobertura (usado pelo Husky e pela CI) |
-| `pyproject.toml` · `sonar-project.properties` | configuração do Ruff, Bandit, cobertura (mínimo 100%) e Sonar |
+| `pyproject.toml` | configuração do Ruff, Bandit e cobertura (mínimo 100%); o Sonar usa o `sonar-project.properties` da raiz |
 | [`SEGURANCA.md`](SEGURANCA.md) | defesas do app, verificações automáticas e riscos que continuam |
 | [`PUBLICACAO.md`](PUBLICACAO.md) | o que muda para publicar: marca e direitos da Redragon, licenças e responsabilidade |
 

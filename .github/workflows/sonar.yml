@@ -1,0 +1,98 @@
+name: Sonar (qualidade e cobertura)
+
+# Roda os testes de unidade de cada projeto com cobertura e manda tudo para o
+# SonarQube Cloud numa análise só. Configuração em sonar-project.properties.
+# Precisa do secret SONAR_TOKEN (Settings › Secrets and variables › Actions).
+# Ferramentas: só os binários já instalados pelo npm ci (sem npx) e pacotes
+# Python com versão fixa e --no-build (só wheels, nenhum setup.py roda).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: Testes com cobertura + SonarQube Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # o Sonar usa o histórico para saber o que é código novo
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Landing (Vitest)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/vitest run --coverage --coverage.provider=v8 --coverage.include='src/**' \
+            --coverage.exclude='src/main.jsx' --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
+
+      - name: FreelaAvalia — backend (Vitest)
+        working-directory: meu-primeiro-app-freelancers-360/app/backend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
+
+      - name: FreelaAvalia — frontend (Vitest)
+        working-directory: meu-primeiro-app-freelancers-360/app/frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/vitest run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=cobertura-local
+
+      - name: Bug report (Jest — unidade e API)
+        working-directory: bug-report-garapuvu
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/jest tests/unit tests/api --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
+
+      - name: Cobertura Garapuvu (Jest)
+        working-directory: cobertura-garapuvu
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/jest --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
+
+      - name: Desafio Churn (pytest)
+        working-directory: "Modulo 4 - Data Science e Testes/Desafio Churn - Python"
+        run: |
+          uvx --no-build --python 3.12 --from pytest==9.2.0 --with pytest-cov==7.1.0 \
+            pytest -q --cov=src --cov-report=xml:cobertura-local/coverage.xml
+
+      - name: Laboratório Redragon (unittest)
+        working-directory: experimentos-engenharia-reversa/redragon-m711-lab
+        run: |
+          uvx --no-build --python 3.12 --from 'coverage[toml]==7.18.0' coverage run -m unittest discover -s tests -q
+          uvx --no-build --python 3.12 --from 'coverage[toml]==7.18.0' coverage xml -o cobertura-local/coverage.xml
+
+      - name: Juntar relatórios com caminhos da raiz
+        run: |
+          python3 .github/scripts/normalizar_cobertura.py \
+            "lcov:.:cobertura-local/lcov.info" \
+            "lcov:meu-primeiro-app-freelancers-360/app/backend:cobertura-local/lcov.info" \
+            "lcov:meu-primeiro-app-freelancers-360/app/frontend:cobertura-local/lcov.info" \
+            "lcov:bug-report-garapuvu:cobertura-local/lcov.info" \
+            "lcov:cobertura-garapuvu:cobertura-local/lcov.info" \
+            "xml:Modulo 4 - Data Science e Testes/Desafio Churn - Python:cobertura-local/coverage.xml" \
+            "xml:experimentos-engenharia-reversa/redragon-m711-lab:cobertura-local/coverage.xml"
+
+      - name: SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io

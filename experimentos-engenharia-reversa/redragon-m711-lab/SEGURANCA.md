@@ -62,8 +62,8 @@ Comparado ao protótipo de 18/12/2026:
 | **Semgrep** | regras da comunidade para Python, JavaScript e segredos | Actions |
 | **Testes** (100) | unitários (`test_unit.py`), de integração com o servidor HTTP real (`test_integracao.py`), de segurança (`test_seguranca.py`: CSRF, DNS rebinding, entradas inválidas, path traversal, backup truncado, injeção no log) e do guardião (`test_guardiao.py`), todos com um mouse simulado | Husky e Actions |
 | **Testes de interface** (8) | `tests_ui/`: a página real no Chrome (Playwright) com servidor e mouse simulados, incluindo o bug do efeito trocado pelo firmware e XSS no log | Actions (fora do pre-commit `--rapido`) |
-| **coverage.py** | cobertura de linhas e de desvios; **abaixo de 100% a verificação falha** | Husky e Actions; o `coverage.xml` vai para o Sonar |
-| **SonarQube Cloud** | bugs, vulnerabilidades, *security hotspots*, duplicação e cobertura, com *quality gate* | Actions, quando o secret `SONAR_TOKEN` existe |
+| **coverage.py** | cobertura de linhas e de desvios; **abaixo de 100% a verificação falha** | Husky e Actions; a cobertura vai para o Sonar pelo workflow `sonar.yml` |
+| **SonarQube Cloud** | bugs, vulnerabilidades, *security hotspots*, duplicação e cobertura, com *quality gate* | Actions (`sonar.yml`), com o secret `SONAR_TOKEN` |
 
 O portão foi testado de propósito: um arquivo com `subprocess.call(..., shell=True)` e uma chave no
 código fez a verificação falhar no Ruff e no Bandit.
@@ -81,20 +81,13 @@ laboratório só quando há arquivos desta pasta no commit. Sem `uv`, as ferrame
 na máquina local; na CI, ausência é falha. **Não use `git commit --no-verify`** para pular o hook: a
 Actions vai repetir tudo no PR.
 
-### Ligar o Sonar
+### Sonar
 
-Mesmo padrão do [Garapuvu Catch Request](https://github.com/douglasqueirozfloripa/garapuvu-catch-request):
-
-1. Em [sonarcloud.io](https://sonarcloud.io), com a conta GitHub dona do repositório, crie um projeto para
-   este laboratório e anote a *Organization Key* e a *Project Key*.
-2. Em *Administration › Analysis Method*, desligue a *Automatic Analysis* (a análise vem da Actions,
-   que envia a cobertura).
-3. No GitHub, em *Settings › Secrets and variables › Actions*, cadastre o secret `SONAR_TOKEN` e as
-   variáveis `SONAR_ORGANIZATION` e `SONAR_PROJECT_KEY_REDRAGON`.
-4. Opcional: em *Settings › Branches*, exija os checks "Segurança" antes do merge.
-
-Enquanto faltar alguma dessas três configurações, o job do Sonar só deixa um aviso e não falha.
-O `coverage.xml` (100%) é gerado pelo job do laboratório e entregue ao Sonar como artefato.
+O laboratório entra na análise do repositório inteiro no SonarQube Cloud, feita pelo workflow
+`.github/workflows/sonar.yml` (configuração em `sonar-project.properties`, na raiz). Ele roda os testes
+de unidade de cada projeto com cobertura, inclusive estes 100 testes, e envia tudo numa análise só.
+A *Automatic Analysis* fica desligada, porque ela não recebe relatórios de cobertura. Basta o secret
+`SONAR_TOKEN` em *Settings › Secrets and variables › Actions*.
 
 ## Riscos que continuam (aceitos para um laboratório)
 

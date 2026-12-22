@@ -1,27 +1,19 @@
 // md2pdf.mjs — Converte o Guia (Markdown) em PDF com o Chromium do Playwright.
 // Estilo "modelo v2": hero verde com selo, barras de seção numeradas, caixas de PROMPT
 // creme, terminais escuros, callouts coloridos (✔ verde, 🏗️ âmbar, ⚠️ alerta, ℹ️ azul),
-// rodapé com "Página X / Y". Uso (de dentro de frontend/): node md2pdf.mjs <in.md> <out.pdf>
+// rodapé com "Página X / Y". Uso (de dentro de frontend/): node md2pdf.mjs <guia.md> <guia.pdf>, arquivos em ../docs
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
 const [, , mdArg, pdfArg] = process.argv;
-if (!mdArg || !pdfArg) { console.error("uso: node md2pdf.mjs <entrada.md> <saida.pdf>"); process.exit(1); }
+if (!mdArg || !pdfArg) { console.error("uso: node md2pdf.mjs <guia.md> <guia.pdf>  (arquivos em ../docs)"); process.exit(1); }
 
-// Entrada e saída ficam dentro do repositório do app: um caminho como
-// ../../.ssh/config é recusado antes de ler ou gravar qualquer coisa.
-const RAIZ = path.resolve(import.meta.dirname, "..");
-function dentroDoApp(arg) {
-  const abs = path.resolve(arg);
-  if (abs !== RAIZ && !abs.startsWith(RAIZ + path.sep)) {
-    console.error(`caminho fora do app recusado: ${arg}`);
-    process.exit(1);
-  }
-  return abs;
-}
-const mdPath = dentroDoApp(mdArg);
-const pdfPath = dentroDoApp(pdfArg);
+// Entrada e saída ficam sempre em app/docs: do argumento só vale o nome do
+// arquivo, então "../../.ssh/config" vira "docs/config" e não sai da pasta.
+const DOCS = path.resolve(import.meta.dirname, "..", "docs");
+const mdPath = path.join(DOCS, path.basename(mdArg));
+const pdfPath = path.join(DOCS, path.basename(pdfArg));
 
 const src = readFileSync(mdPath, "utf8");
 
