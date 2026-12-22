@@ -55,6 +55,11 @@ def cobertura_xml(projeto: Path, relatorio: Path, destino: Path) -> int:
     for classe in raiz.iter("class"):
         classe.set("filename", relativo(base, classe.get("filename", "")))
         arquivos += 1
+    # Um único <source> (a raiz): com dois iguais o Sonar acusa ambiguidade e
+    # descarta a cobertura do arquivo.
+    for pai in raiz.iter("sources"):
+        for extra in list(pai)[1:]:
+            pai.remove(extra)
     for fonte in raiz.iter("source"):
         fonte.text = str(RAIZ)
     arvore.write(destino, encoding="utf-8", xml_declaration=True)
