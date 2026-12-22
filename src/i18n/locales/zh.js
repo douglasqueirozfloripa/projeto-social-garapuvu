@@ -251,6 +251,13 @@ export default {
         "CRM 实践入门，涵盖数据架构、字段验证和测试规划。这节课还记录了如何借助 Claude 搭建一个 CRM 和 Apex 示例。",
       topics: ["Salesforce", "QA", "Claude", "Apex", "功能测试"],
     },
+    "19": {
+      title: "项目网站与 FreeAvalia 360 升级 + AI 音乐制作与 QA",
+      aulas: "项目实践 · 音乐制作",
+      resumo:
+        "介绍项目网站与 FreeAvalia 360 应用的更新，随后展示 Garapuvu SoundLab 学习路径：GarageBand 制作基础、负责任的 AI 和 QA 视角。",
+      topics: ["GarageBand", "音乐制作", "AI", "QA", "FreeAvalia 360"],
+    },
   },
 
   // Chave = slug do módulo (o mesmo de MODULES no componente).
@@ -355,6 +362,7 @@ export default {
         "缺陷的提交与记录",
         "软件安全",
         "Salesforce 工具入门",
+        "逆向工程、安全与 macOS 权限",
       ],
     },
   },
@@ -528,7 +536,10 @@ export default {
             t: "Salesforce：2026 年 11 月 18 日的课程已完成，录像已发布到 YouTube",
             linkText: "观看第 18 次课的视频",
           },
-          { t: "以 QA 视角玩转 GarageBand：今天（2026 年 12 月 2 日）的课程，暂无录像" },
+          {
+            t: "以 QA 视角介绍 GarageBand：介绍计划于 2027 年开设的 AI 音乐制作与 QA 学习路径；课程录像已发布",
+            linkText: "观看 GarageBand 入门课程录像",
+          },
           { t: "企业合作：确认哪些合作已正式达成" },
         ],
       },

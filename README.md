@@ -4,7 +4,8 @@ Repositório do **Projeto Social Garapuvu** — curso social e gratuito de **Qua
 da fundamentação teórica (CTFL 4.0) à automação de testes com IA, Data Science e projetos reais de código.
 
 Aqui convivem o **material didático** (36 aulas e práticas do ciclo 2026, mais uma introdução à ferramenta
-Salesforce para o encontro de 2 de dezembro de 2026), os
+Salesforce para o encontro de 2 de dezembro de 2026 e a Aula B7 de engenharia reversa e segurança,
+prevista para o encontro 20), os
 **projetos de código** construídos ao longo da trilha e duas novas trilhas anunciadas para 2027:
 Produção Musical com QA e Salesforce com QA.
 
@@ -13,7 +14,7 @@ Produção Musical com QA e Salesforce com QA.
   **português (Brasil e Guiné-Bissau), criolo da Guiné-Bissau, português de Portugal, inglês, espanhol, chinês e hindi**
 - **Instagram:** [@projetogarapuvu](https://www.instagram.com/projetogarapuvu/)
 
-**389 testes automatizados** distribuídos em 5 projetos: os 209 dos quatro projetos de código e
+**497 testes automatizados** distribuídos em 6 projetos: os 317 dos cinco projetos de código e
 os 180 da landing page (traduções e interface/acessibilidade). Veja [Testes e cobertura](#testes-e-cobertura).
 
 ---
@@ -46,12 +47,13 @@ projeto-social-garapuvu/
 ├── Modulo 4 - Data Science e Testes/      → Aulas 27–31 + Desafio Churn (Python e RapidMiner)
 ├── Modulo 5 - Produção Musical e QA com IA/ → E-book e caderno de prompts (trilha planejada para 2027)
 ├── Modulo 6 - Salesforce e QA/            → E-book Trailhead, QA, API e interface (proposta para 2027)
-├── Modulo Bonus - Mercado/                → Materiais de apoio sobre mercado e Salesforce
+├── Modulo Bonus - Mercado/                → Aulas bônus B1–B7 (mercado, Salesforce, engenharia reversa)
 ├── Projeto Pratico - App do Curso/        → Aula P0 — apresentação dos apps
 ├── Desafio Final/                         → Enunciado do desafio de automação
 │
 ├── meu-primeiro-app-freelancers-360/      → Projeto full-stack (FreelaAvalia 360)
 ├── catch-request-garapuvu/                → Ferramenta de captura e análise de requests
+├── experimentos-engenharia-reversa/       → Laboratório Redragon M711 no macOS (Aula B7)
 ├── design/                                → Design system + tokens do Figma
 └── syllabus_ctfl_4.0br.pdf                → Syllabus oficial CTFL 4.0 (PT-BR)
 ```
@@ -135,7 +137,8 @@ projeto-social-garapuvu/
 Inclui ferramentas de mercado e abertura de bugs (encontro 08), testes mobile
 (encontro 10), segurança de software (encontro 05) e introdução ao Salesforce
 (encontro 18). SQL e validação de dados seguem planejados para 2027, sem serem
-marcados como conteúdo já lecionado.
+marcados como conteúdo já lecionado. A Aula B7 — engenharia reversa, segurança e
+permissões no macOS — está prevista para o encontro 20, a última aula de 2026.
 
 ### Módulo 3 — IA e ferramentas assistidas por IA
 | Aula | Assunto |
@@ -192,7 +195,9 @@ e das informações fornecidas pela coordenação:
   únicos, concluintes ou certificados.
 - **Concluído:** introdução ao Salesforce no encontro de 18/11/2026; vídeo publicado em 19/11:
   [assistir à gravação](https://www.youtube.com/watch?v=4v3jSs8f6mA).
-- **Encontro de hoje (02/12/2026):** GarageBand com olhar de QA; ainda sem gravação.
+- **Concluído:** encontro 19 em 02/12/2026, com upgrades do site e do FreeAvalia 360 e introdução à
+  Produção Musical com IA e Visão de QA; [assistir à gravação](https://www.youtube.com/watch?v=B20WlBMfR9k).
+- **Concluído:** encontro introdutório de GarageBand com olhar de QA e apresentação da trilha de Produção Musical com IA e Visão de QA para 2027; [gravação publicada no YouTube](https://www.youtube.com/watch?v=B20WlBMfR9k).
 - **Planejado para 2027:** conteúdo de SQL.
 - **Pendente:** nenhum aluno concluiu o desafio do certificado até agora. Quem concluir receberá
   certificado emitido pelo instrutor [Douglas Adriano Queiroz](https://br.linkedin.com/in/douglas-adriano-queiroz-ctfl-680b1978).
@@ -215,7 +220,7 @@ fundamentos musicais (incluindo mapas de teclado e acordes), produção, IA resp
 > de voz, mixagem e masterização (LUFS e true peak), o olhar de QA (critérios de aceite, plano e casos
 > de teste, relatório de defeitos de áudio, regressão e checklist de entrega), IA responsável, atalhos,
 > glossário e solução de problemas, com exercícios em cada capítulo.
-> Um encontro introdutório sobre GarageBand com olhar de QA está previsto para 02/12/2026; ainda sem gravação.
+> O encontro introdutório sobre GarageBand com olhar de QA foi realizado em 02/12/2026 e apresentou a trilha prevista para 2027; [assista à gravação](https://www.youtube.com/watch?v=B20WlBMfR9k).
 > A trilha completa, com datas, duração e escopo final a validar com a turma, permanece planejada para 2027.
 > O plugin de guitarra fica para exploração em aula.
 
@@ -240,11 +245,20 @@ documentação de bugs (08), testes mobile (10), segurança de software (05) e i
 [assistir ao encontro](https://www.youtube.com/watch?v=4v3jSs8f6mA).
 SQL e validação de dados seguem planejados para 2027 e não aparecem como concluídos.
 
+> **Aula B7 — Engenharia reversa, segurança e permissões no macOS (prevista para o encontro 20, a
+> última aula de 2026):** parte de um experimento real, um app feito com o Claude Code para configurar
+> o mouse Redragon M711 no Mac. Cobre o método de engenharia reversa, as permissões do macOS
+> (Monitoramento de Entrada, Acessibilidade, root), riscos e governança, e o custo de IA medido com o
+> CodeBurn. Material em `Modulo Bonus - Mercado/AulaB7_Engenharia_Reversa_Seguranca_e_Governanca.pptx`
+> (e PDF), gerado por `gerar_aula_b7.py`. O código do laboratório, com testes, verificações de segurança
+> e o guia do que mudaria para publicar o app, está em
+> [`experimentos-engenharia-reversa/redragon-m711-lab/`](experimentos-engenharia-reversa/redragon-m711-lab/).
+
 ---
 
 ## Projetos de código
 
-Quatro projetos, cada um cobrindo uma camada diferente da pirâmide de testes.
+Cinco projetos, cada um cobrindo uma camada diferente da pirâmide de testes.
 
 | Projeto | Stack | Ferramentas de teste | Onde |
 |---|---|---|---|
@@ -252,6 +266,7 @@ Quatro projetos, cada um cobrindo uma camada diferente da pirâmide de testes.
 | FreelaAvalia 360 | Node/Express + React | Vitest, Supertest, RTL, Playwright | `meu-primeiro-app-freelancers-360/app/` |
 | Catch Request Garapuvu | HTML/JS puro | Playwright, ESLint security, Sonar, gitleaks | `catch-request-garapuvu/` |
 | Desafio Churn | Python | pytest (unit, mock, I/O, performance, carga) | `Modulo 4 .../Desafio Churn - Python/` |
+| Laboratório Redragon M711 | Python + HID | unittest + coverage (100%), Ruff, Bandit, pip-audit, Semgrep, gitleaks, Sonar | `experimentos-engenharia-reversa/redragon-m711-lab/` |
 
 ---
 
@@ -436,7 +451,9 @@ Números da última execução local completa — **verificados, não estimados*
 | Desafio Churn (pytest + pytest-cov) | ✅ 23 | **97%** | — | — | — |
 | Landing — traduções e detecção de idioma (Vitest) | ✅ 108 | — | — | — | — |
 | Landing — interface, acessibilidade e idiomas (Playwright) | ✅ 72 | — | — | — | — |
-| **Total** | **389** | | | | |
+| Laboratório Redragon M711 (unittest + coverage) | ✅ 100 | **100%** | **100%** | — | **100%** |
+| Laboratório Redragon M711 — interface (Playwright + Chrome) | ✅ 8 | — | — | — | — |
+| **Total** | **497** | | | | |
 
 > As duas linhas da landing page são da execução de 02/12/2026, com o seletor de idiomas.
 

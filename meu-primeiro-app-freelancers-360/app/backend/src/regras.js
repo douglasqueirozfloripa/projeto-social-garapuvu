@@ -18,7 +18,12 @@ export function validarNota(nota) {
  */
 export function emailValido(email) {
   if (typeof email !== "string") return false;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  // Sem regex com repetições encadeadas (evita backtracking lento):
+  // um único @, nada de espaços, e um ponto no meio do domínio.
+  const arroba = email.indexOf("@");
+  if (arroba < 1 || arroba !== email.lastIndexOf("@") || /\s/.test(email)) return false;
+  const dominio = email.slice(arroba + 1);
+  return dominio.slice(1, -1).includes(".");
 }
 
 /**

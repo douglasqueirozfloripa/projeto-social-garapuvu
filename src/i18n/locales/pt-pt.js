@@ -256,6 +256,13 @@ export default {
         "Introdução prática ao CRM, à arquitetura de dados, à validação de campos e ao planejamento de testes. O encontro também registra o uso de Claude para estruturar um exemplo de CRM e Apex.",
       topics: ["Salesforce", "QA", "Claude", "Apex", "Testes funcionais"],
     },
+    "19": {
+      title: "Atualizações no site e no FreeAvalia 360 + Produção Musical com IA e Visão de QA",
+      aulas: "Projeto prático · Produção Musical",
+      resumo:
+        "Atualização do site do projeto e da aplicação FreeAvalia 360, seguida da introdução à área Garapuvu SoundLab: fundamentos de produção musical no GarageBand, IA responsável e visão de QA.",
+      topics: ["GarageBand", "Produção Musical", "IA", "QA", "FreeAvalia 360"],
+    },
   },
 
   // Chave = slug do módulo (o mesmo de MODULES no componente).
@@ -360,6 +367,7 @@ export default {
         "Abertura e documentação de erros",
         "Segurança de software",
         "Introdução à ferramenta Salesforce",
+        "Engenharia inversa, segurança e permissões no macOS",
       ],
     },
   },
@@ -533,7 +541,10 @@ export default {
             t: "Salesforce: aula de 18/11/2026 concluída; gravação publicada no YouTube",
             linkText: "Assistir ao vídeo do encontro 18",
           },
-          { t: "GarageBand com olhar de QA: encontro de hoje (02/12/2026); ainda sem gravação" },
+          {
+            t: "GarageBand com olhar de QA: introdução à área de Produção Musical com IA e Visão de QA para 2027; gravação publicada",
+            linkText: "Ver a gravação da sessão introdutória sobre GarageBand",
+          },
           { t: "Parcerias com empresas: confirmar quais foram formalizadas" },
         ],
       },

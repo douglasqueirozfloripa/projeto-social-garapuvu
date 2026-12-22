@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.local.m711lab</string>
+  <key>ProgramArguments</key><array><string>__PASTA_DO_LAB__/.venv/bin/python</string><string>__PASTA_DO_LAB__/server.py</string></array>
+  <key>WorkingDirectory</key><string>__PASTA_DO_LAB__</string>
+  <!-- backups, sessao.log e estado.json (configuração que o guardião mantém); pode ficar fora do repositório -->
+  <key>EnvironmentVariables</key><dict><key>M711_DATA_DIR</key><string>__PASTA_DO_LAB__</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>__PASTA_DO_LAB__/servico.log</string>
+  <key>StandardErrorPath</key><string>__PASTA_DO_LAB__/servico.log</string>
+</dict></plist>

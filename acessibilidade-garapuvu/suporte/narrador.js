@@ -19,6 +19,11 @@
  *   VELOCIDADE=...  palavras por minuto (padrão: 210)
  */
 const { execFileSync, spawn } = require('node:child_process');
+
+// Caminhos absolutos: o PATH do ambiente não decide qual programa roda.
+const SAY = '/usr/bin/say';
+const AFPLAY = '/usr/bin/afplay';
+const AFINFO = '/usr/bin/afinfo';
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -57,10 +62,10 @@ class Narrador {
     fs.mkdirSync(this.pasta, { recursive: true });
     const arquivo = path.join(this.pasta, `fala-${String(this.falas.length).padStart(3, '0')}.aiff`);
     const inicioMs = Date.now() - this.t0;
-    execFileSync('say', ['-v', voz, '-r', String(velocidade), '-o', arquivo, '--', frase]);
+    execFileSync(SAY, ['-v', voz, '-r', String(velocidade), '-o', arquivo, '--', frase]);
     this.falas.push({ arquivo, inicioMs });
 
-    if (AO_VIVO) spawn('afplay', [arquivo], { stdio: 'ignore' });
+    if (AO_VIVO) spawn(AFPLAY, [arquivo], { stdio: 'ignore' });
 
     await esperar(duracaoMs(arquivo));
   }
@@ -77,7 +82,7 @@ class Narrador {
 // `afinfo` (nativo do macOS) informa a duração: "estimated duration: 2.809660 sec".
 function duracaoMs(arquivo) {
   try {
-    const saida = execFileSync('afinfo', [arquivo], { encoding: 'utf8' });
+    const saida = execFileSync(AFINFO, [arquivo], { encoding: 'utf8' });
     const m = saida.match(/estimated duration:\s*([\d.]+)/);
     return m ? Math.round(Number(m[1]) * 1000) + 120 : 1500;
   } catch {

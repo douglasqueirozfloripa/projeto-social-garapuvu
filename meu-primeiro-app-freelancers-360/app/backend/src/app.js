@@ -16,6 +16,7 @@ export function semSenha(u) {
 
 export function criarApp() {
   const app = express();
+  app.disable("x-powered-by"); // não anuncia o framework nas respostas
   // express.json() GARANTE que req.body é sempre um objeto ({} quando não há
   // corpo JSON). Por isso as rotas desestruturam req.body diretamente, sem o
   // guarda "|| {}" (que seria código morto — nunca alcançável nos testes).

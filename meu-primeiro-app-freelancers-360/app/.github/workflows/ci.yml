@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm install
+      - run: npm ci --ignore-scripts   # versões travadas no package-lock, sem scripts de instalação
       - run: npm run coverage   # falha se a cobertura ficar abaixo do limite
 
   frontend:
@@ -20,5 +20,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm install
+      - run: npm ci --ignore-scripts   # versões travadas no package-lock, sem scripts de instalação
       - run: npm run coverage

@@ -247,6 +247,7 @@
   :root[data-theme="dark"] .kr.editing-kr { background: rgba(255,255,255,0.02); }
   .empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
   #exportOut { white-space: pre; font-size: 11.5px; background: var(--page); border: 1px solid var(--grid); border-radius: 8px; padding: 12px; display: none; margin-top: 10px; max-height: 320px; overflow: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
@@ -313,6 +314,7 @@
   <section class="block">
     <h2>Check-ins / anotações gerais</h2>
     <div class="panel">
+      <label for="checkinText" class="sr-only">Check-in</label>
       <textarea id="checkinText" placeholder="Registre um check-in: o que avançou, bloqueios, próximos passos…"></textarea>
       <div class="row"><button class="primary" id="addCheckin">Salvar check-in</button></div>
       <div id="checkins"></div>
@@ -768,7 +770,7 @@ function daysLeft() {
 function fmtDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso + "T12:00:00");
-  return isNaN(d) ? iso : d.toLocaleDateString("pt-BR");
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("pt-BR");
 }
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 

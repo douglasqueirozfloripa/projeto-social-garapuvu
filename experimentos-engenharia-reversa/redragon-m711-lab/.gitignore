@@ -1,0 +1,10 @@
+.venv/
+backups/
+backups-corrompidos/
+sessao.log
+servico.log
+estado.json
+modos.json
+__pycache__/
+.coverage
+coverage.xml

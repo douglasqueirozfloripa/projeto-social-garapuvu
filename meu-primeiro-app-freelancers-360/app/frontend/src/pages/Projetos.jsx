@@ -31,17 +31,17 @@ export default function Projetos({ user }) {
     setErro("");
     try { setContratos(await api.listarContratos()); } catch (e) { setErro(e.message); }
   }
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => { void carregar(); }, []);
 
   // Helper para chamadas simples que só recarregam a lista.
   async function acao(fn) {
-    try { await fn(); carregar(); } catch (e) { setErro(e.message); }
+    try { await fn(); await carregar(); } catch (e) { setErro(e.message); }
   }
 
   async function excluir(c) {
     if (!window.confirm(`Excluir o projeto “${c.titulo}”? Esta ação não pode ser desfeita.`)) return;
     // Some do backend E da cópia local: senão a vaga continuaria no mapa "Vagas no Brasil".
-    acao(async () => { await api.removerContrato(c.id); removerPublicada(c.id); });
+    await acao(async () => { await api.removerContrato(c.id); removerPublicada(c.id); });
   }
 
   // Projetos visíveis por papel: contratante vê os seus; freelancer vê os abertos + os que participa.
@@ -101,19 +101,19 @@ export default function Projetos({ user }) {
 
       {modalNovo && (
         <Modal titulo="Novo projeto" aoFechar={() => setModalNovo(false)}>
-          <ProjetoForm user={user} aoSalvar={() => { setModalNovo(false); carregar(); }} />
+          <ProjetoForm user={user} aoSalvar={() => { setModalNovo(false); void carregar(); }} />
         </Modal>
       )}
 
       {editando && (
         <Modal titulo="Editar projeto" aoFechar={() => setEditando(null)}>
-          <ProjetoForm user={user} projeto={editando} aoSalvar={() => { setEditando(null); carregar(); }} />
+          <ProjetoForm user={user} projeto={editando} aoSalvar={() => { setEditando(null); void carregar(); }} />
         </Modal>
       )}
 
       {verCandidatos && (
         <Modal titulo={`Candidatos · ${verCandidatos.titulo}`} aoFechar={() => setVerCandidatos(null)}>
-          <Candidatos contrato={verCandidatos} aoSelecionar={() => { setVerCandidatos(null); carregar(); }} aoAtualizar={carregar} />
+          <Candidatos contrato={verCandidatos} aoSelecionar={() => { setVerCandidatos(null); void carregar(); }} aoAtualizar={carregar} />
         </Modal>
       )}
 
@@ -124,7 +124,7 @@ export default function Projetos({ user }) {
             aoConcluir={async () => {
               try { if (avaliando.concluir) await api.concluirContrato(avaliando.contrato.id); }
               catch (e) { setErro(e.message); }
-              setAvaliando(null); carregar();
+              setAvaliando(null); await carregar();
             }}
           />
         </Modal>
@@ -200,7 +200,7 @@ function Candidatos({ contrato, aoSelecionar, aoAtualizar }) {
     try { setLista(await api.listarCandidatos(contrato.id)); }
     catch (e) { setErro(e.message); }
   }
-  useEffect(() => { carregarLista(); }, [contrato.id]);
+  useEffect(() => { void carregarLista(); }, [contrato.id]);
 
   async function selecionar(freelancerId) {
     setErro("");

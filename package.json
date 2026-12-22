@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare": "husky",
+    "seguranca:redragon": "sh experimentos-engenharia-reversa/redragon-m711-lab/scripts/verificar-seguranca.sh"
   },
   "dependencies": {
     "firebase": "^12.19.0",
@@ -18,6 +20,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "husky": "^9.1.7",
     "vite": "^6.0.3",
     "vitest": "^3.2.7"
   }

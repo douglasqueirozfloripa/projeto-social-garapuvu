@@ -16,7 +16,7 @@ button.ghost { background: transparent; color: #fff; border: 2px solid rgba(255,
 button.perigo { background: #fff; color: #b0341d; border: 2px solid #F5B7A8; }
 button:disabled { opacity: .5; cursor: default; }
 .opcional { font-weight: 400; color: var(--cinza); font-size: .85rem; }
-label { display: block; font-weight: 600; margin: 10px 0 4px; }
+label, .rotulo { display: block; font-weight: 600; margin: 10px 0 4px; }
 input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; font-size: 16px; background: #fff; }
 .msg-ok { color: var(--verde); font-weight: 700; }
 .msg-erro { background:#FBE9E7; border:1px solid #F5B7A8; color:#b0341d; padding:10px 12px; border-radius:8px; font-weight:600; }

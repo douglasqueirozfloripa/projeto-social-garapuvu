@@ -37,3 +37,8 @@ test-results/
 
 # Vídeos dos testes de acessibilidade (gerados a cada execução)
 acessibilidade-garapuvu/videos/
+
+# Segredos locais (ex.: SONAR_TOKEN)
+.env
+.env.*
+!.env.example

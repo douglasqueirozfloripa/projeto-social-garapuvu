@@ -179,9 +179,11 @@ class Legenda {
 
 // "⇧Tab ← button: Quero participar" → "botão, Quero participar"
 function falaDoFoco(descricao, papelDaTag) {
-  const m = descricao.match(/(\w+): (.*)$/);
-  if (!m) return descricao.replace(/[⇧←→✓✗]/g, '');
-  return `${papelDaTag[m[1]] ?? m[1]}, ${m[2]}`;
+  // Busca por texto, sem regex com repetições encadeadas (backtracking lento).
+  const sep = descricao.indexOf(': ');
+  const papel = sep < 0 ? '' : descricao.slice(0, sep).split(/\s/).pop();
+  if (!/^\w+$/.test(papel)) return descricao.replace(/[⇧←→✓✗]/g, '');
+  return `${papelDaTag[papel] ?? papel}, ${descricao.slice(sep + 2)}`;
 }
 
 module.exports = { Legenda };

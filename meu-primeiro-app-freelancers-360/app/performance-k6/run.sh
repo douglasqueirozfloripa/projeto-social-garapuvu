@@ -19,13 +19,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [ -f .env ]; then
+if [[ -f .env ]]; then
   while IFS='=' read -r chave valor; do
     # ignora comentários e linhas em branco: o que não for nome de variável sai
     [[ "$chave" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
     # não sobrescreve o que já veio do seu comando — assim `TEMA=x ./run.sh`
     # continua mandando mais que o arquivo
-    [ -n "${!chave-}" ] && continue
+    [[ -n "${!chave-}" ]] && continue
     export "$chave=$valor"
   done < .env
 fi
