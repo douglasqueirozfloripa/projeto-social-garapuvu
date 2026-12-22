@@ -4,7 +4,8 @@ Repositório do **Projeto Social Garapuvu** — curso social e gratuito de **Qua
 da fundamentação teórica (CTFL 4.0) à automação de testes com IA, Data Science e projetos reais de código.
 
 Aqui convivem o **material didático** (36 aulas e práticas do ciclo 2026, mais uma introdução à ferramenta
-Salesforce para o encontro de 2 de dezembro de 2026), os
+Salesforce para o encontro de 2 de dezembro de 2026 e a Aula B7 de engenharia reversa e segurança,
+prevista para o encontro 20), os
 **projetos de código** construídos ao longo da trilha e duas novas trilhas anunciadas para 2027:
 Produção Musical com QA e Salesforce com QA.
 
