@@ -66,7 +66,10 @@ jobs:
         working-directory: cobertura-garapuvu
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          ./node_modules/.bin/jest --coverage --coverageReporters=lcovonly --coverageDirectory=cobertura-local
+          # O jest.config.js da aula mede só src/*.js de propósito (a "ilusão" dos 100%);
+          # aqui medimos também src/corrigido/, que tem testes próprios.
+          ./node_modules/.bin/jest --coverage --collectCoverageFrom='src/**/*.js' \
+            --coverageReporters=lcovonly --coverageDirectory=cobertura-local
 
       - name: Desafio Churn (pytest)
         working-directory: "Modulo 4 - Data Science e Testes/Desafio Churn - Python"

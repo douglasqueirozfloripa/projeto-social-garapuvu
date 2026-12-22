@@ -22,17 +22,13 @@
 // Rodar:  k6 run gate-exigente.js
 // Espere: exit code != 0 e reports/gate-exigente.html em VERMELHO.
 
-import http from "k6/http";
-import { check, sleep } from "k6";
-import { Trend, Rate, Counter } from "k6/metrics";
-import { BASE_URL, JSON_HEADERS, emailUnico, criarProjeto } from "./lib/helpers.js";
+import { sleep } from "k6";
+import { fluxoContratante } from "./lib/fluxo-contratante.js";
 import { relatorio, TREND_STATS } from "./lib/report.js";
 
-// Mesmas métricas customizadas do custom-quality-gate.js — o que muda aqui não
-// é o QUE medimos, e sim o quanto exigimos.
-const fluxoNegocioDuracao = new Trend("fluxo_negocio_duracao", true);
-const loginSucesso = new Rate("login_sucesso");
-const projetosCriados = new Counter("projetos_criados");
+// Mesmo fluxo e mesmas métricas customizadas do custom-quality-gate.js
+// (lib/fluxo-contratante.js) — o que muda aqui não é o QUE medimos, e sim o
+// quanto exigimos.
 
 export const options = {
   // Garante que o resumo (e o relatório) tragam p(90), p(95) e p(99).
@@ -74,37 +70,21 @@ export const options = {
 };
 
 export default function () {
-  const inicio = Date.now();
-
-  const email = emailUnico("gate_exigente");
-  const cad = http.post(
-    `${BASE_URL}/usuarios`,
-    JSON.stringify({ nome: "SLA Premium", email, papel: "contratante", senha: "1234" }),
-    JSON_HEADERS
-  );
-  check(cad, { "cadastro contratante → 201": (r) => r.status === 201 });
-
-  const log = http.post(`${BASE_URL}/login`, JSON.stringify({ email, senha: "1234" }), JSON_HEADERS);
-  const okLogin = check(log, { "login → 200": (r) => r.status === 200 });
-  loginSucesso.add(okLogin);
-  if (!okLogin) return;
-
-  const proj = criarProjeto(log.json("id"), "Projeto SLA premium", { tipo: "critico" });
-
-  const okProj = check(proj, {
-    "projeto criado → 201": (r) => r.status === 201,
-    "projeto veio com id": (r) => r.json("id") !== undefined,
-
-    // ↓ ASSERT QUE FALHA DE PROPÓSITO (motivo 2 do cabeçalho).
-    // O contrato com o cliente premium prevê prazo de entrega em todo projeto,
-    // mas POST /contratos não devolve o campo "prazo" — a funcionalidade não
-    // existe na API. É exatamente assim que um requisito não implementado
-    // aparece num teste: não como erro de rede, e sim como assert vermelho.
-    "projeto traz prazo de entrega (RN não implementada)": (r) => r.json("prazo") !== undefined,
+  const seguiu = fluxoContratante({
+    prefixo: "gate_exigente",
+    nome: "SLA Premium",
+    titulo: "Projeto SLA premium",
+    checksProjeto: {
+      // ↓ ASSERT QUE FALHA DE PROPÓSITO (motivo 2 do cabeçalho).
+      // O contrato com o cliente premium prevê prazo de entrega em todo projeto,
+      // mas POST /contratos não devolve o campo "prazo" — a funcionalidade não
+      // existe na API. É exatamente assim que um requisito não implementado
+      // aparece num teste: não como erro de rede, e sim como assert vermelho.
+      "projeto traz prazo de entrega (RN não implementada)": (r) => r.json("prazo") !== undefined,
+    },
   });
-  if (okProj) projetosCriados.add(1);
 
-  fluxoNegocioDuracao.add(Date.now() - inicio);
+  if (!seguiu) return; // login falhou: encerra a iteração
 
   // Think time curto: mantém a pressão alta sobre a API.
   sleep(0.5);

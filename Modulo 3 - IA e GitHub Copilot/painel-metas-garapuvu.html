@@ -30,6 +30,8 @@
     --accent-wash: rgba(242,183,5,0.10);
     --on-brand: #FBF7EE;
   }
+  /* Tema escuro. Quem decide é o applyTheme() (no fim da página): na primeira
+     abertura ele segue o tema do sistema, depois vale a escolha no botão. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --surface-1: #16304F;
@@ -52,31 +54,6 @@
     --chip-done-bg: rgba(111,191,139,0.16);
     --accent-wash: rgba(242,183,5,0.12);
     --on-brand: #0E1F38;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --surface-1: #16304F;
-      --page: #0A1728;
-      --ink-1: #EAF1FA;
-      --ink-2: #C2D2E6;
-      --muted: #93A9C4;
-      --grid: #22405F;
-      --baseline: #3C5A7A;
-      --border: rgba(234,241,250,0.12);
-      --series-1: #F2B705;
-      --accent: #F2B705;
-      --accent-text: #F0A020;
-      --bloom: #F2B705;
-      --good: #6FBF8B;
-      --good-text: #6FBF8B;
-      --critical: #E0796A;
-      --chip-todo-bg: #1B3A5E;
-      --chip-doing-bg: rgba(242,183,5,0.18);
-      --chip-done-bg: rgba(111,191,139,0.16);
-      --accent-wash: rgba(242,183,5,0.12);
-      --on-brand: #0E1F38;
-    }
   }
   * { box-sizing: border-box; }
   body {

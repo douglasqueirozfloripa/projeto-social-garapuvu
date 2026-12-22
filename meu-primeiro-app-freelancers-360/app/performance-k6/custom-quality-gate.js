@@ -11,20 +11,15 @@
 //
 // Rodar:  k6 run custom-quality-gate.js
 
-import http from "k6/http";
-import { check, sleep } from "k6";
-import { Trend, Rate, Counter } from "k6/metrics";
-import { BASE_URL, JSON_HEADERS, emailUnico, criarProjeto } from "./lib/helpers.js";
+import { sleep } from "k6";
+import { fluxoContratante } from "./lib/fluxo-contratante.js";
 import { relatorio, TREND_STATS } from "./lib/report.js";
 
 // ---------- 1) MÉTRICAS CUSTOMIZADAS ----------
-// Trend  = distribuição de valores (min/avg/p90/p95/max). O 'true' liga a
-//          formatação de tempo (ms). Ideal para "duração do fluxo".
-const fluxoNegocioDuracao = new Trend("fluxo_negocio_duracao", true);
-// Rate   = proporção de verdadeiro/falso (ex.: % de sucesso).
-const loginSucesso = new Rate("login_sucesso");
-// Counter = soma acumulada (ex.: total de projetos criados no teste).
-const projetosCriados = new Counter("projetos_criados");
+// Ficam em lib/fluxo-contratante.js (compartilhadas com o gate-exigente.js):
+//   fluxo_negocio_duracao (Trend)  → duração do fluxo completo
+//   login_sucesso         (Rate)   → % de logins bem-sucedidos
+//   projetos_criados      (Counter)→ total de projetos criados no teste
 
 export const options = {
   // Garante que o resumo (e o relatório) tragam p(90), p(95) e p(99).
@@ -53,41 +48,21 @@ export const options = {
 };
 
 export default function () {
-  const inicio = Date.now();
-
-  // Cadastra um CONTRATANTE (só contratante cria projeto — regra RN-04).
-  const email = emailUnico("qg_contratante");
-  const cad = http.post(
-    `${BASE_URL}/usuarios`,
-    JSON.stringify({ nome: "QG", email, papel: "contratante", senha: "1234" }),
-    JSON_HEADERS
-  );
-  check(cad, { "cadastro contratante → 201": (r) => r.status === 201 });
-
-  // Login — o resultado alimenta a métrica customizada login_sucesso (Rate).
-  const log = http.post(`${BASE_URL}/login`, JSON.stringify({ email, senha: "1234" }), JSON_HEADERS);
-  const okLogin = check(log, { "login → 200": (r) => r.status === 200 });
-  loginSucesso.add(okLogin); // add(true/false) → o k6 calcula a % de sucesso
-  if (!okLogin) return;      // sem login não dá para seguir o fluxo
-
-  const contratanteId = log.json("id");
-
-  // Cria um projeto — requisição CRÍTICA (marcada com a tag tipo:critico,
-  // usada pelo threshold com abortOnFail lá em cima).
-  const proj = criarProjeto(contratanteId, "Projeto de carga", { tipo: "critico" });
-
-  // ---------- 3) ASSERTS CUSTOMIZADOS ----------
-  // Além do status, validamos o CONTEÚDO da resposta (asserts de negócio).
-  const okProj = check(proj, {
-    "projeto criado → 201": (r) => r.status === 201,
-    "projeto veio com id": (r) => r.json("id") !== undefined,
-    "status inicial = aberto": (r) => r.json("status") === "aberto",
-    "destaque começa desligado": (r) => r.json("destaque") === false,
+  // O fluxo (cadastro → login → projeto crítico) alimenta as métricas acima.
+  const seguiu = fluxoContratante({
+    prefixo: "qg_contratante",
+    nome: "QG",
+    titulo: "Projeto de carga",
+    // ---------- 3) ASSERTS CUSTOMIZADOS ----------
+    // Além do status e do id (já conferidos no fluxo), validamos o CONTEÚDO
+    // da resposta — asserts de negócio.
+    checksProjeto: {
+      "status inicial = aberto": (r) => r.json("status") === "aberto",
+      "destaque começa desligado": (r) => r.json("destaque") === false,
+    },
   });
-  if (okProj) projetosCriados.add(1); // incrementa o Counter customizado
 
-  // Registra a duração do FLUXO COMPLETO na métrica customizada (Trend).
-  fluxoNegocioDuracao.add(Date.now() - inicio);
+  if (!seguiu) return; // login falhou: encerra a iteração
 
   sleep(1);
 }

@@ -58,6 +58,7 @@ performance-k6/
 ├── assets/                   ← SVGs de fundo do relatório (versões clara e escura)
 ├── lib/
 │   ├── helpers.js            ← funções compartilhadas (cadastrar, login, criar projeto...)
+│   ├── fluxo-contratante.js  ← fluxo de negócio + métricas customizadas dos dois quality gates
 │   ├── report.js             ← gera o RELATÓRIO HTML a partir do resumo do k6
 │   └── tokens.js             ← design tokens de cor (temas do relatório)
 ├── smoke.js                  ← teste de fumaça (a API está de pé?)
